@@ -135,6 +135,7 @@ git diff --check
 - `KV_REST_API_URL` / `KV_REST_API_TOKEN`（Vercel KV 兼容变量）
 - `WISH_ADMIN_TOKEN`
 - `STATS_READ_TOKEN`：HomeTools 的只读统计与记录导出 `/api/admin/stats`，使用 Bearer 请求头验证，不接受 URL Token
+- `TELEMETRY_DIAGNOSTIC_SECRET`：可选的访问诊断密钥，未设置时复用 `STATS_READ_TOKEN`。用于页面凭据和每日匿名来源 HMAC；至少配置其中一个才采集诊断。诊断保留近 7 个 UTC 自然日，每日最多最近 2000 条事件。
 - `DEV_TOOLS_DEEPSEEK_API_KEY`
 - `SITE_URL`（SEO 主域名覆盖值，默认 `https://dev.tools24.uk`）
 - `SEO_LAST_MODIFIED`

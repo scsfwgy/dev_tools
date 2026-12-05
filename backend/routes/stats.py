@@ -11,7 +11,7 @@ from datetime import date, timedelta
 from flask import Blueprint, jsonify, redirect, request
 
 import app_settings
-from service import cache_store, visitor_geo
+from service import cache_store, traffic_diagnostics, visitor_geo
 from tool_data import TOOLS
 from routes.content import _list_contents, _load_content
 
@@ -126,7 +126,10 @@ def _record_geo_if_new(unique_visit):
 
 @stats_bp.route("/visits")
 def visits():
-    return jsonify({"count": _current_visit_count()})
+    payload = {"count": _current_visit_count()}
+    if request.args.get('diagnostics') == '1' and _telemetry_writes_enabled():
+        payload['visit_token'] = traffic_diagnostics.issue_token(request)
+    return jsonify(payload), 200, {'Cache-Control': 'no-store'}
 
 
 def _current_visit_count():
@@ -145,11 +148,14 @@ def _current_visit_count():
 def visits_increment():
     if not _telemetry_writes_enabled():
         return jsonify({"count": _current_visit_count(), "skipped": True})
+    data = request.get_json(silent=True)
+    data = data if isinstance(data, dict) else {}
+    traffic_diagnostics.record(request, 'visit', data)
     if cache_store.is_enabled():
         count = cache_store.cache_incr(app_settings._VISIT_KEY)
         if count is not None:
             payload = {"count": count}
-            unique_visit = _record_unique_visit((request.get_json(silent=True) or {}).get("anonymous_id"))
+            unique_visit = _record_unique_visit(data.get("anonymous_id"))
             _record_geo_if_new(unique_visit)
             if unique_visit:
                 payload["unique_users_today"] = unique_visit["count"]
@@ -159,12 +165,20 @@ def visits_increment():
         count = _read_counter() + 1
         _write_counter(count)
     payload = {"count": count}
-    unique_visit = _record_unique_visit((request.get_json(silent=True) or {}).get("anonymous_id"))
+    unique_visit = _record_unique_visit(data.get("anonymous_id"))
     _record_geo_if_new(unique_visit)
     if unique_visit:
         payload["unique_users_today"] = unique_visit["count"]
         payload["is_new_daily_user"] = unique_visit["new"]
     return jsonify(payload)
+
+
+@stats_bp.post('/visits/engagement')
+def visit_engagement():
+    data = request.get_json(silent=True)
+    if _telemetry_writes_enabled() and isinstance(data, dict):
+        traffic_diagnostics.record(request, 'engaged', data)
+    return jsonify({'ok': True}), 200, {'Cache-Control': 'no-store'}
 
 
 @stats_bp.route("/tool-click", methods=["POST"])
@@ -175,6 +189,7 @@ def tool_click():
         return jsonify({"ok": False, "error": "invalid tool_id"}), 400
     if not _telemetry_writes_enabled():
         return jsonify({"ok": True, "tool_id": tool_id, "count": None, "skipped": True})
+    traffic_diagnostics.record(request, 'click', data)
     count = cache_store.cache_hincrby(app_settings._TOOL_CLICK_KEY, tool_id)
     logger.info("event=tool_click tool_id=%s count=%s", tool_id, count)
     return jsonify({"ok": True, "tool_id": tool_id, "count": count})
@@ -222,6 +237,7 @@ def tool_stats(for_admin_api=False):
         for cid, entry in zip(content_ids[:50], entries):
             if entry:
                 contents.append([cid, str(entry.get('text', ''))[:2000], str(entry.get('created_at', '')), str(entry.get('size', ''))])
+        diagnostics = traffic_diagnostics.admin_sections()
         return jsonify({"ok": True, "data": {
             "schemaVersion": 1, "source": "devtools",
             "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -236,20 +252,20 @@ def tool_stats(for_admin_api=False):
                 {"label": "累计翻译次数", "value": int(tr_count)},
                 {"label": "累计地区介绍", "value": int(cache_store.cache_get("area_intro_count") or 0)},
                 {"label": "现存分享内容", "value": len(content_ids)},
-            ],
+            ] + diagnostics['metrics'],
             "dailyUsers": user_series,
             "geo": visitor_geo.periods(),
             "breakdowns": [{"label": "工具点击排行 · 累计", "rows": [
                 {"name": TOOLS.get(tid, {}).get("zh", {}).get("name", tid), "value": int(count)}
-                for tid, count in sorted_stats]}],
+                for tid, count in sorted_stats]}] + diagnostics['breakdowns'],
             "records": [
                 {"label": "最近翻译记录", "columns": ["方向", "原文", "译文"], "rows": history('translate_history', ['dir', 'src', 'tgt'])},
                 {"label": "最近地区介绍", "columns": ["模式", "地区", "介绍"], "rows": history('area_intro_history', ['mode', 'path', 'intro'])},
                 {"label": "分享内容记录", "columns": ["ID", "内容预览", "创建时间（Unix 秒）", "字符数"], "rows": contents}
-            ],
+            ] + diagnostics['records'],
             "notes": ["访客按匿名 UUID 每日去重；用户天次为每日访客之和，不是月活。",
                       "地区分布只计入带网络国家码的新日访客。日是今天；周、月是近 7、30 个自然日的用户天次之和，不是周活或月活。",
-                      "本地降级数据不代表跨实例完整统计；明细最多显示最近 50 条，每格文本最多 2000 字，不包含 IP。"],
+                      "本地降级数据不代表跨实例完整统计；明细最多显示最近 50 条，每格文本最多 2000 字，不包含 IP。"] + diagnostics['notes'],
         }}), 200, {"Cache-Control": "no-store"}
     return jsonify(dict(sorted_stats))
 

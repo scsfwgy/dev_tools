@@ -14,6 +14,7 @@
   let visitCountValue = null;
   let visitCountUnavailable = false;
   let strictLocalDeviceSession = false;
+  let visitToken = null;
 
   function isOfflineGameRoutePath(pathname) {
     return /^\/(?:zh|en)\/tool\/(?:pelican-bike|super-mario|life-sim)\/?$/.test(pathname || window.location.pathname);
@@ -58,7 +59,7 @@
     fetch("/api/tool-click", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tool_id: toolId }),
+      body: JSON.stringify(Object.assign(trafficEvidence(), { tool_id: toolId })),
     }).catch(function () {}); // fire-and-forget
   }
 
@@ -72,6 +73,45 @@
     }
     localStorage.setItem(STORAGE_ANONYMOUS_ID, id);
     return id;
+  }
+
+  function trafficEvidence() {
+    let anonymousId = null;
+    try { anonymousId = getAnonymousId(); } catch (_) { /* Storage may be disabled. */ }
+    return {
+      anonymous_id: anonymousId,
+      visit_token: visitToken,
+      page: window.location.pathname,
+      webdriver: navigator.webdriver === true,
+    };
+  }
+
+  function observeEngagement() {
+    if (!visitToken) return;
+    const controller = new AbortController();
+    let interacted = false;
+    let ready = false;
+    function sendIfReady() {
+      if (isStrictLocalRoute()) { controller.abort(); return; }
+      if (!ready || !interacted || document.visibilityState !== "visible") return;
+      controller.abort();
+      fetch("/api/visits/engagement", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.assign(trafficEvidence(), { interacted: true })),
+      }).catch(function () {});
+    }
+    function onInput(event) {
+      if (!event.isTrusted) return;
+      interacted = true;
+      sendIfReady();
+    }
+    ["pointerdown", "keydown", "touchstart"].forEach(function (type) {
+      document.addEventListener(type, onInput, { passive: true, signal: controller.signal });
+    });
+    document.addEventListener("visibilitychange", sendIfReady, { signal: controller.signal });
+    setTimeout(function () { ready = true; sendIfReady(); }, 11000);
+    setTimeout(function () { controller.abort(); }, 25 * 60 * 1000);
   }
 
   // ── 菜单定义 ──
@@ -232,10 +272,14 @@
   async function incrementVisitCount() {
     if (isLocalDevelopmentHost()) return visitCountValue;
     try {
+      try {
+        const proofResponse = await fetch("/api/visits?diagnostics=1", { cache: "no-store" });
+        if (proofResponse.ok) visitToken = (await proofResponse.json()).visit_token || null;
+      } catch (_) { /* Counters also accept cached older clients without a proof. */ }
       const res = await fetch("/api/visits/increment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ anonymous_id: getAnonymousId() }),
+        body: JSON.stringify(trafficEvidence()),
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
@@ -243,6 +287,7 @@
       visitCountValue = data.count;
       visitCountUnavailable = false;
       renderVisitCount();
+      observeEngagement();
       return data.count;
     } catch (err) {
       console.warn("Failed to increment visit count:", err);
