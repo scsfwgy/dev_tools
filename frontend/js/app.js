@@ -6,6 +6,21 @@
   const STORAGE_FAVORITES = "devtools_favorites";
   const STORAGE_ANONYMOUS_ID = "devtools_anonymous_id";
   const APP_ASSET_VERSION = new URL(document.currentScript.src, window.location.href).searchParams.get("v") || "0";
+  window.__toolAssetUrl = function (path) { return path + "?v=" + encodeURIComponent(APP_ASSET_VERSION); };
+  window.__toolFacts = function (rows) {
+    var list = document.createElement("dl");
+    list.className = "local-tool-facts";
+    rows.forEach(function ([label, value]) {
+      var row = document.createElement("div");
+      var term = document.createElement("dt");
+      var detail = document.createElement("dd");
+      term.textContent = label;
+      detail.textContent = value || "—";
+      row.append(term, detail);
+      list.append(row);
+    });
+    return list;
+  };
   let siteUrl = "https://dev.tools24.uk";
 
   let locale = {};
@@ -15,18 +30,6 @@
   let visitCountUnavailable = false;
   let strictLocalDeviceSession = false;
   let visitToken = null;
-
-  function isOfflineGameRoutePath(pathname) {
-    return /^\/(?:zh|en)\/tool\/(?:pelican-bike|super-mario|life-sim)\/?$/.test(pathname || window.location.pathname);
-  }
-
-  function isStrictLocalRoute(pathname) {
-    return isDeviceRoutePath(pathname) || isOfflineGameRoutePath(pathname);
-  }
-
-  function isDeviceRoutePath(pathname) {
-    return /^\/(?:zh|en)\/tool\/device\/?$/.test(pathname || window.location.pathname);
-  }
 
   function isLocalDevelopmentHost() {
     return ["localhost", "127.0.0.1", "::1", "[::1]"].includes(window.location.hostname);
@@ -55,7 +58,7 @@
     showCopyToast(t(index === -1 ? "welcome.favoriteAdded" : "welcome.favoriteRemoved"));
   }
   function postGlobalClick(toolId) {
-    if (toolId === "home" || toolId === "device" || toolId === "pelican-bike" || toolId === "super-mario" || toolId === "life-sim" || strictLocalDeviceSession || isLocalDevelopmentHost()) return;
+    if (toolId === "home" || strictLocalDeviceSession || isLocalDevelopmentHost()) return;
     fetch("/api/tool-click", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -433,9 +436,9 @@
     closeMobileMenu(false);
     window.__toolSubpage = null;
     if (id === "home") currentHomeTab = "categories";
-    if (((id === "device" || id === "pelican-bike" || id === "super-mario" || id === "life-sim") && !isStrictLocalRoute()) || (strictLocalDeviceSession && id !== activeMenuId)) {
-      // Full navigation in both directions keeps the strict CSP and analytics-free
-      // device document isolated from the regular SPA document.
+    var nextPath = new URL(path, location.href).pathname;
+    if (window.isStrictLocalToolRoute(nextPath) !== strictLocalDeviceSession || (strictLocalDeviceSession && id !== activeMenuId)) {
+      // Cross the document boundary so the policy and analytics match the tool.
       window.location.assign(path);
       return;
     }
@@ -449,7 +452,7 @@
   // 浏览器前进/后退
   window.addEventListener("popstate", function () {
     var routed = routeFromPath();
-    if ((routed.menuId === "device" || routed.menuId === "pelican-bike" || routed.menuId === "super-mario" || routed.menuId === "life-sim") !== strictLocalDeviceSession) {
+    if (window.isStrictLocalToolRoute() !== strictLocalDeviceSession) {
       window.location.reload();
       return;
     }
@@ -628,6 +631,10 @@
     if (activeMenuId === "json" && typeof JsonTool !== "undefined") {
       el.innerHTML = "";
       JsonTool.init(el);
+      return;
+    }
+    if (["text-hash", "password", "subnet", "certificate"].includes(activeMenuId) && scriptConfig) {
+      window[scriptConfig[0]].init(el);
       return;
     }
     if (activeMenuId === "visualization" && typeof VisualizationTool !== "undefined") {
@@ -898,8 +905,8 @@
 
   var HOME_CATEGORIES = [
     { id: "all", tools: [] },
-    { id: "development", tools: ["device", "json", "format", "regex", "url", "http", "curl", "cron"] },
-    { id: "encoding", tools: ["encoder", "base64", "uuid", "crypto", "jwt", "qrcode"] },
+    { id: "development", tools: ["device", "json", "format", "regex", "url", "http", "curl", "cron", "subnet"] },
+    { id: "encoding", tools: ["encoder", "base64", "uuid", "crypto", "jwt", "qrcode", "text-hash", "password", "certificate"] },
     { id: "files", tools: ["text", "diff", "mindmap", "markdown", "image", "converter", "fileinfo"] },
     { id: "data", tools: ["visualization", "function", "timestamp", "unitconvert", "color", "exchange", "tax", "mortgage"] },
     { id: "reference", tools: ["terminal", "git", "docker", "kubernetes", "ai", "android", "flutter", "ios"] },
@@ -958,7 +965,9 @@
     removeBlank: "text",
     sqlIn: "text",
     "csv-to-xlsx": "converter",
-    "markdown-to-pdf": "converter"
+    "markdown-to-pdf": "converter",
+    "format-sql": "format",
+    "json-schema": "json"
   };
 
   function normalizeHomeSearch(value) {
@@ -1315,7 +1324,7 @@
     syncLanguageUi(routed.lang);
   }
   activeMenuId = routed.menuId;
-  strictLocalDeviceSession = routed.menuId === "device" || routed.menuId === "pelican-bike" || routed.menuId === "super-mario" || routed.menuId === "life-sim";
+  strictLocalDeviceSession = window.isStrictLocalToolRoute();
   currentHomeTab = routed.homeTab || "categories";
   window.__toolSubpage = routed.subpage || null;
 

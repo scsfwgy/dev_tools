@@ -2172,6 +2172,24 @@ a:hover {
 .b64-textarea:focus { border-color: var(--accent); }
 .b64-textarea::placeholder { color: var(--text-muted); }
 
+.local-tool { display: grid; gap: 16px; max-width: 960px; }
+.local-tool .tool-intro { margin: 0; }
+.local-tool-fields { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+.local-tool-field { display: grid; gap: 6px; min-width: 0; color: var(--text-secondary); }
+.local-tool-field input, .local-tool-field select { min-height: 44px; }
+.local-tool-field textarea { resize: vertical; }
+.local-tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.local-tool-checks { display: flex; flex-wrap: wrap; gap: 0 18px; border: 0; padding: 0; margin: 0; }
+.local-tool-checks label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.local-tool-list { margin: 0; padding-inline-start: 24px; overflow-wrap: anywhere; }
+.local-tool-results { display: grid; gap: 16px; }
+.local-tool-results h2 { font-size: 1rem; margin-bottom: 10px; }
+.local-tool-facts { margin: 0; }
+.local-tool-facts div { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 3fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.local-tool-facts dt { color: var(--text-secondary); }
+.local-tool-facts dd { margin: 0; overflow-wrap: anywhere; }
+#jt-pane-schema:not(.hidden) { display: grid; }
+
 .b64-file-grid {
     flex: 1;
     display: flex;

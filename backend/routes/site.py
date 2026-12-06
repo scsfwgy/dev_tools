@@ -111,12 +111,13 @@ def render_spa(lang, tool_id, indexable=True, subpage=None):
         "<!--SEO_SCHEMA-->": html.escape(json.dumps(build_schema(lang, seo_tool_id, canonical, meta), ensure_ascii=False), quote=False),
         "<!--SEO_CONTENT-->": build_seo_content(lang, seo_tool_id, meta, subpage=subpage) if indexable else "",
         "<!--SEO_ASSET_VERSION-->": asset_version(),
+        "<!--ISOLATED_TOOLS-->": " ".join(tool for tool, config in TOOL_REGISTRY.items() if config.get("isolated")),
     }
     for marker, value in replacements.items():
         template = template.replace(marker, value)
     response = Response(template, mimetype="text/html")
     response.headers["Content-Language"] = "zh-CN" if lang == "zh" else "en"
-    if tool_id in {"device", "pelican-bike", "super-mario", "life-sim"} and not subpage:
+    if TOOL_REGISTRY.get(tool_id, {}).get("isolated") and not subpage:
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
             "script-src 'self' 'unsafe-inline'; "

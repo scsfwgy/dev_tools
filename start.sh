@@ -152,7 +152,7 @@ logs() {
 kill_port_if_needed() {
     local port="${PORT:-8731}"
     local pids
-    pids=$(lsof -ti :"$port" 2>/dev/null || true)
+    pids=$(lsof -tiTCP:"$port" -sTCP:LISTEN 2>/dev/null || true)
     if [ -n "$pids" ]; then
         echo "端口 $port 被 PID $pids 占用，正在释放..."
         kill -9 $pids 2>/dev/null || true

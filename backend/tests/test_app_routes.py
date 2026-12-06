@@ -219,12 +219,12 @@ def test_device_environment_tool_is_local_lazy_loaded_and_comprehensive(client):
     assert ".device-advanced" in app_css
     assert ".device-authorized-grid" in app_css
     assert "@media (max-width: 640px)" in app_css
-    assert 'isDeviceRoutePath(pathname) || isOfflineGameRoutePath(pathname)' in app_script
+    assert TOOL_REGISTRY["device"]["isolated"] is True
     assert 'strictLocalDeviceSession && id !== activeMenuId' in app_script
     assert "function selectMenu(id, path = buildPathForMenu(id, currentLang))" in app_script
     assert "window.location.assign(path)" in app_script
-    assert '(routed.menuId === "device" || routed.menuId === "pelican-bike" || routed.menuId === "super-mario" || routed.menuId === "life-sim") !== strictLocalDeviceSession' in app_script
-    assert 'toolId === "device" || toolId === "pelican-bike" || toolId === "super-mario" || toolId === "life-sim" || strictLocalDeviceSession' in app_script
+    assert "window.isStrictLocalToolRoute() !== strictLocalDeviceSession" in app_script
+    assert 'toolId === "home" || strictLocalDeviceSession' in app_script
 
     page = client.get("/zh/tool/device").get_data(as_text=True)
     assert "浏览器本地处理，数据不上传" in page
@@ -878,7 +878,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('frontend/js/app.js', 'utf8');
-const tools = ['text', 'converter', 'json', 'fileinfo', 'image', 'wishes'].map(id => ({
+const tools = ['text', 'converter', 'json', 'fileinfo', 'image', 'wishes', 'format'].map(id => ({
   id, i18n: 'menu.' + id, icon: 'file', hidden: id === 'wishes'
 }));
 for (const lang of ['zh-CN', 'en']) {
@@ -894,8 +894,8 @@ for (const lang of ['zh-CN', 'en']) {
   const search = (query, items = context.allHomeTools()) =>
     context.searchHomeTools(items, context.normalizeHomeSearch(query));
   const cases = lang === 'zh-CN'
-    ? [['去重', 'dedupe'], ['删除空行', 'removeBlank'], ['生成 SQL IN', 'sqlIn'], ['ＣＳＶ 转 Excel', 'csv-to-xlsx'], ['MD 转 PDF', 'markdown-to-pdf']]
-    : [['dedupe', 'dedupe'], ['remove empty lines', 'removeBlank'], ['SQL IN list', 'sqlIn'], ['CSV -> XLSX', 'csv-to-xlsx'], ['Markdown to PDF', 'markdown-to-pdf']];
+    ? [['去重', 'dedupe'], ['删除空行', 'removeBlank'], ['生成 SQL IN', 'sqlIn'], ['ＣＳＶ 转 Excel', 'csv-to-xlsx'], ['MD 转 PDF', 'markdown-to-pdf'], ['格式化 SQL', 'format-sql'], ['JSON Schema 校验', 'json-schema']]
+    : [['dedupe', 'dedupe'], ['remove empty lines', 'removeBlank'], ['SQL IN list', 'sqlIn'], ['CSV -> XLSX', 'csv-to-xlsx'], ['Markdown to PDF', 'markdown-to-pdf'], ['format SQL', 'format-sql'], ['JSON Schema Validator', 'json-schema']];
   for (const [query, action] of cases) {
     const result = search(query)[0];
     assert.equal(result.action, action, query);
@@ -906,7 +906,7 @@ for (const lang of ['zh-CN', 'en']) {
   assert.equal(search(lang === 'en' ? 'resize' : '压缩')[0].id, 'image');
   assert.equal(search('wishes').length, 0);
   assert.equal(search('dedupe', tools.filter(tool => tool.id === 'image')).length, 0);
-  assert.equal(search(' ').length, 5);
+  assert.equal(search(' ').length, 6);
 }
 """
     completed = subprocess.run([node, "-e", program], cwd=root, capture_output=True, text=True)
@@ -1000,8 +1000,8 @@ def test_home_discovery_and_mobile_navigation_are_wired(client):
     }
     assert category_map == {
         "all": [],
-        "development": ["device", "json", "format", "regex", "url", "http", "curl", "cron"],
-        "encoding": ["encoder", "base64", "uuid", "crypto", "jwt", "qrcode"],
+        "development": ["device", "json", "format", "regex", "url", "http", "curl", "cron", "subnet"],
+        "encoding": ["encoder", "base64", "uuid", "crypto", "jwt", "qrcode", "text-hash", "password", "certificate"],
         "files": ["text", "diff", "mindmap", "markdown", "image", "converter", "fileinfo"],
         "data": ["visualization", "function", "timestamp", "unitconvert", "color", "exchange", "tax", "mortgage"],
         "reference": ["terminal", "git", "docker", "kubernetes", "ai", "android", "flutter", "ios"],
@@ -1370,8 +1370,8 @@ def test_public_cache_headers_and_deferred_analytics(client, monkeypatch):
     assert locale.headers["Cache-Control"] == "no-store"
     assert manifest.headers["Cache-Control"] == "no-store"
     assert "requestIdleCallback(loadAnalytics" in index_template
-    assert "isStrictLocalDeviceRoute()" in index_template
-    assert 'if (isStrictLocalDeviceRoute()) return;' in index_template
+    assert "isStrictLocalToolRoute()" in index_template
+    assert 'if (isStrictLocalToolRoute()) return;' in index_template
     assert '<script async src="https://www.googletagmanager.com/' not in index_template
     assert "window.va = window.va || function" in index_template
     assert "vercelAnalyticsScript.defer = true" in index_template
@@ -1381,7 +1381,7 @@ def test_public_cache_headers_and_deferred_analytics(client, monkeypatch):
     if node:
         inline_script = re.search(
             r"<script>\s*(window\.dataLayer.*?window\.addEventListener\('load'.*?)</script>",
-            index_template,
+            index.get_data(as_text=True),
             re.DOTALL,
         )
         assert inline_script, "analytics loader script was not found"
@@ -1403,7 +1403,10 @@ const context = {
 context.window = context;
 vm.createContext(context);
 vm.runInContext(source, context);
-context.loadAnalytics();
+for (const tool of ['device', 'pelican-bike', 'super-mario', 'life-sim', 'password', 'text-hash', 'subnet', 'certificate']) {
+  context.location.pathname = '/zh/tool/' + tool;
+  context.loadAnalytics();
+}
 const strictCount = appended.length;
 context.location.pathname = "/zh/categories";
 context.loadAnalytics();
@@ -3561,6 +3564,7 @@ def test_operational_logging_and_delivery_gate_are_wired():
     assert "validate_args" in start_script
     assert 'HOST=127.0.0.1 FLASK_DEBUG=1 PYTHONUNBUFFERED=1 PYTHONPATH=backend "$VENV_PYTHON" backend/app.py 2>&1 | tee -a "$LOGFILE"' in start_script
     assert 'FLASK_DEBUG=0 PYTHONPATH=backend nohup "$VENV_PYTHON" backend/app.py' in start_script
+    assert 'lsof -tiTCP:"$port" -sTCP:LISTEN' in start_script
     assert "Flask Debug: on（自动重载，仅监听本机）" in start_script
     assert "非法参数:" in start_script
     assert "无需额外参数" in start_script

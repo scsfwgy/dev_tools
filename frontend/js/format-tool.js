@@ -1,4 +1,4 @@
-// Format Tool — pretty-print HTML/CSS/JS/TS/JSON/YAML/XML/Markdown via Prettier standalone (browser).
+// Format Tool — local Prettier and SQL formatting.
 var FormatTool = (function () {
   var PRETTIER_CDN = "https://cdn.jsdelivr.net/npm/prettier@3.3.3/standalone.js";
   var PARSER_CDNS = {
@@ -39,7 +39,7 @@ var FormatTool = (function () {
 
   function init(parent) {
     parent.innerHTML =
-      '<div class="json-tool">' +
+      '<div class="json-tool" data-clarity-mask="true">' +
       '  <div class="json-toolbar">' +
       '    <select id="fmt-lang" class="settings-select" style="width:auto">' +
       '      <option value="json">JSON</option>' +
@@ -50,6 +50,11 @@ var FormatTool = (function () {
       '      <option value="yaml">YAML</option>' +
       '      <option value="markdown">Markdown</option>' +
       '      <option value="xml">XML</option>' +
+      '      <option value="sql">SQL</option>' +
+      '    </select>' +
+      '    <select id="fmt-sql-dialect" class="settings-select hidden" style="width:auto" aria-label="' + t("format.sqlDialect") + '">' +
+      '      <option value="sql">' + t("format.standardSql") + '</option><option value="mysql">MySQL</option>' +
+      '      <option value="postgresql">PostgreSQL</option><option value="sqlite">SQLite</option>' +
       '    </select>' +
       '    <button id="fmt-go" class="jt-btn jt-btn-primary">' + t("format.formatBtn") + '</button>' +
       '    <button id="fmt-copy" class="jt-btn">' + t("format.copy") + '</button>' +
@@ -64,6 +69,12 @@ var FormatTool = (function () {
 
     var input = document.getElementById("fmt-input");
     var output = document.getElementById("fmt-output");
+    var language = document.getElementById("fmt-lang");
+    var sqlDialect = document.getElementById("fmt-sql-dialect");
+    if (new URLSearchParams(location.search).get("action") === "format-sql") language.value = "sql";
+    function updateDialect() { sqlDialect.classList.toggle("hidden", language.value !== "sql"); }
+    language.addEventListener("change", updateDialect);
+    updateDialect();
     var leftPane = parent.querySelector(".json-pane-left");
     var rightPane = parent.querySelector(".json-pane-right");
     var resizer = document.getElementById("fmt-resizer");
@@ -92,16 +103,18 @@ var FormatTool = (function () {
 
     function doFormat() {
       var raw = input.value;
-      var lang = document.getElementById("fmt-lang").value;
+      var lang = language.value;
       if (!raw.trim()) { output.value = ""; setMsg("", false); return; }
       setMsg(t("format.loading"), false);
-      ensureLoaded().then(function () {
-        return formatWith(lang, raw);  // prettier.format returns a Promise in v3
-      }).then(function (formatted) {
+      var dialect = sqlDialect.value;
+      var formatting = lang === "sql"
+        ? import(window.__toolAssetUrl("/js/vendor/developer-tools/sql.mjs")).then(function (sql) { return sql.formatSql(raw, dialect); })
+        : ensureLoaded().then(function () { return formatWith(lang, raw); });
+      formatting.then(function (formatted) {
         output.value = formatted;
         setMsg("✓ " + t("format.done"), false);
       }).catch(function (e) {
-        setMsg("✗ " + (e.message || e), true);
+        setMsg("✗ " + (lang === "sql" ? t("format.sqlError") : (e.message || e)), true);
         output.value = "";
       });
     }
@@ -115,9 +128,11 @@ var FormatTool = (function () {
     // auto-detect language on paste (not on every keystroke — paste is the strong signal)
     input.addEventListener("paste", function () {
       setTimeout(function () {
+        if (language.value === "sql") return;
         var detected = detectLang(input.value);
         if (detected) {
-          document.getElementById("fmt-lang").value = detected;
+          language.value = detected;
+          updateDialect();
           setMsg("✓ 已识别为 " + detected.toUpperCase(), false);
           setTimeout(function () { setMsg("", false); }, 1500);
         }
@@ -129,6 +144,7 @@ var FormatTool = (function () {
   function detectLang(raw) {
     var s = raw.trim();
     if (!s) return null;
+    if (/^(?:select\s+[\s\S]+\bfrom\b|insert\s+into\s|update\s+\S+\s+set\s|delete\s+from\s|create\s+table\s)/i.test(s)) return "sql";
     if (/^<\?xml/.test(s)) return "xml";
     if (/^<!DOCTYPE\s+html/i.test(s) || (/^<html/i.test(s) && /<\/html>/i.test(s))) return "html";
     if (/^<[^!?][^>]*>/.test(s) && /<\/[^>]+>/.test(s) && !/[{};]/.test(s.substring(0, 50))) return "xml";

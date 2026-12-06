@@ -37,6 +37,7 @@ var JsonTool = (function () {
       '    <button id="jt-tab-format" class="b64-tab active" type="button" role="tab" aria-selected="true" aria-controls="jt-pane-format">' + t("json.format") + '</button>' +
       '    <button id="jt-tab-compare" class="b64-tab" type="button" role="tab" aria-selected="false" aria-controls="jt-pane-compare">' + t("json.compare") + '</button>' +
       '    <button id="jt-tab-convert" class="b64-tab" type="button" role="tab" aria-selected="false" aria-controls="jt-pane-convert">' + t("json.convert") + '</button>' +
+      '    <button id="jt-tab-schema" class="b64-tab" type="button" role="tab" aria-selected="false" aria-controls="jt-pane-schema">' + t("schemaTool.tab") + '</button>' +
       '  </div>' +
       '  <div id="jt-pane-format" class="b64-pane" role="tabpanel">' +
       '    <div class="json-toolbar">' +
@@ -97,6 +98,16 @@ var JsonTool = (function () {
       '      <div class="json-pane json-pane-right"><textarea id="jc-output" class="jt-editor" readonly spellcheck="false" placeholder="' + t("json.cvOutputPlaceholder") + '"></textarea></div>' +
       '    </div>' +
       '  </div>' +
+      '  <div id="jt-pane-schema" class="b64-pane local-tool hidden" role="tabpanel" aria-labelledby="jt-tab-schema" data-clarity-mask="true">' +
+      '    <p class="tool-intro">' + t("schemaTool.intro") + '</p>' +
+      '    <div class="local-tool-fields">' +
+      '      <label class="local-tool-field">' + t("schemaTool.schema") + '<textarea id="jt-schema-input" class="b64-textarea" rows="9" maxlength="262144" spellcheck="false" autocomplete="off"></textarea></label>' +
+      '      <label class="local-tool-field">' + t("schemaTool.data") + '<textarea id="jt-schema-data" class="b64-textarea" rows="9" maxlength="262144" spellcheck="false" autocomplete="off"></textarea></label>' +
+      '    </div>' +
+      '    <div class="local-tool-actions"><button id="jt-schema-validate" class="jt-btn jt-btn-primary" type="button">' + t("schemaTool.validate") + '</button>' +
+      '    <button id="jt-schema-example" class="jt-btn" type="button">' + t("schemaTool.example") + '</button><span id="jt-schema-status" class="jt-msg" role="status"></span></div>' +
+      '    <ol id="jt-schema-errors" class="local-tool-list" aria-live="polite"></ol>' +
+      '  </div>' +
       '</div>';
 
     editor = document.getElementById("jt-editor");
@@ -108,6 +119,7 @@ var JsonTool = (function () {
     document.getElementById("jt-tab-format").addEventListener("click", function () { switchTab("format"); });
     document.getElementById("jt-tab-compare").addEventListener("click", function () { switchTab("compare"); });
     document.getElementById("jt-tab-convert").addEventListener("click", function () { switchTab("convert"); });
+    document.getElementById("jt-tab-schema").addEventListener("click", function () { switchTab("schema"); });
     document.getElementById("jt-format").addEventListener("click", formatJson);
     document.getElementById("jt-compact").addEventListener("click", compactJson);
     document.getElementById("jt-expand-all").addEventListener("click", expandAll);
@@ -126,6 +138,71 @@ var JsonTool = (function () {
     viewer.addEventListener("copy", copyViewerSelection);
     initComparePane(parent);
     initConvertPane(parent);
+    initSchemaPane(parent);
+    if (new URLSearchParams(location.search).get("action") === "json-schema") switchTab("schema");
+  }
+
+  function initSchemaPane(parent) {
+    const pane = parent.querySelector("#jt-pane-schema");
+    const schema = pane.querySelector("#jt-schema-input");
+    const data = pane.querySelector("#jt-schema-data");
+    const status = pane.querySelector("#jt-schema-status");
+    const button = pane.querySelector("#jt-schema-validate");
+    const errors = pane.querySelector("#jt-schema-errors");
+    let worker, timer;
+
+    function stop() {
+      clearTimeout(timer);
+      if (worker) worker.terminate();
+      worker = null;
+      button.disabled = false;
+    }
+    function report(key, ok, count) {
+      status.className = "jt-msg " + (ok ? "jt-msg-ok" : "jt-msg-error");
+      status.textContent = t("schemaTool." + key).replace("{count}", count);
+    }
+    function clear() {
+      stop();
+      status.textContent = "";
+      errors.replaceChildren();
+    }
+    pane.addEventListener("input", clear);
+    pane.querySelector("#jt-schema-example").addEventListener("click", function () {
+      clear();
+      schema.value = JSON.stringify({ type: "object", properties: { id: { type: "integer" } }, required: ["id"] }, null, 2);
+      data.value = JSON.stringify({ id: "42" }, null, 2);
+    });
+    button.addEventListener("click", function () {
+      clear();
+      if (!schema.value.trim() || !data.value.trim()) { report("missing", false); return; }
+      button.disabled = true;
+      report("working", true);
+      try {
+        const task = new Worker(window.__toolAssetUrl("/js/schema-worker.js"), { type: "module" });
+        worker = task;
+        task.onmessage = function (event) {
+          if (worker !== task) return;
+          stop();
+          if (!pane.isConnected) return;
+          const result = event.data;
+          report(result.status, result.status === "valid", result.count);
+          (result.errors || []).forEach(function (error) {
+            const row = document.createElement("li");
+            const key = "schemaTool.issues." + error.rule;
+            let message = t(key);
+            if (message === key) message = t("schemaTool.ruleFailed").replace("{rule}", error.rule);
+            message = message.replace(/\{(\w+)\}/g, (_, field) => String(error.params[field] ?? "—"));
+            row.textContent = `${error.path || "$"} ${message}`;
+            errors.append(row);
+          });
+        };
+        task.onerror = function () {
+          if (worker === task) { stop(); report("loadFailed", false); }
+        };
+        timer = setTimeout(function () { stop(); report("timeout", false); }, 4000);
+        task.postMessage({ schema: schema.value, data: data.value });
+      } catch (_) { stop(); report("loadFailed", false); }
+    });
   }
 
   // ═══ Format tab ═══
@@ -606,7 +683,7 @@ var JsonTool = (function () {
   // ═══ Shared UI helpers ═══
 
   function switchTab(mode) {
-    ["format", "compare", "convert"].forEach(function (name) {
+    ["format", "compare", "convert", "schema"].forEach(function (name) {
       var active = mode === name;
       document.getElementById("jt-tab-" + name).classList.toggle("active", active);
       document.getElementById("jt-tab-" + name).setAttribute("aria-selected", String(active));

@@ -2,7 +2,7 @@
 
 ## 产品定位
 
-Tools24 / DevTools 是简洁、快速、注重隐私的在线开发者工具箱，部署于 `https://dev.tools24.uk`。当前提供 52 个公开工具，覆盖数据与编码、文本与文件、安全与网络、计算与效率，以及 Android / Flutter / iOS 开发速查。
+Tools24 / DevTools 是简洁、快速、注重隐私的在线开发者工具箱，部署于 `https://dev.tools24.uk`。当前提供 57 个公开工具，覆盖数据与编码、文本与文件、安全与网络、计算与效率，以及 Android / Flutter / iOS 开发速查。
 
 域名职责必须严格区分：`dev.tools24.uk` 是本项目的正式站点和 SEO 主域名；`tools24.uk` / `www.tools24.uk` 是 Tools24 聚合门户；`qqq.tools24.uk` 是独立的 QQQ Tools 站点。不得把聚合门户域名用作本项目的 canonical、hreflang、Open Graph URL 或 sitemap 主域名。
 
@@ -57,6 +57,7 @@ Tools24 / DevTools 是简洁、快速、注重隐私的在线开发者工具箱�
 - `processing`：`local`、`hybrid` 或 `server`
 - `indexable`：是否进入公开工具列表和 sitemap
 - `hidden`：可选字段，是否隐藏于普通侧栏
+- `isolated`：可选字段，为工具使用独立页面、同源内容策略和无分析模式
 
 `TOOLS` 保存各工具的中英文 SEO 元数据。所有 `indexable` 工具必须同时存在于 `TOOLS`，应用启动时会检查两者一致性。
 
@@ -65,7 +66,7 @@ Tools24 / DevTools 是简洁、快速、注重隐私的在线开发者工具箱�
 - 桌面侧栏支持完整、图标窄栏、沉浸模式三级循环，并持久化状态
 - 移动端使用固定顶部栏、遮罩和抽屉菜单，不复用桌面折叠状态
 - 设置入口位于侧栏底部，包含语言、主题、GitHub、心愿墙和访问次数
-- 首页主搜索按本地化名称及工具 ID 匹配；按 Enter 打开第一项
+- 首页主搜索按本地化名称、工具 ID、简介和操作关键词匹配；按 Enter 打开第一项
 - 首页搜索输入时自动切换到“分类 / 全部”，清空搜索后可继续切换收藏或分类
 - 首页推荐 Tab 展示分组外链卡片，支持整卡新窗口打开和复制链接
 - `HOME_CATEGORIES` 必须覆盖全部公开工具，且每个工具只能属于一个分类
