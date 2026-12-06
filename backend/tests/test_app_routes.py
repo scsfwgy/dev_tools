@@ -1020,12 +1020,12 @@ def test_home_discovery_and_mobile_navigation_are_wired(client):
     assert category_map == {
         "all": [],
         "development": ["device", "json", "format", "regex", "url", "http", "curl", "cron", "subnet"],
-        "encoding": ["encoder", "base64", "uuid", "crypto", "jwt", "qrcode", "text-hash", "password", "certificate"],
+        "encoding": ["encoder", "uuid", "crypto", "jwt", "totp", "qrcode", "certificate"],
         "files": ["text", "diff", "mindmap", "markdown", "image", "converter", "fileinfo"],
         "data": ["visualization", "function", "timestamp", "unitconvert", "color", "exchange", "tax", "mortgage"],
-        "reference": ["terminal", "git", "docker", "kubernetes", "ai", "android", "flutter", "ios"],
+        "reference": ["linux", "git", "docker", "kubernetes", "ai", "android", "flutter", "ios"],
         "games": ["literacy", "focus", "ball-game", "predator-game", "cycle-game", "war-game", "fish-game", "life-sim", "pelican-bike", "super-mario", "math-curiosities"],
-        "everyday": ["content", "translate", "area-search", "history-events", "solid-color"],
+        "everyday": ["content", "translate", "area-search", "history-events"],
     }
     categorized_ids = [tool_id for category_id, tools in category_map.items() if category_id != "all" for tool_id in tools]
     assert len(categorized_ids) == len(set(categorized_ids))
@@ -1422,7 +1422,7 @@ const context = {
 context.window = context;
 vm.createContext(context);
 vm.runInContext(source, context);
-for (const tool of ['device', 'pelican-bike', 'super-mario', 'life-sim', 'password', 'text-hash', 'subnet', 'certificate']) {
+for (const tool of ['device', 'pelican-bike', 'super-mario', 'life-sim', 'uuid', 'fileinfo', 'subnet', 'certificate']) {
   context.location.pathname = '/zh/tool/' + tool;
   context.loadAnalytics();
 }
@@ -2283,7 +2283,7 @@ def test_history_events_is_one_local_bilingual_table_with_sources(client):
     assert all(event["chinaSource"].startswith(("http://", "https://")) for event in zh_locale["historyEvents"]["events"])
     assert "2026年8月9日" in zh_locale["historyEvents"]["rangeNote"]
     assert 'activeMenuId === "history-events"' in app_script
-    assert '{ id: "everyday", tools: ["content", "translate", "area-search", "history-events", "solid-color"] }' in app_script
+    assert '{ id: "everyday", tools: ["content", "translate", "area-search", "history-events"] }' in app_script
     assert 'class="history-events-table"' in script
     assert 'target="_blank" rel="noopener noreferrer"' in script
     assert "function splitEvents(value)" in script
@@ -2335,7 +2335,7 @@ def test_focus_training_is_local_timed_and_wired(client):
     assert "fetch(" not in script_text
     assert 'activeMenuId === "focus"' in app_script
     assert '{ id: "games", tools: ["literacy", "focus", "ball-game", "predator-game", "cycle-game", "war-game", "fish-game", "life-sim", "pelican-bike", "super-mario", "math-curiosities"] }' in app_script
-    assert '{ id: "everyday", tools: ["content", "translate", "area-search", "history-events", "solid-color"] }' in app_script
+    assert '{ id: "everyday", tools: ["content", "translate", "area-search", "history-events"] }' in app_script
     assert ".focus-grid" in app_css
     assert "--focus-grid-size" in app_css
     assert "@media (max-width: 760px)" in app_css
@@ -3598,29 +3598,32 @@ def test_solid_color_tool_is_local_lazy_indexable_and_localized(client):
     frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
     zh_locale = json.loads((frontend_dir / "locales" / "zh-CN.json").read_text())
     en_locale = json.loads((frontend_dir / "locales" / "en.json").read_text())
-    script_response = client.get("/js/solid-color-tool.js")
+    script_response = client.get("/js/color-tool.js")
     script = script_response.get_data(as_text=True)
     app_script = client.get("/js/app.js").get_data(as_text=True)
-    page = client.get("/zh/tool/solid-color")
+    legacy_page = client.get("/zh/tool/solid-color")
+    color_page = client.get("/zh/tool/color")
 
     assert script_response.status_code == 200
-    assert page.status_code == 200
-    assert "var SolidColorTool" in script
-    assert zh_locale["menu"]["solid-color"] == "纯色填充"
-    assert en_locale["menu"]["solid-color"] == "Solid Color Fill"
+    assert legacy_page.status_code == 308
+    assert legacy_page.headers["Location"].endswith("/zh/tool/color?action=solid-color")
+    assert color_page.status_code == 200
+    assert "var ColorTool" in script
+    assert zh_locale["color"]["tabSolid"] == "纯色填充测屏"
+    assert en_locale["color"]["tabSolid"] == "Solid Color Screen Test"
     assert "solidColor" in zh_locale and "solidColor" in en_locale
-    assert zh_locale["welcome"]["toolHints"]["solid-color"]
-    assert en_locale["welcome"]["toolHints"]["solid-color"]
-    assert "SolidColorTool.deactivate" in app_script
-    assert "SolidColorTool.init(el)" in app_script
-    assert '"solid-color"' in app_script
+    assert zh_locale["welcome"]["toolHints"]["color"]
+    assert en_locale["welcome"]["toolHints"]["color"]
+    assert "ColorTool.deactivate" in app_script
+    assert "ColorTool.init(el)" in app_script
+    assert '"solid-color": "color"' in app_script
 
     manifest = client.get("/api/tool-manifest").get_json()
-    solid = next((t for t in manifest["tools"] if t["id"] == "solid-color"), None)
-    assert solid is not None
-    assert solid["processing"] == "local"
-    assert solid["script"].startswith("/js/solid-color-tool.js")
-    assert solid["seo"]["zh-CN"]["title"] and solid["seo"]["en"]["title"]
+    color_entry = next((t for t in manifest["tools"] if t["id"] == "color"), None)
+    assert color_entry is not None
+    assert color_entry["processing"] == "local"
+    assert color_entry["script"].startswith("/js/color-tool.js")
+    assert color_entry["seo"]["zh-CN"]["title"] and color_entry["seo"]["en"]["title"]
 
     node = shutil.which("node")
     if node:
@@ -3645,8 +3648,8 @@ const context = {
   clearTimeout
 };
 vm.createContext(context);
-vm.runInContext(fs.readFileSync("frontend/js/solid-color-tool.js", "utf8"), context);
-const core = context.SolidColorTool._test;
+vm.runInContext(fs.readFileSync("frontend/js/color-tool.js", "utf8"), context);
+const core = context.ColorTool._solidTest;
 const out = {
   normalize3Hex: core.normalizeHex("#abc") === "#aabbcc",
   normalizeUppercase: core.normalizeHex("#FF00FF") === "#ff00ff",

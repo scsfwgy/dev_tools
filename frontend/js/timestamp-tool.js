@@ -19,7 +19,13 @@ var TimestampTool = (function () {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
   }
 
+  function deactivate() {
+    if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+    if (msTimer) { clearInterval(msTimer); msTimer = null; }
+  }
+
   function init(parent) {
+    deactivate();
     parent.innerHTML =
       '<div class="ts-tool">' +
       '  <div class="ts-now" id="ts-now"></div>' +
@@ -27,6 +33,26 @@ var TimestampTool = (function () {
       '    <input id="ts-input" class="ts-input" placeholder="' + t("timestamp.placeholder") + '">' +
       '  </div>' +
       '  <div id="ts-results" class="ts-results"></div>' +
+      '  <div class="ts-extra-grid">' +
+      '    <section class="tool-panel ts-calc-panel">' +
+      '      <h3>' + t("timestamp.diffTitle") + '</h3>' +
+      '      <div class="ts-calc-inputs">' +
+      '        <input id="ts-diff-a" class="crypto-input" placeholder="' + t("timestamp.diffPlaceholderA") + '">' +
+      '        <input id="ts-diff-b" class="crypto-input" placeholder="' + t("timestamp.diffPlaceholderB") + '">' +
+      '      </div>' +
+      '      <div id="ts-diff-result" class="ts-calc-result"></div>' +
+      '    </section>' +
+      '    <section class="tool-panel ts-calc-panel">' +
+      '      <h3>' + t("timestamp.mathTitle") + '</h3>' +
+      '      <div class="ts-math-row">' +
+      '        <input id="ts-math-base" class="crypto-input" placeholder="' + t("timestamp.mathBasePlaceholder") + '">' +
+      '        <select id="ts-math-op" class="settings-select" style="width:auto"><option value="1">+</option><option value="-1">-</option></select>' +
+      '        <input id="ts-math-amount" class="crypto-input" type="number" value="7" style="width:84px">' +
+      '        <select id="ts-math-unit" class="settings-select" style="width:auto"><option value="86400000">' + t("timestamp.daysUnit") + '</option><option value="3600000">' + t("timestamp.hoursUnit") + '</option><option value="60000">' + t("timestamp.minsUnit") + '</option><option value="1000">' + t("timestamp.secsUnit") + '</option></select>' +
+      '      </div>' +
+      '      <div id="ts-math-result" class="ts-calc-result"></div>' +
+      '    </section>' +
+      '  </div>' +
       '  <div id="ts-history" class="history-bar"></div>' +
       '</div>';
 
@@ -57,6 +83,12 @@ var TimestampTool = (function () {
     });
 
     renderHistory();
+    bindCalculators();
+    var handoff = window.__consumeToolPayload && window.__consumeToolPayload("timestamp");
+    if (handoff) {
+      input.value = String(handoff);
+      convert(input.value.trim());
+    }
   }
 
   function buildNow() {
@@ -120,6 +152,27 @@ var TimestampTool = (function () {
     var html = '<div class="ts-card">';
     rows.forEach(function (r) {
       html += '<div class="ts-row"><span class="ts-label">' + r[0] + '</span><span class="ts-val">' + escapeHtml(r[1]) + '</span><button class="ts-copy" data-val="' + escapeHtml(r[1]) + '">' + t("timestamp.copy") + '</button></div>';
+    });
+    html += '</div>';
+    var zones = [
+      ["UTC", "UTC"],
+      ["Asia/Shanghai", "北京 / 上海"],
+      ["Asia/Tokyo", "东京 Tokyo"],
+      ["Europe/London", "伦敦 London"],
+      ["America/New_York", "美东 New York"],
+      ["America/Los_Angeles", "美西 Los Angeles"]
+    ];
+    var lang = document.documentElement.lang === "en" ? "en-US" : "zh-CN";
+    html += '<div class="ts-card ts-zones-card"><div class="ts-zones-head">' + t("timestamp.multiZoneTitle") + '</div>';
+    zones.forEach(function (z) {
+      var formatted = "";
+      try {
+        formatted = new Intl.DateTimeFormat(lang, {
+          timeZone: z[0], year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+        }).format(d);
+      } catch (_) { formatted = d.toISOString(); }
+      html += '<div class="ts-row"><span class="ts-label">' + escapeHtml(z[1]) + '</span><span class="ts-val">' + escapeHtml(formatted) + '</span><button class="ts-copy" data-val="' + escapeHtml(formatted) + '">' + t("timestamp.copy") + '</button></div>';
     });
     html += '</div>';
     el.innerHTML = html;
@@ -220,5 +273,45 @@ var TimestampTool = (function () {
     });
   }
 
-  return { init: init };
+  function bindCalculators() {
+    var diffA = document.getElementById("ts-diff-a");
+    var diffB = document.getElementById("ts-diff-b");
+    var diffRes = document.getElementById("ts-diff-result");
+    var mathBase = document.getElementById("ts-math-base");
+    var mathOp = document.getElementById("ts-math-op");
+    var mathAmount = document.getElementById("ts-math-amount");
+    var mathUnit = document.getElementById("ts-math-unit");
+    var mathRes = document.getElementById("ts-math-result");
+    var now = new Date();
+    diffA.value = fmtDatetime(now).slice(0, 19);
+    diffB.value = fmtDatetime(new Date(now.getTime() + 86400000)).slice(0, 19);
+    mathBase.value = String(Math.floor(now.getTime() / 1000));
+
+    function updateDiff() {
+      var a = parseInput(diffA.value.trim());
+      var b = parseInput(diffB.value.trim());
+      if (!a || !b) { diffRes.textContent = t("timestamp.invalid"); return; }
+      var diffMs = b.getTime() - a.getTime();
+      var abs = Math.abs(diffMs);
+      var days = Math.floor(abs / 86400000);
+      var hrs = Math.floor((abs % 86400000) / 3600000);
+      var mins = Math.floor((abs % 3600000) / 60000);
+      var secs = Math.floor((abs % 60000) / 1000);
+      var sign = diffMs < 0 ? "-" : "";
+      diffRes.innerHTML = '<code>' + sign + days + 'd ' + hrs + 'h ' + mins + 'm ' + secs + 's</code> · ' + (diffMs / 1000).toFixed(0) + 's';
+    }
+    function updateMath() {
+      var base = parseInput(mathBase.value.trim());
+      if (!base) { mathRes.textContent = t("timestamp.invalid"); return; }
+      var delta = Number(mathOp.value) * (Number(mathAmount.value) || 0) * Number(mathUnit.value);
+      var target = new Date(base.getTime() + delta);
+      mathRes.innerHTML = '<code>' + fmtDatetime(target).slice(0, 19) + '</code> · <code>' + Math.floor(target.getTime() / 1000) + '</code>';
+    }
+    [diffA, diffB].forEach(function (el) { el.addEventListener("input", updateDiff); });
+    [mathBase, mathOp, mathAmount, mathUnit].forEach(function (el) { el.addEventListener("input", updateMath); el.addEventListener("change", updateMath); });
+    updateDiff();
+    updateMath();
+  }
+
+  return { init: init, deactivate: deactivate };
 })();

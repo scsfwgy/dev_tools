@@ -19,18 +19,54 @@ var FileInfoTool = (function () {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
   }
 
+  var TH_ALGORITHMS = ["SHA-256", "SHA-384", "SHA-512"];
+  function thT(key) { return (window.__t && window.__t("textHash." + key)) || key; }
+
+  async function digest(text, algorithm, secret) {
+    var encoder = new TextEncoder();
+    var bytes = encoder.encode(text);
+    if (secret === null) return new Uint8Array(await crypto.subtle.digest(algorithm, bytes));
+    var key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: algorithm }, false, ["sign"]);
+    return new Uint8Array(await crypto.subtle.sign("HMAC", key, bytes));
+  }
+
   function init(parent) {
     parent.innerHTML =
       '<div class="fi-tool">' +
-      '  <div id="fi-dropzone" class="fi-dropzone">' +
-      '    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>' +
-      '    <p class="fi-drop-text">' + t("fileinfo.dropText") + '</p>' +
-      '    <p class="fi-or">' + t("fileinfo.or") + '</p>' +
-      '    <label class="jt-btn jt-btn-primary">' + t("fileinfo.chooseFile") + '<input type="file" id="fi-file-input" hidden></label>' +
+      '  <div class="b64-tabs" id="fi-mode-tabs">' +
+      '    <button type="button" class="b64-tab active" data-fi-mode="file">' + t("fileinfo.tabFile") + '</button>' +
+      '    <button type="button" class="b64-tab" data-fi-mode="text">' + t("fileinfo.tabText") + '</button>' +
       '  </div>' +
-      '  <div id="fi-loading" class="fi-loading hidden">' + t("fileinfo.analyzing") + '</div>' +
-      '  <div id="fi-result" class="fi-result"></div>' +
-      '  <div id="fileinfo-history" class="history-bar"></div>' +
+      '  <div id="fi-pane-file">' +
+      '    <div id="fi-dropzone" class="fi-dropzone">' +
+      '      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>' +
+      '      <p class="fi-drop-text">' + t("fileinfo.dropText") + '</p>' +
+      '      <p class="fi-or">' + t("fileinfo.or") + '</p>' +
+      '      <label class="jt-btn jt-btn-primary">' + t("fileinfo.chooseFile") + '<input type="file" id="fi-file-input" hidden></label>' +
+      '    </div>' +
+      '    <div id="fi-loading" class="fi-loading hidden">' + t("fileinfo.analyzing") + '</div>' +
+      '    <div id="fi-result" class="fi-result"></div>' +
+      '    <div id="fileinfo-history" class="history-bar"></div>' +
+      '  </div>' +
+      '  <div id="fi-pane-text" class="hidden">' +
+      '    <form id="fi-text-form" class="local-tool" autocomplete="off">' +
+      '      <p class="tool-intro">' + thT("intro") + '</p>' +
+      '      <div class="local-tool-fields">' +
+      '        <label class="local-tool-field">' + thT("mode") + '<select class="settings-select" name="mode"><option value="hash">' + thT("hash") + '</option><option value="hmac">HMAC</option></select></label>' +
+      '        <label class="local-tool-field">' + thT("algorithm") + '<select class="settings-select" name="algorithm">' + TH_ALGORITHMS.map(function (v) { return '<option>' + v + '</option>'; }).join("") + '</select></label>' +
+      '        <label class="local-tool-field">' + thT("encoding") + '<select class="settings-select" name="encoding"><option value="hex">Hex</option><option value="base64">Base64</option></select></label>' +
+      '      </div>' +
+      '      <label class="local-tool-field">' + thT("input") + '<textarea class="b64-textarea" name="message" spellcheck="false" autocomplete="off"></textarea></label>' +
+      '      <label class="local-tool-field hidden" data-hmac-key>' + thT("key") + '<input class="settings-select" name="secret" type="password" autocomplete="off" disabled></label>' +
+      '      <label class="local-tool-field">' + thT("expected") + '<input class="settings-select" name="expected" spellcheck="false" autocomplete="off"></label>' +
+      '      <div class="local-tool-actions">' +
+      '        <button type="submit" class="jt-btn jt-btn-primary">' + thT("compute") + '</button>' +
+      '        <button type="button" class="jt-btn" data-copy disabled>' + (window.__t ? window.__t("localTools.copy") : "Copy") + '</button>' +
+      '        <span class="jt-msg" role="status"></span>' +
+      '      </div>' +
+      '      <label class="local-tool-field">' + thT("result") + '<textarea class="b64-textarea" name="result" rows="2" readonly spellcheck="false"></textarea></label>' +
+      '    </form>' +
+      '  </div>' +
       '</div>';
 
     var drop = document.getElementById("fi-dropzone");
@@ -41,7 +77,87 @@ var FileInfoTool = (function () {
       if (this.files[0]) handleFile(this.files[0]);
     });
 
+    parent.querySelectorAll("#fi-mode-tabs [data-fi-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () { switchFiMode(this.dataset.fiMode); });
+    });
+
+    bindTextHashForm(parent.querySelector("#fi-text-form"));
     renderHistory();
+
+    var action = new URLSearchParams(window.location.search).get("action");
+    var hash = (window.location.hash || "").replace("#", "");
+    if (action === "text-hash" || action === "text" || hash === "text-hash" || hash === "text") {
+      switchFiMode("text");
+    }
+  }
+
+  function switchFiMode(mode) {
+    var isText = mode === "text";
+    document.querySelectorAll("#fi-mode-tabs [data-fi-mode]").forEach(function (btn) {
+      btn.classList.toggle("active", btn.dataset.fiMode === (isText ? "text" : "file"));
+    });
+    var filePane = document.getElementById("fi-pane-file");
+    var textPane = document.getElementById("fi-pane-text");
+    if (filePane) filePane.classList.toggle("hidden", isText);
+    if (textPane) textPane.classList.toggle("hidden", !isText);
+  }
+
+  function bindTextHashForm(form) {
+    if (!form) return;
+    var mode = form.elements.mode;
+    var algorithm = form.elements.algorithm;
+    var encoding = form.elements.encoding;
+    var message = form.elements.message;
+    var secret = form.elements.secret;
+    var expected = form.elements.expected;
+    var result = form.elements.result;
+    var copyBtn = form.querySelector("[data-copy]");
+    var status = form.querySelector("[role=status]");
+    var revision = 0;
+
+    function report(key, error) {
+      status.className = "jt-msg " + (error ? "jt-msg-error" : "jt-msg-ok");
+      status.textContent = key ? thT(key) : "";
+    }
+
+    form.addEventListener("input", function () {
+      revision++;
+      result.value = "";
+      copyBtn.disabled = true;
+      report("");
+      secret.disabled = mode.value !== "hmac";
+      form.querySelector("[data-hmac-key]").classList.toggle("hidden", secret.disabled);
+    });
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var current = ++revision;
+      var key = mode.value === "hmac" ? secret.value : null;
+      if (key === "") { report("missingKey", true); return; }
+      var format = encoding.value;
+      var expectedValue = expected.value.trim();
+      var prefix = expectedValue.match(/^(sha(?:256|384|512))=/i);
+      var wanted = prefix ? expectedValue.slice(prefix[0].length) : expectedValue;
+      try {
+        var bytes = await digest(message.value, algorithm.value, key);
+        if (current !== revision || !form.isConnected) return;
+        var hex = format === "hex";
+        result.value = hex ? Array.from(bytes, function (byte) { return byte.toString(16).padStart(2, "0"); }).join("") : btoa(String.fromCharCode.apply(null, bytes));
+        copyBtn.disabled = false;
+        var rightAlgorithm = !prefix || prefix[1].toUpperCase() === algorithm.value.replace("-", "");
+        var matches = rightAlgorithm && (hex ? wanted.toLowerCase() : wanted) === result.value;
+        report(expectedValue ? (matches ? "matched" : "notMatched") : "done", expectedValue && !matches);
+      } catch (_) {
+        if (current === revision) report("failed", true);
+      }
+    });
+
+    copyBtn.addEventListener("click", async function () {
+      try {
+        await navigator.clipboard.writeText(result.value);
+        if (window.showCopyToast) window.showCopyToast(window.__t("localTools.copied"));
+      } catch (_) { report("copyFailed", true); }
+    });
   }
 
   function reset() {
@@ -325,5 +441,5 @@ var FileInfoTool = (function () {
     });
   }
 
-  return { init: init };
+  return { init: init, digest: digest };
 })();

@@ -1,5 +1,47 @@
 # 工作日志
 
+## 2026-12-06 全面工具收敛整合（7 组高重叠工具合并，61 → 54）
+
+1. **7 组工具合并与统一**：
+   - `terminal` + `linux` → **`linux`（Linux / 终端速查）**：合入文件/文本、进程/性能、SSH/网络、磁盘/压缩与 Shell 技巧分类，保留 `chmod` 权限子 Tab 及旧 Hash 别名映射。
+   - `radix` + `unitconvert` → **`unitconvert`（单位与进制）**：保留首位任意精度 `radix` 换算表，并在其下方嵌入 8/16/32/64 位有符号补码、大小端、可点击比特网格与位运算工作台。
+   - `base64` + `encoder` → **`encoder`（编码 / Base64）**：新增「文件 Base64」子 Tab，整合文件拖拽编码与 Base64 还原下载。
+   - `svg` + `image` → **`image`（图片 / SVG）**：新增「图片处理 / SVG 预览优化」顶部子 Tab，保留纯本地无外链 `fetch(` 限制。
+   - `text-hash` + `fileinfo` → **`fileinfo`（文件与文本哈希）**：新增「文件分析与校验 / 文本哈希 HMAC」子 Tab，并启用 `isolated: True` 严格 CSP 隔离。
+   - `password` + `uuid` → **`uuid`（UUID / 密码）**：新增「UUID/ULID / 随机密码生成」子 Tab，启用 `isolated: True` 严格 CSP 隔离且密码不写入历史记录。
+   - `solid-color` + `color` → **`color`（颜色与测屏）**：新增「转换·对比度·色阶 / 纯色填充测屏」视图切换，支持一键代入当前转换颜色，并在切走时通过 `ColorTool.deactivate()` 清理全屏状态。
+2. **向后兼容与搜索直达**：在 `backend/routes/site.py` 新增 `MERGED_TOOL_REDIRECTS` 对 10 个历史路径返回 308 永久重定向到对应 `?action=` 子视图，并更新 `HOME_SEARCH_ACTIONS`、中英文语言包与 `content.terminalHint` 链接。
+
+## 2026-12-06 工具聚合重构与新增 Linux 指令速查
+
+1. **新增「Linux 指令速查 (`linux`)」并整合 Chmod 权限计算器**：新增服务日志（`systemd`/`journalctl`）、包管理（`apt`/`dnf`/`pacman`/`apk`）、用户与权限、网络与防火墙（`ip`/`ss`/`ufw`/`firewall-cmd`/`tcpdump`）、磁盘与挂载（`df`/`lsblk`/`ncdu`/LVM）、性能排查（`vmstat`/`iostat`/`strace`/`dmesg`）及官方文档链接，支持全部指令统一搜索；原 `chmod` 权限计算器收拢为 `linux` 的「Chmod 权限」子 Tab，支持首页搜索与 `Cmd+K` 直达（`?action=chmod`）。
+2. **「JSON 转代码」合并至 JSON 工具 (`json`)**：作为 JSON 工具的第 5 个子 Tab（`生成代码` / `Code Models`），支持直接同步格式化区的 JSON 并一键切换生成 6 种语言模型，支持 `?action=json-to-code` 搜索直达。
+3. **「Markdown 表格」合并至 Markdown 编辑 (`markdown`)**：Markdown 工具分为「编辑预览」与「表格生成」两个子 Tab，表格生成支持「插入到编辑器」并自动切回实时预览，支持 `?action=md-table` 搜索直达。
+4. **移除独立入口**：移除 `chmod`、`json-to-code`、`md-table` 三个分散入口，公开工具总数收敛为 61 个。
+
+验证范围：`./start.sh restart` 运行 149 项自动化测试全部通过；服务端启动日志包含 `event=app_start ... tools=62 indexable_tools=61` 与 `/api/health` 200 响应，无 Traceback 或 ERROR；真实浏览器在桌面端 `1440x900`、移动端 `390x844`、深浅主题与中英文下实测通过，应用自身资源与 API 零报错。
+
+## 2026-12-06 全站交互升级、6 项新本地工具与高频工具增强
+
+1. **全站基础设施与交互**：新增 `Cmd/Ctrl + K` 全局命令面板（支持别名与按操作直达）、首页「最近使用」快捷栏、基于 `sessionStorage` 的跨工具数据传递通道、首页工具总数动态计算，以及非激活工具脚本的统一 `deactivate()` 生命周期清理和通用初始化分发。
+2. **新增 6 个 100% 本地零依赖工具**：
+   - `json-to-code`（JSON 转 TS / Kotlin / Swift / Dart / Go / Python 模型代码）
+   - `svg`（安全清洗预览、压缩优化与 1x/2x/4x PNG / Data URI / CSS 导出）
+   - `radix`（64 位有符号/无符号 BigInt 进制转换、点击翻转比特位与位运算）
+   - `totp`（严格本地隔离模式的 RFC 6238 TOTP / 2FA 调试器）
+   - `chmod`（Linux 权限矩阵与八进制/符号双向换算、常用预设）
+   - `md-table`（Markdown 表格可视化编辑器，支持 Excel/TSV/CSV/MD 导入）
+3. **7 类现有高频工具升级与修复**：
+   - `jwt`：修复中文 Claims 速查说明误显示例的 Bug，新增 `RS256/384/512` 与 `ES256/384/512` 公钥 PEM / JWK / JWKS 验签。
+   - `color`：新增 WCAG 2.1 对比度检测面板（AA/AAA）与 50–950 色阶及互补/类似/三角色板。
+   - `cron`：新增 6 段含秒表达式支持、`?` 通配符、双语自然语言释义和快捷构建器。
+   - `timestamp`：补充 `deactivate()` 清理定时器，新增多时区对照、日期差值与时间加减面板。
+   - `qrcode`：补充 `deactivate()` 清理粘贴监听，新增 Wi-Fi / vCard 模板、纠错等级、自定义配色、SVG 下载与 URL 直达解析工具。
+   - `encoder` / `base64` / `url` / `json`：新增 HTML 实体、JSON 转义与 Punycode 编解码，打通 Base64/Encoder → JSON/JWT、URL 参数时间戳 → Timestamp、JSON → JSON 转代码模型的一键联动。
+   - `image`：新增剪贴板粘贴图片与 `deactivate()`、自由/比例裁剪、本地平铺文字水印，以及 Favicon / App Icon（含二进制 `favicon.ico`）ZIP 套装导出。
+
+验证范围：`./start.sh restart` 运行 151 项自动化测试全部通过；服务端启动日志包含 `event=app_start ... tools=64 indexable_tools=63` 与 `/api/health` 200 响应，无 Traceback 或 ERROR；真实浏览器在桌面端 `1440x900`、移动端 `390x844`、深浅主题与中英文下实测通过（非隔离页存在本地开发环境下预期的 Cloudflare/Vercel/GA 第三方统计脚本请求噪音，应用自身资源与 API 零报错）。
+
 ## 2026-12-06 二维码与平台搜索
 
 首页搜 `QR`、`qr`、`QR Code` 或「二维码」直接显示生成与解析两个入口，行动链接打开对应标签页。首页和侧栏共用工具别名匹配，支持「安卓」「苹果」、Apple、iPhone 和 iPad 等平台关键词。

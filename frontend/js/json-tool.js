@@ -43,6 +43,7 @@ var JsonTool = (function () {
       '    <button id="jt-tab-compare" class="b64-tab" type="button" role="tab" aria-selected="false" aria-controls="jt-pane-compare">' + t("json.compare") + '</button>' +
       '    <button id="jt-tab-convert" class="b64-tab" type="button" role="tab" aria-selected="false" aria-controls="jt-pane-convert">' + t("json.convert") + '</button>' +
       '    <button id="jt-tab-schema" class="b64-tab" type="button" role="tab" aria-selected="false" aria-controls="jt-pane-schema">' + t("schemaTool.tab") + '</button>' +
+      '    <button id="jt-tab-codegen" class="b64-tab" type="button" role="tab" aria-selected="false" aria-controls="jt-pane-codegen">' + t("json.codegenTab") + '</button>' +
       '  </div>' +
       '  <div id="jt-pane-format" class="b64-pane" role="tabpanel">' +
       '    <div class="json-toolbar">' +
@@ -53,6 +54,7 @@ var JsonTool = (function () {
       '      <button id="jt-edit" class="jt-btn hidden" type="button">' + t("json.edit") + '</button>' +
       '      <button id="jt-copy" class="jt-btn" type="button">' + t("json.copy") + '</button>' +
       '      <button id="jt-clear" class="jt-btn" type="button">' + t("json.clear") + '</button>' +
+      '      <button id="jt-to-code" class="jt-btn" type="button">' + t("json.toCode") + '</button>' +
       '      <select id="jt-example" class="settings-select jt-example-select" aria-label="' + t("json.loadExample") + '"><option value="">' + t("json.loadExample") + '</option><option value="api">' + t("json.exampleApi") + '</option><option value="config">' + t("json.exampleConfig") + '</option><option value="nested">' + t("json.exampleNested") + '</option></select>' +
       '      <span id="jt-msg" class="jt-msg" aria-live="polite"></span>' +
       '    </div>' +
@@ -120,6 +122,31 @@ var JsonTool = (function () {
       '    <button id="jt-schema-example" class="jt-btn" type="button">' + t("schemaTool.example") + '</button><span id="jt-schema-status" class="jt-msg" role="status"></span></div>' +
       '    <ol id="jt-schema-errors" class="local-tool-list" aria-live="polite"></ol>' +
       '  </div>' +
+      '  <div id="jt-pane-codegen" class="b64-pane local-tool hidden" role="tabpanel" aria-labelledby="jt-tab-codegen" data-clarity-mask="true">' +
+      '    <p class="tool-intro">' + t("jsonToCode.intro") + '</p>' +
+      '    <div class="b64-tabs" id="j2c-langs">' +
+      '      <button type="button" class="b64-tab active" data-lang="typescript">TypeScript</button>' +
+      '      <button type="button" class="b64-tab" data-lang="kotlin">Kotlin</button>' +
+      '      <button type="button" class="b64-tab" data-lang="swift">Swift</button>' +
+      '      <button type="button" class="b64-tab" data-lang="dart">Dart</button>' +
+      '      <button type="button" class="b64-tab" data-lang="go">Go</button>' +
+      '      <button type="button" class="b64-tab" data-lang="python">Python</button>' +
+      '    </div>' +
+      '    <div class="j2c-options tool-panel">' +
+      '      <label class="tool-field"><span>' + t("jsonToCode.rootName") + '</span><input id="j2c-root" class="settings-select" type="text" value="Root" spellcheck="false"></label>' +
+      '      <label class="local-check"><input id="j2c-nullable" type="checkbox"> <span>' + t("jsonToCode.nullable") + '</span></label>' +
+      '      <div class="tool-actions">' +
+      '        <button id="j2c-generate" class="jt-btn jt-btn-primary" type="button">' + t("jsonToCode.generate") + '</button>' +
+      '        <button id="j2c-example" class="jt-btn" type="button">' + t("jsonToCode.example") + '</button>' +
+      '        <button id="j2c-copy" class="jt-btn" type="button">' + t("jsonToCode.copy") + '</button>' +
+      '        <span id="j2c-msg" class="jt-msg" role="status"></span>' +
+      '      </div>' +
+      '    </div>' +
+      '    <div class="j2c-panes">' +
+      '      <label class="local-tool-field"><span>' + t("jsonToCode.inputLabel") + '</span><textarea id="j2c-input" class="b64-textarea j2c-textarea" spellcheck="false" placeholder="' + t("jsonToCode.inputPlaceholder") + '"></textarea></label>' +
+      '      <label class="local-tool-field"><span>' + t("jsonToCode.outputLabel") + '</span><textarea id="j2c-output" class="b64-textarea j2c-textarea" readonly spellcheck="false"></textarea></label>' +
+      '    </div>' +
+      '  </div>' +
       '</div>';
 
     editor = document.getElementById("jt-editor");
@@ -132,6 +159,7 @@ var JsonTool = (function () {
     document.getElementById("jt-tab-compare").addEventListener("click", function () { switchTab("compare"); });
     document.getElementById("jt-tab-convert").addEventListener("click", function () { switchTab("convert"); });
     document.getElementById("jt-tab-schema").addEventListener("click", function () { switchTab("schema"); });
+    document.getElementById("jt-tab-codegen").addEventListener("click", function () { switchTab("codegen"); });
     document.getElementById("jt-format").addEventListener("click", formatJson);
     document.getElementById("jt-compact").addEventListener("click", compactJson);
     document.getElementById("jt-expand-all").addEventListener("click", expandAll);
@@ -152,6 +180,14 @@ var JsonTool = (function () {
       if (field) copyText(field.path, "json.pathCopied");
     });
     document.getElementById("jt-clear").addEventListener("click", clearJson);
+    document.getElementById("jt-to-code").addEventListener("click", function () {
+      var raw = currentJsonText().trim();
+      if (!raw) { setMsg("✗ " + t("json.emptyToCode"), true); return; }
+      var codeInput = document.getElementById("j2c-input");
+      if (codeInput) codeInput.value = raw;
+      switchTab("codegen");
+      runCodegen();
+    });
     document.getElementById("jt-example").addEventListener("change", loadExample);
     editor.addEventListener("keydown", function (event) {
       if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -164,7 +200,16 @@ var JsonTool = (function () {
     initComparePane(parent);
     initConvertPane(parent);
     initSchemaPane(parent);
-    if (new URLSearchParams(location.search).get("action") === "json-schema") switchTab("schema");
+    initCodegenPane(parent);
+    var action = new URLSearchParams(location.search).get("action");
+    if (action === "json-schema") switchTab("schema");
+    else if (action === "json-to-code") switchTab("codegen");
+    var handoff = window.__consumeToolPayload && window.__consumeToolPayload("json");
+    if (handoff) {
+      editor.value = String(handoff);
+      updateLineNumbers(editor, lineNumbers);
+      formatJson();
+    }
   }
 
   function initSchemaPane(parent) {
@@ -757,13 +802,22 @@ var JsonTool = (function () {
   // ═══ Shared UI helpers ═══
 
   function switchTab(mode) {
-    ["format", "compare", "convert", "schema"].forEach(function (name) {
+    ["format", "compare", "convert", "schema", "codegen"].forEach(function (name) {
       var active = mode === name;
       document.getElementById("jt-tab-" + name).classList.toggle("active", active);
       document.getElementById("jt-tab-" + name).setAttribute("aria-selected", String(active));
       document.getElementById("jt-pane-" + name).classList.toggle("hidden", !active);
     });
     if (mode === "compare") scheduleCompare();
+    if (mode === "codegen") {
+      var codeInput = document.getElementById("j2c-input");
+      var formatted = currentJsonText().trim();
+      if (codeInput && formatted && (!codeInput.value.trim() || codeInput.dataset.seeded === "1")) {
+        codeInput.value = formatted;
+        codeInput.dataset.seeded = "0";
+      }
+      runCodegen();
+    }
   }
 
   function bindHorizontalResizer(resizer, container, leftPane, rightPane, getRatio, setRatio) {
@@ -828,5 +882,324 @@ var JsonTool = (function () {
     return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
   }
 
-  return { init: init };
+  // ═══ JSON to Code Models ═══
+
+  var CODEGEN_EXAMPLE = JSON.stringify({
+    code: 0,
+    message: "ok",
+    data: {
+      userId: 10042,
+      display_name: "Alice",
+      score: 98.5,
+      verified: true,
+      tags: ["pro", "early-adopter"],
+      items: [
+        { id: 1, title: "Starter", note: null },
+        { id: 2, title: "Enterprise", discount: 0.15 }
+      ]
+    }
+  }, null, 2);
+
+  function sanitizeIdent(name, fallback) {
+    var parts = String(name || "").replace(/[^a-zA-Z0-9_$]+/g, " ").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return fallback || "Root";
+    var pascal = parts.map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join("");
+    if (/^\d/.test(pascal)) pascal = "Item" + pascal;
+    return pascal;
+  }
+
+  function toCamel(name) {
+    var clean = String(name || "").replace(/[^a-zA-Z0-9_$]+/g, " ").trim();
+    if (!clean) return "field";
+    var parts = clean.split(/\s+/);
+    var first = parts[0].charAt(0).toLowerCase() + parts[0].slice(1);
+    var rest = parts.slice(1).map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join("");
+    var out = first + rest;
+    if (/^\d/.test(out)) out = "f" + out;
+    return out;
+  }
+
+  function toSnake(name) {
+    var out = String(name || "")
+      .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+      .replace(/[^a-zA-Z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .toLowerCase();
+    if (!out) out = "field";
+    if (/^\d/.test(out)) out = "f_" + out;
+    return out;
+  }
+
+  function singularize(name) {
+    var s = sanitizeIdent(name, "Item");
+    if (s.length > 3 && s.endsWith("ies")) return s.slice(0, -3) + "y";
+    if (s.length > 2 && s.endsWith("s") && !s.endsWith("ss")) return s.slice(0, -1);
+    return s + "Item";
+  }
+
+  function inferSchema(value, hint, definitions, seenNames) {
+    if (value === null || value === undefined) return { kind: "null", nullable: true };
+    if (Array.isArray(value)) {
+      if (!value.length) return { kind: "array", elem: { kind: "any", nullable: false }, nullable: false };
+      var elemHint = singularize(hint);
+      var elems = value.map(function (item) { return inferSchema(item, elemHint, definitions, seenNames); });
+      var merged = mergeSchemas(elems, elemHint, definitions, seenNames);
+      return { kind: "array", elem: merged, nullable: false };
+    }
+    if (typeof value === "object") {
+      var typeName = sanitizeIdent(hint, "Root");
+      if (seenNames[typeName]) {
+        var n = 2;
+        while (seenNames[typeName + n]) n++;
+        typeName = typeName + n;
+      }
+      seenNames[typeName] = true;
+      var fields = Object.keys(value).map(function (key) {
+        return { key: key, schema: inferSchema(value[key], key, definitions, seenNames) };
+      });
+      var def = { kind: "object", name: typeName, fields: fields, nullable: false };
+      definitions.push(def);
+      return def;
+    }
+    if (typeof value === "number") return { kind: Number.isInteger(value) ? "int" : "double", nullable: false };
+    if (typeof value === "boolean") return { kind: "bool", nullable: false };
+    return { kind: "string", nullable: false };
+  }
+
+  function mergeSchemas(schemas, hint, definitions, seenNames) {
+    var nullable = schemas.some(function (s) { return s.nullable || s.kind === "null"; });
+    var nonNull = schemas.filter(function (s) { return s.kind !== "null"; });
+    if (!nonNull.length) return { kind: "any", nullable: true };
+    var firstKind = nonNull[0].kind;
+    if (nonNull.every(function (s) { return s.kind === "object"; })) {
+      var fieldMap = {};
+      var keyOrder = [];
+      nonNull.forEach(function (obj) {
+        obj.fields.forEach(function (f) {
+          if (!fieldMap[f.key]) { fieldMap[f.key] = []; keyOrder.push(f.key); }
+          fieldMap[f.key].push(f.schema);
+        });
+      });
+      nonNull.forEach(function (obj) {
+        var idx = definitions.indexOf(obj);
+        if (idx !== -1) definitions.splice(idx, 1);
+      });
+      var mergedFields = keyOrder.map(function (key) {
+        var list = fieldMap[key];
+        var mergedField = mergeSchemas(list, key, definitions, seenNames);
+        if (list.length < nonNull.length) mergedField.nullable = true;
+        return { key: key, schema: mergedField };
+      });
+      var name = sanitizeIdent(hint, "Item");
+      if (definitions.some(function (d) { return d.name === name; })) {
+        var n = 2;
+        while (definitions.some(function (d) { return d.name === name + n; })) n++;
+        name = name + n;
+      }
+      var mergedDef = { kind: "object", name: name, fields: mergedFields, nullable: nullable };
+      definitions.push(mergedDef);
+      return mergedDef;
+    }
+    if (nonNull.every(function (s) { return s.kind === "int" || s.kind === "double"; })) {
+      var hasDouble = nonNull.some(function (s) { return s.kind === "double"; });
+      return { kind: hasDouble ? "double" : "int", nullable: nullable };
+    }
+    if (nonNull.every(function (s) { return s.kind === firstKind; })) {
+      if (firstKind === "array") {
+        var elem = mergeSchemas(nonNull.map(function (s) { return s.elem; }), hint, definitions, seenNames);
+        return { kind: "array", elem: elem, nullable: nullable };
+      }
+      return { kind: firstKind, nullable: nullable };
+    }
+    return { kind: "any", nullable: nullable };
+  }
+
+  function formatModelType(schema, lang, makeAllNullable) {
+    var nullable = schema.nullable || makeAllNullable;
+    function wrap(base) {
+      if (!nullable) return base;
+      if (lang === "typescript") return base + " | null";
+      if (lang === "kotlin" || lang === "swift" || lang === "dart") return base + "?";
+      if (lang === "go") return "*" + base;
+      if (lang === "python") return "Optional[" + base + "]";
+      return base;
+    }
+    if (schema.kind === "object") return wrap(schema.name);
+    if (schema.kind === "array") {
+      var elem = formatModelType(schema.elem, lang, false);
+      if (lang === "typescript") return wrap(elem.indexOf("|") !== -1 ? "(" + elem + ")[]" : elem + "[]");
+      if (lang === "kotlin") return wrap("List<" + elem + ">");
+      if (lang === "swift") return wrap("[" + elem + "]");
+      if (lang === "dart") return wrap("List<" + elem + ">");
+      if (lang === "go") return nullable ? "*[]" + elem : "[]" + elem;
+      if (lang === "python") return wrap("list[" + elem + "]");
+    }
+    var map = {
+      typescript: { string: "string", int: "number", double: "number", bool: "boolean", any: "unknown", null: "null" },
+      kotlin: { string: "String", int: "Int", double: "Double", bool: "Boolean", any: "Any", null: "Any" },
+      swift: { string: "String", int: "Int", double: "Double", bool: "Bool", any: "AnyCodable", null: "AnyCodable" },
+      dart: { string: "String", int: "int", double: "double", bool: "bool", any: "dynamic", null: "dynamic" },
+      go: { string: "string", int: "int64", double: "float64", bool: "bool", any: "any", null: "any" },
+      python: { string: "str", int: "int", double: "float", bool: "bool", any: "Any", null: "Any" }
+    };
+    if (schema.kind === "null") {
+      if (lang === "typescript") return "null";
+      if (lang === "python") return "Optional[Any]";
+      if (lang === "go") return "any";
+      return map[lang].any + (lang === "kotlin" || lang === "swift" || lang === "dart" ? "?" : "");
+    }
+    if (schema.kind === "any" && lang === "dart") return "dynamic";
+    return wrap(map[lang][schema.kind] || map[lang].any);
+  }
+
+  function renderModelObject(def, lang, makeAllNullable) {
+    var fields = def.fields;
+    if (lang === "typescript") {
+      return "export interface " + def.name + " {\n" + fields.map(function (f) {
+        var opt = (f.schema.nullable || makeAllNullable) ? "?" : "";
+        var prop = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(f.key) ? f.key : JSON.stringify(f.key);
+        return "  " + prop + opt + ": " + formatModelType(f.schema, lang, makeAllNullable) + ";";
+      }).join("\n") + "\n}";
+    }
+    if (lang === "kotlin") {
+      if (!fields.length) return "class " + def.name;
+      return "data class " + def.name + "(\n" + fields.map(function (f, i) {
+        var prop = toCamel(f.key);
+        var ann = prop !== f.key ? '    @SerialName("' + f.key + '")\n' : "";
+        var defVal = (f.schema.nullable || makeAllNullable) ? " = null" : "";
+        return ann + "    val " + prop + ": " + formatModelType(f.schema, lang, makeAllNullable) + defVal + (i < fields.length - 1 ? "," : "");
+      }).join("\n") + "\n)";
+    }
+    if (lang === "swift") {
+      var sLines = fields.map(function (f) {
+        return "    let " + toCamel(f.key) + ": " + formatModelType(f.schema, lang, makeAllNullable);
+      });
+      var coding = "";
+      if (fields.some(function (f) { return toCamel(f.key) !== f.key; })) {
+        coding = "\n\n    enum CodingKeys: String, CodingKey {\n" + fields.map(function (f) {
+          var prop = toCamel(f.key);
+          return prop === f.key ? "        case " + prop : '        case ' + prop + ' = "' + f.key + '"';
+        }).join("\n") + "\n    }";
+      }
+      return "struct " + def.name + ": Codable {\n" + sLines.join("\n") + coding + "\n}";
+    }
+    if (lang === "dart") {
+      var dFields = fields.map(function (f) {
+        return "  final " + formatModelType(f.schema, lang, makeAllNullable) + " " + toCamel(f.key) + ";";
+      });
+      var dParams = fields.map(function (f) {
+        var req = (f.schema.nullable || makeAllNullable) ? "" : "required ";
+        return "    " + req + "this." + toCamel(f.key) + ",";
+      });
+      var fromJson = fields.map(function (f) {
+        var prop = toCamel(f.key);
+        var expr = "json['" + f.key + "']";
+        if (f.schema.kind === "object") {
+          expr = (f.schema.nullable || makeAllNullable)
+            ? expr + " != null ? " + f.schema.name + ".fromJson(" + expr + ") : null"
+            : f.schema.name + ".fromJson(" + expr + ")";
+        } else if (f.schema.kind === "array" && f.schema.elem.kind === "object") {
+          expr = "(" + expr + " as List? ?? []).map((e) => " + f.schema.elem.name + ".fromJson(e)).toList()";
+        }
+        return "      " + prop + ": " + expr + ",";
+      });
+      return "class " + def.name + " {\n" + dFields.join("\n") + "\n\n  const " + def.name + "({\n" + dParams.join("\n") + "\n  });\n\n  factory " + def.name + ".fromJson(Map<String, dynamic> json) => " + def.name + "(\n" + fromJson.join("\n") + "\n  );\n}";
+    }
+    if (lang === "go") {
+      return "type " + def.name + " struct {\n" + fields.map(function (f) {
+        var prop = sanitizeIdent(f.key, "Field");
+        var omit = (f.schema.nullable || makeAllNullable) ? ",omitempty" : "";
+        return "\t" + prop + " " + formatModelType(f.schema, lang, makeAllNullable) + ' `json:"' + f.key + omit + '"`';
+      }).join("\n") + "\n}";
+    }
+    if (lang === "python") {
+      var pLines = fields.map(function (f) {
+        var defVal = (f.schema.nullable || makeAllNullable) ? " = None" : "";
+        return "    " + toSnake(f.key) + ": " + formatModelType(f.schema, lang, makeAllNullable) + defVal;
+      });
+      if (!pLines.length) pLines.push("    pass");
+      return "@dataclass\nclass " + def.name + ":\n" + pLines.join("\n");
+    }
+    return "";
+  }
+
+  function generateModels(jsonText, options) {
+    var opts = options || {};
+    var lang = opts.language || "typescript";
+    var rootName = sanitizeIdent(opts.rootName || "Root", "Root");
+    var makeAllNullable = Boolean(opts.nullable);
+    var data = JSON.parse(jsonText);
+    var definitions = [];
+    var seenNames = {};
+    var rootSchema = inferSchema(data, rootName, definitions, seenNames);
+    var blocks = [];
+    if (lang === "python") blocks.push("from dataclasses import dataclass\nfrom typing import Any, Optional");
+    if (rootSchema.kind !== "object") {
+      var aliasType = formatModelType(rootSchema, lang, makeAllNullable);
+      if (lang === "typescript") blocks.push("export type " + rootName + " = " + aliasType + ";");
+      else if (lang === "go") blocks.push("type " + rootName + " = " + aliasType);
+      else if (lang === "kotlin" || lang === "swift") blocks.push("typealias " + rootName + " = " + aliasType);
+      else if (lang === "python") blocks.push(rootName + " = " + aliasType);
+      else if (lang === "dart") blocks.push("typedef " + rootName + " = " + aliasType + ";");
+    }
+    definitions.slice().reverse().forEach(function (def) {
+      blocks.push(renderModelObject(def, lang, makeAllNullable));
+    });
+    return blocks.join("\n\n");
+  }
+
+  var codegenLang = "typescript";
+  function runCodegen() {
+    var input = document.getElementById("j2c-input");
+    var output = document.getElementById("j2c-output");
+    var rootInput = document.getElementById("j2c-root");
+    var nullableInput = document.getElementById("j2c-nullable");
+    var msg = document.getElementById("j2c-msg");
+    if (!input || !output) return;
+    var raw = input.value.trim();
+    if (!raw) { output.value = ""; msg.textContent = ""; return; }
+    try {
+      output.value = generateModels(raw, {
+        language: codegenLang,
+        rootName: (rootInput && rootInput.value.trim()) || "Root",
+        nullable: Boolean(nullableInput && nullableInput.checked)
+      });
+      msg.className = "jt-msg jt-msg-ok";
+      msg.textContent = "✓ " + t("jsonToCode.done");
+    } catch (e) {
+      output.value = "";
+      msg.className = "jt-msg jt-msg-error";
+      msg.textContent = "✗ " + (e.message || t("jsonToCode.invalidJson"));
+    }
+  }
+
+  function initCodegenPane(parent) {
+    codegenLang = "typescript";
+    var input = parent.querySelector("#j2c-input");
+    var output = parent.querySelector("#j2c-output");
+    parent.querySelectorAll("#j2c-langs .b64-tab").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        codegenLang = this.dataset.lang;
+        parent.querySelectorAll("#j2c-langs .b64-tab").forEach(function (b) { b.classList.toggle("active", b === btn); });
+        runCodegen();
+      });
+    });
+    parent.querySelector("#j2c-generate").addEventListener("click", runCodegen);
+    parent.querySelector("#j2c-example").addEventListener("click", function () {
+      input.value = CODEGEN_EXAMPLE;
+      input.dataset.seeded = "0";
+      runCodegen();
+    });
+    parent.querySelector("#j2c-copy").addEventListener("click", function () {
+      if (output.value) copyText(output.value, "jsonToCode.copied");
+    });
+    input.addEventListener("input", function () { input.dataset.seeded = "0"; runCodegen(); });
+    parent.querySelector("#j2c-root").addEventListener("input", runCodegen);
+    parent.querySelector("#j2c-nullable").addEventListener("change", runCodegen);
+    input.value = CODEGEN_EXAMPLE;
+    input.dataset.seeded = "1";
+    runCodegen();
+  }
+
+  return { init: init, generateModels: generateModels };
 })();

@@ -3,6 +3,124 @@ var ColorTool = (function () {
   var current = { r: 88, g: 166, b: 255, a: 1 };
   var inputTimer = null;
   var opacityValue = 100;
+  var colorRoot = null;
+  var activeView = "convert";
+
+  // ── Solid Color Screen Tester state & pure helpers ──
+  var SOLID_SWATCHES = [
+    "#000000", "#ffffff", "#808080", "#3b82f6",
+    "#ef4444", "#22c55e", "#facc15", "#ec4899",
+    "#f97316", "#8b5cf6", "#14b8a6", "#f5f5f4"
+  ];
+  var SOLID_MODE_IDS = ["single", "preset", "random"];
+  var SOLID_DEFAULT_SINGLE = "#3b82f6";
+  var SOLID_DEFAULT_FRAME_MS = 1000;
+  var SOLID_MIN_FRAME_MS = 300;
+  var SOLID_MAX_FRAME_MS = 3600000;
+  var solidPlayer = null;
+  var solidPlayTimer = null;
+  var solidCountdownTimer = null;
+  var solidPalette = [];
+  var solidPaletteIndex = 0;
+  var solidPlaying = false;
+  var solidFrameMs = SOLID_DEFAULT_FRAME_MS;
+  var solidState = null;
+  var solidPlaylist = [];
+
+  function normalizeHex(value) {
+    var hex = String(value == null ? "" : value).trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(hex)) return hex.toLowerCase();
+    if (/^#[0-9a-fA-F]{3}$/.test(hex)) {
+      return "#" + hex.slice(1).split("").map(function (c) { return c + c; }).join("").toLowerCase();
+    }
+    return SOLID_DEFAULT_SINGLE;
+  }
+
+  function clampFrameMs(value) {
+    var ms = Math.round(Number(value));
+    if (!Number.isFinite(ms)) return SOLID_DEFAULT_FRAME_MS;
+    return Math.min(SOLID_MAX_FRAME_MS, Math.max(SOLID_MIN_FRAME_MS, ms));
+  }
+
+  function randomColor(rng) {
+    var source = rng || Math.random;
+    var hex = "#";
+    for (var i = 0; i < 3; i += 1) {
+      hex += ("0" + Math.floor(source() * 256).toString(16)).slice(-2);
+    }
+    return hex;
+  }
+
+  function buildPalette(mode, singleHex, colors, rng) {
+    if (mode === "single") return [normalizeHex(singleHex)];
+    if (mode === "preset") {
+      var list = (Array.isArray(colors) ? colors : []).map(normalizeHex).filter(Boolean);
+      return list.length ? list : [normalizeHex(singleHex)];
+    }
+    var seen = {};
+    var out = [];
+    var guard = 0;
+    while (out.length < 4 && guard < 40) {
+      guard += 1;
+      var color = randomColor(rng);
+      if (!seen[color]) { seen[color] = true; out.push(color); }
+    }
+    return out;
+  }
+
+  function nextIndex(currentIdx, length) {
+    if (!length) return 0;
+    return (currentIdx + 1) % length;
+  }
+
+  function playSolidColor() {
+    if (!solidPlayer || !solidPlaying) return;
+    solidPlayer.style.backgroundColor = solidPalette[solidPaletteIndex] || SOLID_DEFAULT_SINGLE;
+    if (solidPalette.length > 1) {
+      solidPlayTimer = setTimeout(function () {
+        solidPaletteIndex = nextIndex(solidPaletteIndex, solidPalette.length);
+        playSolidColor();
+      }, solidFrameMs);
+    }
+  }
+
+  function exitSolid() {
+    solidPlaying = false;
+    if (solidPlayTimer) { clearTimeout(solidPlayTimer); solidPlayTimer = null; }
+    if (solidCountdownTimer) { clearTimeout(solidCountdownTimer); solidCountdownTimer = null; }
+    if (solidState && solidState.button) { solidState.button.disabled = false; }
+    solidState = null;
+    solidPalette = [];
+    solidPaletteIndex = 0;
+    if (solidPlayer && solidPlayer.parentNode) solidPlayer.parentNode.removeChild(solidPlayer);
+    solidPlayer = null;
+    document.removeEventListener("keydown", handleSolidKeydown);
+    document.removeEventListener("fullscreenchange", handleSolidFullscreenChange);
+    document.removeEventListener("webkitfullscreenchange", handleSolidFullscreenChange);
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      var exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exitFs) { try { exitFs.call(document); } catch (_error) {} }
+    }
+    if (colorRoot) {
+      var solidWrap = colorRoot.querySelector(".solid-color-tool");
+      if (solidWrap) solidWrap.classList.remove("solid-color-playing");
+    }
+    document.body.classList.remove("solid-color-active");
+  }
+
+  function handleSolidKeydown(event) {
+    if (event.key === "Escape") exitSolid();
+  }
+
+  function handleSolidFullscreenChange() {
+    if (solidPlaying && !document.fullscreenElement && !document.webkitFullscreenElement) exitSolid();
+  }
+
+  function deactivate() {
+    exitSolid();
+    colorRoot = null;
+    solidPlaylist = [];
+  }
 
   function t(key) { return (window.__t && window.__t(key)) || key; }
   function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
@@ -265,6 +383,10 @@ var ColorTool = (function () {
     if (!skipOpacitySync && document.getElementById("color-opacity-results")) {
       renderOpacityResults(current.a * 100, false);
     }
+    if (document.getElementById("color-wcag-panel")) {
+      renderContrastPanel();
+      renderScalePanel();
+    }
   }
   function applyInput() {
     var input = document.getElementById("color-input");
@@ -346,10 +468,150 @@ var ColorTool = (function () {
     renderOpacityResults(isTransparency ? 100 - value : value, true);
   }
 
+  function relativeLuminance(color) {
+    function lin(c) {
+      var v = c / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    }
+    return 0.2126 * lin(color.r) + 0.7152 * lin(color.g) + 0.0722 * lin(color.b);
+  }
+
+  function blendOver(fg, bg) {
+    var a = fg.a == null ? 1 : fg.a;
+    return {
+      r: fg.r * a + bg.r * (1 - a),
+      g: fg.g * a + bg.g * (1 - a),
+      b: fg.b * a + bg.b * (1 - a),
+      a: 1
+    };
+  }
+
+  function contrastRatio(fg, bg) {
+    var c1 = typeof fg === "string" ? parseColor(fg) : fg;
+    var c2 = typeof bg === "string" ? parseColor(bg) : bg;
+    if (!c1 || !c2) return null;
+    var effectiveFg = (c1.a != null && c1.a < 1) ? blendOver(c1, c2) : c1;
+    var l1 = relativeLuminance(effectiveFg);
+    var l2 = relativeLuminance(c2);
+    var lighter = Math.max(l1, l2);
+    var darker = Math.min(l1, l2);
+    return (lighter + 0.05) / (darker + 0.05);
+  }
+
+  function generateScale(color) {
+    var base = typeof color === "string" ? parseColor(color) : color;
+    if (!base) return [];
+    var stops = [
+      { step: 50, l: 0.96, blend: 0.88, to: 255 },
+      { step: 100, l: 0.92, blend: 0.76, to: 255 },
+      { step: 200, l: 0.84, blend: 0.58, to: 255 },
+      { step: 300, l: 0.73, blend: 0.38, to: 255 },
+      { step: 400, l: 0.62, blend: 0.18, to: 255 },
+      { step: 500, l: 0.5, blend: 0, to: 255 },
+      { step: 600, l: 0.42, blend: 0.16, to: 0 },
+      { step: 700, l: 0.34, blend: 0.34, to: 0 },
+      { step: 800, l: 0.25, blend: 0.52, to: 0 },
+      { step: 900, l: 0.17, blend: 0.68, to: 0 },
+      { step: 950, l: 0.1, blend: 0.8, to: 0 }
+    ];
+    return stops.map(function (s) {
+      var mixed = normalize({
+        r: base.r + (s.to - base.r) * s.blend,
+        g: base.g + (s.to - base.g) * s.blend,
+        b: base.b + (s.to - base.b) * s.blend,
+        a: 1
+      });
+      return { step: s.step, hex: toRgbHex(mixed), color: mixed };
+    });
+  }
+
+  function generateHarmonies(color) {
+    var hsl = rgbToHsl(color);
+    function shift(deg, labelKey) {
+      var rgb = hslToRgb((hsl.h + deg + 360) % 360, hsl.s, hsl.l, 1);
+      return { label: t(labelKey), hex: toRgbHex(rgb) };
+    }
+    return [
+      shift(180, "color.harmonyComplementary"),
+      shift(-30, "color.harmonyAnalogousLeft"),
+      shift(30, "color.harmonyAnalogousRight"),
+      shift(120, "color.harmonyTriadicLeft"),
+      shift(240, "color.harmonyTriadicRight")
+    ];
+  }
+
+  function renderContrastPanel() {
+    var bgInput = document.getElementById("color-wcag-bg");
+    var bgPicker = document.getElementById("color-wcag-bg-picker");
+    var ratioEl = document.getElementById("color-wcag-ratio");
+    var badgesEl = document.getElementById("color-wcag-badges");
+    var previewEl = document.getElementById("color-wcag-preview");
+    if (!bgInput || !ratioEl) return;
+    var bg = parseColor(bgInput.value);
+    if (!bg) {
+      ratioEl.textContent = "—";
+      badgesEl.innerHTML = '<span class="jt-msg jt-msg-error">' + t("color.invalid") + '</span>';
+      return;
+    }
+    if (bgPicker) bgPicker.value = toRgbHex(bg);
+    var ratio = contrastRatio(current, bg);
+    var rounded = round(ratio, 2);
+    ratioEl.textContent = rounded + " : 1";
+    var fgHex = "rgba(" + current.r + "," + current.g + "," + current.b + "," + current.a + ")";
+    var bgHex = toRgbHex(bg);
+    previewEl.style.color = fgHex;
+    previewEl.style.backgroundColor = bgHex;
+    var checks = [
+      { label: "AA " + t("color.wcagNormal"), pass: ratio >= 4.5 },
+      { label: "AA " + t("color.wcagLarge"), pass: ratio >= 3.0 },
+      { label: "AAA " + t("color.wcagNormal"), pass: ratio >= 7.0 },
+      { label: "AAA " + t("color.wcagLarge"), pass: ratio >= 4.5 }
+    ];
+    badgesEl.innerHTML = checks.map(function (c) {
+      return '<span class="color-wcag-badge ' + (c.pass ? "is-pass" : "is-fail") + '">' + (c.pass ? "✓ " : "✗ ") + c.label + '</span>';
+    }).join("");
+  }
+
+  function renderScalePanel() {
+    var scaleEl = document.getElementById("color-scale-grid");
+    var harmonyEl = document.getElementById("color-harmony-grid");
+    if (!scaleEl || !harmonyEl) return;
+    var scale = generateScale(current);
+    scaleEl.innerHTML = scale.map(function (item) {
+      var textLum = relativeLuminance(item.color);
+      var ink = textLum > 0.35 ? "#111827" : "#f9fafb";
+      return '<button type="button" class="color-swatch-chip" style="background:' + item.hex + ';color:' + ink + '" data-swatch-copy="' + item.hex + '"><b>' + item.step + '</b><code>' + item.hex + '</code></button>';
+    }).join("");
+    var harmonies = generateHarmonies(current);
+    harmonyEl.innerHTML = harmonies.map(function (h) {
+      var parsed = parseColor(h.hex);
+      var ink = parsed && relativeLuminance(parsed) > 0.35 ? "#111827" : "#f9fafb";
+      return '<button type="button" class="color-swatch-chip" style="background:' + h.hex + ';color:' + ink + '" data-swatch-copy="' + h.hex + '"><b>' + h.label + '</b><code>' + h.hex + '</code></button>';
+    }).join("");
+    [scaleEl, harmonyEl].forEach(function (grid) {
+      grid.querySelectorAll("[data-swatch-copy]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          navigator.clipboard.writeText(this.dataset.swatchCopy).then(function () {
+            if (window.showCopyToast) window.showCopyToast(t("color.copied"));
+          }).catch(function () {});
+        });
+      });
+    });
+  }
+
   function init(parent) {
+    exitSolid();
+    solidPlaylist = [];
+    colorRoot = parent;
+    activeView = "convert";
     opacityValue = current.a * 100;
     parent.innerHTML =
       '<div class="color-tool">' +
+      ' <div class="b64-tabs" id="color-view-tabs">' +
+      '  <button id="color-view-tab-convert" type="button" class="b64-tab active" data-color-view="convert">' + t("color.tabConvert") + '</button>' +
+      '  <button id="color-view-tab-solid" type="button" class="b64-tab" data-color-view="solid">' + t("color.tabSolid") + '</button>' +
+      ' </div>' +
+      ' <div id="color-pane-convert">' +
       ' <section class="color-workbench">' +
       '  <div id="color-preview" class="color-preview"><div class="color-preview-value"><span>' + t("color.preview") + '</span><strong id="color-preview-hex"></strong></div></div>' +
       '  <div class="color-controls">' +
@@ -377,7 +639,85 @@ var ColorTool = (function () {
       '  <div class="color-results-head"><div><h2>' + t("color.opacityResultsTitle") + '</h2><p>' + t("color.opacityResultsHint") + '</p></div><span>' + t("color.clickToCopy") + '</span></div>' +
       '  <section id="color-opacity-results" class="color-results" aria-label="' + t("color.opacityResultsTitle") + '"></section>' +
       ' </div>' +
+      ' <section id="color-wcag-panel" class="color-wcag-panel">' +
+      '  <div class="color-results-head"><div><h2>' + t("color.wcagTitle") + '</h2><p>' + t("color.wcagHint") + '</p></div><strong id="color-wcag-ratio" class="color-wcag-ratio"></strong></div>' +
+      '  <div class="color-wcag-controls">' +
+      '    <label class="color-wcag-bg-label"><span>' + t("color.wcagBg") + '</span><input id="color-wcag-bg" class="color-input" type="text" value="#0D1117" spellcheck="false"><input id="color-wcag-bg-picker" type="color" value="#0d1117" aria-label="' + t("color.wcagBg") + '"></label>' +
+      '    <button type="button" class="jt-btn" data-wcag-bg="#FFFFFF">#FFFFFF</button>' +
+      '    <button type="button" class="jt-btn" data-wcag-bg="#0D1117">#0D1117</button>' +
+      '    <button type="button" class="jt-btn" id="color-wcag-swap">⇄ ' + t("color.wcagSwap") + '</button>' +
+      '  </div>' +
+      '  <div id="color-wcag-badges" class="color-wcag-badges"></div>' +
+      '  <div id="color-wcag-preview" class="color-wcag-preview"><strong>' + t("color.wcagSampleLarge") + '</strong><p>' + t("color.wcagSampleNormal") + '</p></div>' +
+      ' </section>' +
+      ' <section class="color-scale-panel">' +
+      '  <div class="color-results-head"><div><h2>' + t("color.scaleTitle") + '</h2><p>' + t("color.scaleHint") + '</p></div><button id="color-copy-css-vars" class="jt-btn" type="button">' + t("color.copyCssVars") + '</button></div>' +
+      '  <div id="color-scale-grid" class="color-scale-grid"></div>' +
+      '  <h3 class="color-harmony-heading">' + t("color.harmonyTitle") + '</h3>' +
+      '  <div id="color-harmony-grid" class="color-harmony-grid"></div>' +
+      ' </section>' +
+      ' </div>' +
+      ' <div id="color-pane-solid" class="solid-color-tool hidden">' +
+      '  <section class="tool-panel solid-color-config" aria-labelledby="solid-color-config-title">' +
+      '   <h2 id="solid-color-config-title">' + t("solidColor.configTitle") + '</h2>' +
+      '   <fieldset class="solid-color-field solid-color-modes-wrap" id="solid-color-modes">' +
+      '    <legend>' + t("solidColor.modeLabel") + '</legend>' +
+      '    <div class="solid-color-mode-row" role="radiogroup" aria-label="' + t("solidColor.modeLabel") + '">' +
+      '     <label class="solid-color-mode"><input type="radio" id="solid-color-mode-single" name="solid-color-mode" value="single" checked><span>' + t("solidColor.modeSingle") + '</span></label>' +
+      '     <label class="solid-color-mode"><input type="radio" id="solid-color-mode-preset" name="solid-color-mode" value="preset"><span>' + t("solidColor.modePreset") + '</span></label>' +
+      '     <label class="solid-color-mode"><input type="radio" id="solid-color-mode-random" name="solid-color-mode" value="random"><span>' + t("solidColor.modeRandom") + '</span></label>' +
+      '    </div>' +
+      '   </fieldset>' +
+      '   <div class="solid-color-field" id="solid-color-single-row">' +
+      '    <label class="solid-color-label" for="solid-color-single">' + t("solidColor.singleLabel") + '</label>' +
+      '    <div class="solid-color-custom-row">' +
+      '     <input id="solid-color-single" type="color" value="' + SOLID_DEFAULT_SINGLE + '">' +
+      '     <button id="solid-color-use-current" type="button" class="jt-btn">' + t("color.useCurrentColor") + '</button>' +
+      '    </div>' +
+      '   </div>' +
+      '   <div class="solid-color-field solid-color-presets-wrap" id="solid-color-presets-row" hidden>' +
+      '    <span class="solid-color-label">' + t("solidColor.presetLabel") + '</span>' +
+      '    <div class="solid-color-presets" id="solid-color-presets" role="group" aria-label="' + t("solidColor.presetLabel") + '">' +
+      SOLID_SWATCHES.map(function (color, index) {
+        return '<button type="button" class="solid-color-swatch" data-index="' + index + '" style="background-color:' + color + '" aria-pressed="false" aria-label="' + color + '"></button>';
+      }).join("") +
+      '    </div>' +
+      '    <div class="solid-color-custom">' +
+      '     <span class="solid-color-label">' + t("solidColor.customLabel") + '</span>' +
+      '     <div class="solid-color-custom-row">' +
+      '      <input id="solid-color-custom-input" type="color" value="' + SOLID_DEFAULT_SINGLE + '" aria-label="' + t("solidColor.customInputLabel") + '">' +
+      '      <button id="solid-color-custom-add" type="button">' + t("solidColor.customAdd") + '</button>' +
+      '     </div>' +
+      '    </div>' +
+      '   </div>' +
+      '   <div class="solid-color-field solid-color-playlist-wrap" id="solid-color-playlist-row">' +
+      '    <span class="solid-color-label">' + t("solidColor.playlistTitle") + '</span>' +
+      '    <div class="solid-color-playlist" id="solid-color-playlist" aria-label="' + t("solidColor.playlistTitle") + '"></div>' +
+      '    <p class="solid-color-playlist-empty" id="solid-color-playlist-empty" hidden>' + t("solidColor.playlistEmpty") + '</p>' +
+      '   </div>' +
+      '   <div class="solid-color-field" id="solid-color-frame-row">' +
+      '    <label class="solid-color-label" for="solid-color-frame">' + t("solidColor.frameLabel") + '</label>' +
+      '    <input id="solid-color-frame" type="number" min="' + SOLID_MIN_FRAME_MS + '" max="' + SOLID_MAX_FRAME_MS + '" step="100" value="' + SOLID_DEFAULT_FRAME_MS + '" inputmode="numeric" aria-describedby="solid-color-frame-hint">' +
+      '    <span class="solid-color-unit" id="solid-color-frame-hint">' + t("solidColor.frameUnit") + '</span>' +
+      '   </div>' +
+      '   <div class="solid-color-field" id="solid-color-duration-row">' +
+      '    <label class="solid-color-label" for="solid-color-duration">' + t("solidColor.durationLabel") + '</label>' +
+      '    <select id="solid-color-duration">' +
+      '     <option value="0" selected>' + t("solidColor.durationUnlimited") + '</option>' +
+      '     <option value="10">' + t("solidColor.duration10") + '</option>' +
+      '     <option value="30">' + t("solidColor.duration30") + '</option>' +
+      '     <option value="60">' + t("solidColor.duration60") + '</option>' +
+      '    </select>' +
+      '   </div>' +
+      '   <div class="solid-color-actions"><button id="solid-color-start" class="solid-color-start" type="button">' + t("solidColor.start") + '</button></div>' +
+      '   <p class="solid-color-note">' + t("solidColor.note") + '</p>' +
+      '  </section>' +
+      ' </div>' +
       '</div>';
+
+    parent.querySelectorAll("#color-view-tabs [data-color-view]").forEach(function (btn) {
+      btn.addEventListener("click", function () { switchView(this.dataset.colorView); });
+    });
 
     document.getElementById("color-opacity-input").addEventListener("input", function () { applyOpacityInput(this, false); });
     document.getElementById("color-transparency-input").addEventListener("input", function () { applyOpacityInput(this, true); });
@@ -395,9 +735,215 @@ var ColorTool = (function () {
       if (!("EyeDropper" in window)) return;
       new EyeDropper().open().then(function (result) { var parsed = parseColor(result.sRGBHex); if (parsed) { parsed.a = current.a; current = parsed; updateUi(true); } }).catch(function () {});
     });
+    var wcagBg = document.getElementById("color-wcag-bg");
+    var wcagPicker = document.getElementById("color-wcag-bg-picker");
+    wcagBg.addEventListener("input", renderContrastPanel);
+    wcagPicker.addEventListener("input", function () { wcagBg.value = this.value.toUpperCase(); renderContrastPanel(); });
+    document.querySelectorAll("[data-wcag-bg]").forEach(function (btn) {
+      btn.addEventListener("click", function () { wcagBg.value = this.dataset.wcagBg; renderContrastPanel(); });
+    });
+    document.getElementById("color-wcag-swap").addEventListener("click", function () {
+      var prevFg = toRgbHex(current);
+      var parsedBg = parseColor(wcagBg.value);
+      if (!parsedBg) return;
+      wcagBg.value = prevFg;
+      current = parsedBg;
+      updateUi(true);
+    });
+    document.getElementById("color-copy-css-vars").addEventListener("click", function () {
+      var vars = generateScale(current).map(function (s) { return "  --color-" + s.step + ": " + s.hex + ";"; }).join("\n");
+      navigator.clipboard.writeText(":root {\n" + vars + "\n}").then(function () {
+        if (window.showCopyToast) window.showCopyToast(t("color.copied"));
+      }).catch(function () {});
+    });
     updateUi(false);
     renderOpacityResults(opacityValue, false);
+    renderContrastPanel();
+    renderScalePanel();
+    bindSolidColor(parent);
+
+    var action = new URLSearchParams(window.location.search).get("action");
+    var hash = (window.location.hash || "").replace("#", "");
+    if (action === "solid-color" || hash === "solid-color") {
+      switchView("solid");
+    } else if (action === "wcag-contrast" || hash === "wcag-contrast") {
+      var wcagPanel = document.getElementById("color-wcag-panel");
+      if (wcagPanel && wcagPanel.scrollIntoView) wcagPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
-  return { init: init, parseColor: parseColor, formatResults: formatResults, opacityResults: opacityResults };
+  function switchView(mode) {
+    activeView = mode === "solid" ? "solid" : "convert";
+    if (activeView !== "solid") exitSolid();
+    if (!colorRoot) return;
+    colorRoot.querySelectorAll("#color-view-tabs [data-color-view]").forEach(function (btn) {
+      btn.classList.toggle("active", btn.dataset.colorView === activeView);
+    });
+    var convertPane = colorRoot.querySelector("#color-pane-convert");
+    var solidPane = colorRoot.querySelector("#color-pane-solid");
+    if (convertPane) convertPane.classList.toggle("hidden", activeView !== "convert");
+    if (solidPane) solidPane.classList.toggle("hidden", activeView !== "solid");
+  }
+
+  function bindSolidColor(root) {
+    var solidPane = root.querySelector("#color-pane-solid");
+    if (!solidPane) return;
+
+    function currentMode() {
+      return SOLID_MODE_IDS.filter(function (id) {
+        var input = solidPane.querySelector("#solid-color-mode-" + id);
+        return input && input.checked;
+      })[0] || "single";
+    }
+
+    function singleValue() {
+      var input = solidPane.querySelector("#solid-color-single");
+      return input && input.value ? input.value : SOLID_DEFAULT_SINGLE;
+    }
+
+    function setSwatchPressed(hex) {
+      var index = SOLID_SWATCHES.indexOf(hex);
+      var button = index !== -1 && solidPane.querySelector('.solid-color-swatch[data-index="' + index + '"]');
+      if (button) button.setAttribute("aria-pressed", String(solidPlaylist.indexOf(hex) !== -1));
+    }
+
+    function updateStartDisabled() {
+      if (solidPlaying) return;
+      var button = solidPane.querySelector("#solid-color-start");
+      if (!button) return;
+      var disabled = currentMode() === "preset" && solidPlaylist.length === 0;
+      if (button.disabled !== disabled) button.disabled = disabled;
+    }
+
+    function renderPlaylist() {
+      var list = solidPane.querySelector("#solid-color-playlist");
+      if (!list) return;
+      var mode = currentMode();
+      var colors = mode === "single" ? [normalizeHex(singleValue())] : solidPlaylist.slice();
+      list.innerHTML = colors.map(function (hex) {
+        var remove = mode === "preset"
+          ? '<button type="button" class="solid-color-remove" data-color="' + hex + '" aria-label="' + t("solidColor.removeColor").replace("{color}", hex) + '">×</button>'
+          : "";
+        return '<span class="solid-color-chip"><span class="solid-color-chip-color" aria-hidden="true" style="background-color:' + hex + '"></span><code>' + hex + '</code>' + remove + '</span>';
+      }).join("");
+      var empty = solidPane.querySelector("#solid-color-playlist-empty");
+      if (empty) empty.hidden = mode !== "preset" || solidPlaylist.length > 0;
+      updateStartDisabled();
+    }
+
+    function applyMode(value) {
+      var singleRow = solidPane.querySelector("#solid-color-single-row");
+      var presetsRow = solidPane.querySelector("#solid-color-presets-row");
+      var playlistRow = solidPane.querySelector("#solid-color-playlist-row");
+      if (singleRow) singleRow.hidden = value !== "single";
+      if (presetsRow) presetsRow.hidden = value !== "preset";
+      if (playlistRow) playlistRow.hidden = value === "random";
+      if (value === "preset") SOLID_SWATCHES.forEach(setSwatchPressed);
+      renderPlaylist();
+    }
+
+    function addCustomColor() {
+      var input = solidPane.querySelector("#solid-color-custom-input");
+      var hex = normalizeHex(input.value);
+      if (solidPlaylist.indexOf(hex) === -1) solidPlaylist.push(hex);
+      setSwatchPressed(hex);
+      renderPlaylist();
+      if (input) input.value = SOLID_DEFAULT_SINGLE;
+    }
+
+    function startSolid() {
+      if (solidPlaying) return;
+      var mode = currentMode();
+      var singleHex = singleValue();
+      var colors = mode === "preset" ? solidPlaylist.slice() : (mode === "random" ? buildPalette("random", null, null) : [singleHex]);
+      solidPalette = buildPalette(mode, singleHex, colors);
+      if (!solidPalette.length) solidPalette = [normalizeHex(singleHex)];
+      solidPaletteIndex = 0;
+      solidFrameMs = clampFrameMs(solidPane.querySelector("#solid-color-frame") && solidPane.querySelector("#solid-color-frame").value);
+      solidPlaying = true;
+      var durationSeconds = Number(solidPane.querySelector("#solid-color-duration") && solidPane.querySelector("#solid-color-duration").value) || 0;
+      var button = solidPane.querySelector("#solid-color-start");
+      if (button) button.disabled = true;
+      solidState = { button: button };
+      solidPane.classList.add("solid-color-playing");
+      document.body.classList.add("solid-color-active");
+      var docElement = document.documentElement;
+      var enterFs = docElement.requestFullscreen || docElement.webkitRequestFullscreen;
+      document.addEventListener("keydown", handleSolidKeydown);
+      document.addEventListener("fullscreenchange", handleSolidFullscreenChange);
+      document.addEventListener("webkitfullscreenchange", handleSolidFullscreenChange);
+      function paint() {
+        if (!solidPlayer) {
+          solidPlayer = document.createElement("div");
+          solidPlayer.className = "solid-color-player";
+          solidPlayer.setAttribute("role", "status");
+          solidPlayer.setAttribute("aria-live", "off");
+          document.body.appendChild(solidPlayer);
+        }
+        playSolidColor();
+        if (durationSeconds > 0) {
+          solidCountdownTimer = setTimeout(function () { exitSolid(); }, durationSeconds * 1000);
+        }
+      }
+      if (enterFs) enterFs.call(docElement).then(paint, paint);
+      else paint();
+    }
+
+    solidPane.querySelectorAll("#solid-color-presets .solid-color-swatch").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var hex = SOLID_SWATCHES[Number(button.getAttribute("data-index"))];
+        var index = solidPlaylist.indexOf(hex);
+        if (index === -1) solidPlaylist.push(hex); else solidPlaylist.splice(index, 1);
+        setSwatchPressed(hex);
+        renderPlaylist();
+      });
+    });
+    var list = solidPane.querySelector("#solid-color-playlist");
+    if (list) {
+      list.addEventListener("click", function (event) {
+        var remove = event.target.closest(".solid-color-remove");
+        if (!remove) return;
+        var hex = remove.getAttribute("data-color");
+        var index = solidPlaylist.indexOf(hex);
+        if (index !== -1) solidPlaylist.splice(index, 1);
+        setSwatchPressed(hex);
+        renderPlaylist();
+      });
+    }
+    solidPane.querySelector("#solid-color-start").addEventListener("click", startSolid);
+    solidPane.querySelector("#solid-color-custom-add").addEventListener("click", addCustomColor);
+    solidPane.querySelector("#solid-color-custom-input").addEventListener("keydown", function (event) {
+      if (event.key === "Enter") { event.preventDefault(); addCustomColor(); }
+    });
+    var singleInput = solidPane.querySelector("#solid-color-single");
+    singleInput.addEventListener("input", renderPlaylist);
+    solidPane.querySelector("#solid-color-use-current").addEventListener("click", function () {
+      singleInput.value = normalizeHex(toRgbHex(current));
+      var singleRadio = solidPane.querySelector("#solid-color-mode-single");
+      if (singleRadio && !singleRadio.checked) { singleRadio.checked = true; applyMode("single"); }
+      else renderPlaylist();
+    });
+    solidPane.querySelectorAll('input[name="solid-color-mode"]').forEach(function (radio) {
+      radio.addEventListener("change", function () { applyMode(radio.value); });
+    });
+    applyMode("single");
+  }
+
+  return {
+    init: init,
+    deactivate: deactivate,
+    parseColor: parseColor,
+    formatResults: formatResults,
+    opacityResults: opacityResults,
+    contrastRatio: contrastRatio,
+    generateScale: generateScale,
+    _solidTest: {
+      normalizeHex: normalizeHex,
+      randomColor: randomColor,
+      buildPalette: buildPalette,
+      nextIndex: nextIndex,
+      clampFrameMs: clampFrameMs,
+      SWATCHES: SOLID_SWATCHES
+    }
+  };
 })();

@@ -3,8 +3,6 @@
     "name": "DevTools"
   },
   "menu": {
-    "text-hash": "文本哈希与 HMAC",
-    "password": "密码生成器",
     "subnet": "IP / CIDR 子网计算器",
     "certificate": "X.509 证书解析",
     "life-sim": "人生之间",
@@ -15,12 +13,12 @@
     "function": "函数绘图",
     "format": "代码格式化",
     "timestamp": "时间戳转换",
-    "unitconvert": "单位换算",
+    "unitconvert": "单位与进制",
     "color": "颜色转换",
     "regex": "正则测试",
     "http": "HTTP 速查",
-    "encoder": "编码转换",
-    "uuid": "UUID / ULID",
+    "encoder": "编码 / Base64",
+    "uuid": "UUID / 密码",
     "url": "URL 解析",
     "cron": "Cron 计算器",
     "diff": "代码对比",
@@ -41,14 +39,12 @@
     "image": "图片处理",
     "converter": "文件转换",
     "text": "文本处理",
-    "base64": "Base64",
-    "fileinfo": "哈希与文件信息",
+    "fileinfo": "文件与文本哈希",
     "markdown": "Markdown 编辑",
     "crypto": "加解密",
     "android": "Android 常用",
     "qrcode": "二维码",
     "curl": "Curl 工具",
-    "terminal": "终端命令",
     "ai": "AI 指令",
     "translate": "翻译",
     "git": "Git 命令",
@@ -61,20 +57,39 @@
     "wishes": "心愿墙",
     "area-search": "地区搜索",
     "history-events": "历年大事件",
-    "solid-color": "纯色填充",
     "searchPlaceholder": "搜索工具...",
     "collapseMenu": "收起菜单",
     "immersiveMenu": "进入沉浸模式",
     "expandMenu": "展开菜单",
     "openMenu": "打开菜单",
     "closeMenu": "关闭菜单",
-    "toolsNavigation": "工具导航"
+    "toolsNavigation": "工具导航",
+    "totp": "TOTP 验证码",
+    "linux": "Linux / 终端速查"
   },
   "subpageTitles": {
-    "converter": {"markdown-to-pdf": "Markdown 转 PDF", "csv-to-xlsx": "CSV 转 XLSX", "docx-to-html": "DOCX 转 HTML"},
-    "flutter": {"widgets": "Flutter Widgets 组件速查", "cli": "Flutter CLI 命令速查", "packages": "Flutter Packages 推荐"},
-    "android": {"compose": "Android Compose 组件速查", "adb": "ADB 命令速查", "permissions": "Android Manifest 权限速查", "intent": "Android Intent 速查"},
-    "ios": {"swiftui": "SwiftUI 组件速查", "uikit": "UIKit 类速查", "info-plist": "Info.plist 权限配置速查", "xcode": "Xcode 快捷键速查"}
+    "converter": {
+      "markdown-to-pdf": "Markdown 转 PDF",
+      "csv-to-xlsx": "CSV 转 XLSX",
+      "docx-to-html": "DOCX 转 HTML"
+    },
+    "flutter": {
+      "widgets": "Flutter Widgets 组件速查",
+      "cli": "Flutter CLI 命令速查",
+      "packages": "Flutter Packages 推荐"
+    },
+    "android": {
+      "compose": "Android Compose 组件速查",
+      "adb": "ADB 命令速查",
+      "permissions": "Android Manifest 权限速查",
+      "intent": "Android Intent 速查"
+    },
+    "ios": {
+      "swiftui": "SwiftUI 组件速查",
+      "uikit": "UIKit 类速查",
+      "info-plist": "Info.plist 权限配置速查",
+      "xcode": "Xcode 快捷键速查"
+    }
   },
   "settings": {
     "title": "设置",
@@ -102,21 +117,245 @@
     "searchLabel": "搜索工具或操作",
     "searchPlaceholder": "搜索工具或操作，如去重、CSV 转 Excel…",
     "searchActions": {
-      "qr-generate": {"title": "二维码生成", "aliases": ["生成二维码", "制作二维码", "QR", "QR Code", "二维码", "QR generator", "QR code generator", "generate QR code"]},
-      "qr-parse": {"title": "二维码解析", "aliases": ["解析二维码", "识别二维码", "扫码", "QR", "QR Code", "二维码", "QR scanner", "QR decoder", "scan QR code", "decode QR code"]},
-      "curl-convert": {"title": "cURL 转代码", "aliases": ["转换 cURL", "cURL 转 Python", "cURL 转 fetch", "cURL 转 JS", "cURL 转 Go", "cURL 转 Java", "cURL 转 Kotlin"]},
-      "android-device": {"title": "Android 真机未识别", "aliases": ["真机未识别", "真机连不上", "ADB 找不到设备", "ADB unauthorized", "ADB offline"]},
-      "android-crash": {"title": "抓取 Android 崩溃日志", "aliases": ["抓崩溃日志", "抓取崩溃日志", "崩溃日志", "Android crash log", "adb logcat"]},
-      "android-permissions": {"title": "排查 Android 权限异常", "aliases": ["权限异常", "Android 权限", "查权限", "Android permission denied"]},
-      "ai-resume": {"title": "恢复 AI 会话", "aliases": ["恢复会话", "继续会话", "Claude 恢复会话", "Codex 恢复会话", "resume session"]},
-      "ai-config": {"title": "检查 AI 安装与配置", "aliases": ["查看配置", "检查配置", "Codex 配置", "Claude Code 配置", "codex doctor", "claude doctor"]},
-      "format-sql": {"title": "SQL 格式化", "aliases": ["SQL", "格式化 SQL", "SQL 美化", "SQL formatter", "format SQL"]},
-      "json-schema": {"title": "JSON Schema 校验", "aliases": ["校验 JSON Schema", "JSON Schema 验证", "校验 JSON 字段", "JSON Schema validator"]},
-      "dedupe": { "title": "多行去重", "aliases": ["去重", "文本去重", "删除重复行", "名单去重", "dedupe", "remove duplicates"] },
-      "removeBlank": { "title": "删除空行", "aliases": ["去空行", "移除空行", "清理空行", "remove blank lines"] },
-      "sqlIn": { "title": "多行转 SQL IN", "aliases": ["SQL IN", "SQL IN 列表", "生成 SQL IN"] },
-      "csv-to-xlsx": { "title": "CSV 转 Excel", "aliases": ["CSV 转 XLSX", "CSV 转表格", "CSV→Excel", "CSV→XLSX", "CSV to Excel", "CSV to XLSX"] },
-      "markdown-to-pdf": { "title": "Markdown 转 PDF", "aliases": ["MD 转 PDF", "Markdown→PDF", "Markdown to PDF", "MD to PDF"] }
+      "qr-generate": {
+        "title": "二维码生成",
+        "aliases": [
+          "生成二维码",
+          "制作二维码",
+          "QR",
+          "QR Code",
+          "二维码",
+          "QR generator",
+          "QR code generator",
+          "generate QR code"
+        ]
+      },
+      "qr-parse": {
+        "title": "二维码解析",
+        "aliases": [
+          "解析二维码",
+          "识别二维码",
+          "扫码",
+          "QR",
+          "QR Code",
+          "二维码",
+          "QR scanner",
+          "QR decoder",
+          "scan QR code",
+          "decode QR code"
+        ]
+      },
+      "curl-convert": {
+        "title": "cURL 转代码",
+        "aliases": [
+          "转换 cURL",
+          "cURL 转 Python",
+          "cURL 转 fetch",
+          "cURL 转 JS",
+          "cURL 转 Go",
+          "cURL 转 Java",
+          "cURL 转 Kotlin"
+        ]
+      },
+      "android-device": {
+        "title": "Android 真机未识别",
+        "aliases": [
+          "真机未识别",
+          "真机连不上",
+          "ADB 找不到设备",
+          "ADB unauthorized",
+          "ADB offline"
+        ]
+      },
+      "android-crash": {
+        "title": "抓取 Android 崩溃日志",
+        "aliases": [
+          "抓崩溃日志",
+          "抓取崩溃日志",
+          "崩溃日志",
+          "Android crash log",
+          "adb logcat"
+        ]
+      },
+      "android-permissions": {
+        "title": "排查 Android 权限异常",
+        "aliases": [
+          "权限异常",
+          "Android 权限",
+          "查权限",
+          "Android permission denied"
+        ]
+      },
+      "ai-resume": {
+        "title": "恢复 AI 会话",
+        "aliases": [
+          "恢复会话",
+          "继续会话",
+          "Claude 恢复会话",
+          "Codex 恢复会话",
+          "resume session"
+        ]
+      },
+      "ai-config": {
+        "title": "检查 AI 安装与配置",
+        "aliases": [
+          "查看配置",
+          "检查配置",
+          "Codex 配置",
+          "Claude Code 配置",
+          "codex doctor",
+          "claude doctor"
+        ]
+      },
+      "format-sql": {
+        "title": "SQL 格式化",
+        "aliases": [
+          "SQL",
+          "格式化 SQL",
+          "SQL 美化",
+          "SQL formatter",
+          "format SQL"
+        ]
+      },
+      "json-schema": {
+        "title": "JSON Schema 校验",
+        "aliases": [
+          "校验 JSON Schema",
+          "JSON Schema 验证",
+          "校验 JSON 字段",
+          "JSON Schema validator"
+        ]
+      },
+      "dedupe": {
+        "title": "多行去重",
+        "aliases": [
+          "去重",
+          "文本去重",
+          "删除重复行",
+          "名单去重",
+          "dedupe",
+          "remove duplicates"
+        ]
+      },
+      "removeBlank": {
+        "title": "删除空行",
+        "aliases": [
+          "去空行",
+          "移除空行",
+          "清理空行",
+          "remove blank lines"
+        ]
+      },
+      "sqlIn": {
+        "title": "多行转 SQL IN",
+        "aliases": [
+          "SQL IN",
+          "SQL IN 列表",
+          "生成 SQL IN"
+        ]
+      },
+      "csv-to-xlsx": {
+        "title": "CSV 转 Excel",
+        "aliases": [
+          "CSV 转 XLSX",
+          "CSV 转表格",
+          "CSV→Excel",
+          "CSV→XLSX",
+          "CSV to Excel",
+          "CSV to XLSX"
+        ]
+      },
+      "markdown-to-pdf": {
+        "title": "Markdown 转 PDF",
+        "aliases": [
+          "MD 转 PDF",
+          "Markdown→PDF",
+          "Markdown to PDF",
+          "MD to PDF"
+        ]
+      },
+      "wcag-contrast": {
+        "title": "WCAG 颜色对比度检测",
+        "aliases": [
+          "对比度",
+          "WCAG",
+          "AA",
+          "AAA",
+          "颜色对比"
+        ]
+      },
+      "favicon": {
+        "title": "生成 Favicon 图标包",
+        "aliases": [
+          "favicon",
+          "ico",
+          "app icon",
+          "图标生成"
+        ]
+      },
+      "chmod": {
+        "title": "Chmod 权限计算器",
+        "aliases": [
+          "chmod",
+          "权限计算",
+          "Linux权限",
+          "755",
+          "644",
+          "rwx"
+        ]
+      },
+      "json-to-code": {
+        "title": "JSON 转代码模型",
+        "aliases": [
+          "JSON转代码",
+          "JSON转TS",
+          "JSON转Kotlin",
+          "JSON转Swift",
+          "JSON转Go",
+          "JSON转Python"
+        ]
+      },
+      "md-table": {
+        "title": "Markdown 表格编辑器",
+        "aliases": [
+          "Markdown表格",
+          "Excel转Markdown",
+          "CSV转Markdown",
+          "表格生成"
+        ]
+      },
+      "base64": {
+        "title": "Base64 文本编解码",
+        "aliases": ["base64", "b64", "base64编码", "base64解码"]
+      },
+      "base64-file": {
+        "title": "文件转 Base64 与下载",
+        "aliases": ["文件转base64", "图片转base64", "base64下载", "data url"]
+      },
+      "svg": {
+        "title": "SVG 预览与优化",
+        "aliases": ["svg", "svg压缩", "svg转png", "svg优化", "svg转datauri"]
+      },
+      "text-hash": {
+        "title": "文本哈希与 HMAC 计算",
+        "aliases": ["文本哈希", "hmac", "sha256", "sha512", "webhook签名"]
+      },
+      "password": {
+        "title": "随机密码生成",
+        "aliases": ["密码生成器", "强密码", "随机密码", "随机字符串", "password"]
+      },
+      "solid-color": {
+        "title": "全屏纯色填充与屏幕测试",
+        "aliases": ["纯色填充", "坏点检测", "屏幕测试", "纯色全屏", "solid color"]
+      },
+      "radix": {
+        "title": "程序员进制与 64 位位运算",
+        "aliases": ["进制转换", "二进制", "十六进制", "位运算", "补码", "大小端"]
+      },
+      "shell": {
+        "title": "终端 Shell 管道与常见技巧",
+        "aliases": ["终端命令", "shell技巧", "管道", "重定向", "xargs"]
+      }
     },
     "localFirst": "✓ 默认本地处理",
     "free": "免费使用",
@@ -145,31 +384,114 @@
       "server": "云端"
     },
     "toolAliases": {
-      "android": ["安卓", "安卓开发", "Android 开发"],
-      "ios": ["苹果", "苹果开发", "Apple", "iPhone", "iPad"],
-      "qrcode": ["QR", "QR Code", "二维码生成", "生成二维码", "二维码解析", "解析二维码", "识别二维码", "扫码", "QR generator", "QR scanner"]
+      "android": [
+        "安卓",
+        "安卓开发",
+        "Android 开发"
+      ],
+      "ios": [
+        "苹果",
+        "苹果开发",
+        "Apple",
+        "iPhone",
+        "iPad"
+      ],
+      "qrcode": [
+        "QR",
+        "QR Code",
+        "二维码生成",
+        "生成二维码",
+        "二维码解析",
+        "解析二维码",
+        "识别二维码",
+        "扫码",
+        "QR generator",
+        "QR scanner"
+      ],
+      "image": [
+        "SVG",
+        "SVG压缩",
+        "SVG转PNG",
+        "SVG预览",
+        "图标优化",
+        "Favicon"
+      ],
+      "unitconvert": [
+        "二进制",
+        "十六进制",
+        "位运算",
+        "补码",
+        "大小端",
+        "程序员计算器",
+        "进制转换"
+      ],
+      "encoder": [
+        "Base64",
+        "文件转Base64",
+        "Punycode",
+        "HTML实体"
+      ],
+      "fileinfo": [
+        "文本哈希",
+        "HMAC",
+        "SHA256",
+        "MD5校验"
+      ],
+      "uuid": [
+        "密码生成",
+        "随机密码",
+        "强密码",
+        "Password"
+      ],
+      "color": [
+        "纯色填充",
+        "屏幕测试",
+        "坏点检测",
+        "WCAG",
+        "对比度"
+      ],
+      "totp": [
+        "2FA",
+        "MFA",
+        "OTP",
+        "Google Authenticator",
+        "双因素"
+      ],
+      "linux": [
+        "Linux命令",
+        "终端命令",
+        "shell",
+        "grep",
+        "sed",
+        "awk",
+        "systemctl",
+        "journalctl",
+        "apt",
+        "ufw",
+        "ss",
+        "chmod",
+        "权限计算",
+        "755"
+      ]
     },
     "toolHints": {
-      "text-hash": "计算文本 SHA-256、SHA-384、SHA-512，核对 HMAC 签名",
-      "password": "按长度和字符集生成密码或随机字符串",
       "subnet": "计算 IPv4 / IPv6 地址范围和子网掩码，判断 IP 是否在网段内",
       "certificate": "解析 PEM 证书，查看域名、有效期和 SHA-256 指纹",
       "life-sim": "随机降临世界某处，读过由 AI 生成的人生：家庭、成长、相遇与离别。",
       "device": "查看浏览器、系统、屏幕与网络信息",
-      "json": "格式化、校验与转换 JSON",
+      "json": "格式化、校验、对比、转换，并生成 6 种语言代码模型",
       "visualization": "粘贴表格或 JSON 快速生成图表",
       "function": "输入表达式绘制带动画的函数曲线",
       "format": "格式化常见代码与标记语言",
       "timestamp": "时间戳与日期时间互转",
-      "unitconvert": "17 类实时换算，包含常用进制转换",
-      "color": "自动识别并转换颜色格式，支持屏幕取色",
+      "unitconvert": "17 类单位换算与 8–64 位有符号补码、比特翻转和位运算工作台",
+      "color": "颜色转换、WCAG 对比度、50–950 色阶及全屏纯色测屏",
       "regex": "实时匹配、替换并分析正则表达式",
       "http": "查询 HTTP 状态码与 Header",
-      "encoder": "URL、Unicode 与多种编码转换",
-      "uuid": "生成并解析 UUID v4、v7 与 ULID",
+      "encoder": "URL、Base64（文本与文件）、Base32/16、Punycode 与 Unicode 转换",
+      "uuid": "隔离本地环境生成/解析 UUID v4/v7、ULID 与安全随机密码",
       "url": "拆解 URL 并编辑 Query 参数",
       "cron": "校验 Cron 并计算多时区运行时间",
-      "base64": "文本和文件 Base64 编解码",
       "crypto": "本地进行 AES 与 RSA 加解密",
       "android": "Android API、Compose 与构建速查",
       "flutter": "Flutter Widget、CLI 与生态速查",
@@ -178,7 +500,6 @@
       "git": "常用 Git 命令、分支与远程速查",
       "docker": "Docker 镜像、容器与 Compose 命令速查",
       "kubernetes": "kubectl 与 K8s 工作负载命令速查",
-      "terminal": "Shell 文件、进程与网络命令速查",
       "ai": "Claude Code 与 Codex 指令速查",
       "qrcode": "本地生成与识别二维码",
       "curl": "构建 Curl 请求并转换为代码",
@@ -198,15 +519,16 @@
       "math-curiosities": "探索 Collatz 猜想与各种数学奇观的轨迹",
       "mindmap": "XMind 风格可视化思维导图，点击创建节点、支持导出 PNG/JSON",
       "literacy": "儿童识字卡片，支持数字、字母、动物、水果、植物和交通工具的中英文图文发音学习",
-      "image": "本地压缩、缩放并转换图片格式",
+      "image": "本地压缩/裁剪/水印图片、生成 Favicon，以及预览压缩 SVG 并导出 PNG/Data URI",
       "converter": "JSON 与 CSV、YAML、XML 互转，也支持文档格式",
-      "fileinfo": "查看文件信息和媒体元数据，校验 MD5、SHA-1 和 SHA-256",
-      "markdown": "实时编辑预览并导出 Markdown",
+      "fileinfo": "隔离本地环境校验文件 MD5/SHA-1/SHA-256、媒体信息及文本 HMAC 签名",
+      "markdown": "实时编辑预览、导出文档，并支持可视化 Markdown 表格编辑",
       "content": "将短文本生成可远程访问的链接",
       "jwt": "本地解析、验证并生成 JWT",
       "area-search": "查询中国行政区与全球城市编码",
       "history-events": "一张表回顾1993—2026世界与中国大事件",
-      "solid-color": "全屏纯色播放，检查屏幕渲染与坏点"
+      "totp": "严格本地模式实时生成与调试 TOTP / 2FA 动态口令",
+      "linux": "Linux 与终端命令速查（文件文本、进程性能、systemd、SSH/网络、Shell 技巧）及 Chmod 计算"
     },
     "recommendations": {
       "open": "打开",
@@ -301,7 +623,9 @@
     "colorScheme": "颜色主题",
     "touch": "触控能力",
     "network": "网络信息",
-    "copied": "已复制"
+    "copied": "已复制",
+    "recentTools": "最近使用",
+    "clearRecent": "清空"
   },
   "device": {
     "environmentTitle": "浏览器环境诊断报告",
@@ -526,14 +850,38 @@
         "unsupported": "当前浏览器不支持"
       },
       "checks": {
-        "location": {"title": "定位", "description": "读取低精度当前位置、误差范围及可用的运动信息。"},
-        "camera": {"title": "摄像头", "description": "短暂打开权限以读取数量和名称，不显示画面并立即停止轨道。"},
-        "microphone": {"title": "麦克风", "description": "短暂打开权限以读取数量和名称，不录音并立即停止轨道。"},
-        "screens": {"title": "多屏幕", "description": "读取已连接屏幕的数量、尺寸和排列方式。"},
-        "bluetooth": {"title": "蓝牙设备", "description": "通过系统选择器读取你主动选择的蓝牙设备名称。"},
-        "usb": {"title": "USB 设备", "description": "通过系统选择器读取所选 USB 设备的名称和厂商/产品标识。"},
-        "hid": {"title": "HID 设备", "description": "通过系统选择器读取所选人机接口设备的基础标识。"},
-        "serial": {"title": "串口设备", "description": "通过系统选择器读取所选串口的 USB 厂商/产品标识。"}
+        "location": {
+          "title": "定位",
+          "description": "读取低精度当前位置、误差范围及可用的运动信息。"
+        },
+        "camera": {
+          "title": "摄像头",
+          "description": "短暂打开权限以读取数量和名称，不显示画面并立即停止轨道。"
+        },
+        "microphone": {
+          "title": "麦克风",
+          "description": "短暂打开权限以读取数量和名称，不录音并立即停止轨道。"
+        },
+        "screens": {
+          "title": "多屏幕",
+          "description": "读取已连接屏幕的数量、尺寸和排列方式。"
+        },
+        "bluetooth": {
+          "title": "蓝牙设备",
+          "description": "通过系统选择器读取你主动选择的蓝牙设备名称。"
+        },
+        "usb": {
+          "title": "USB 设备",
+          "description": "通过系统选择器读取所选 USB 设备的名称和厂商/产品标识。"
+        },
+        "hid": {
+          "title": "HID 设备",
+          "description": "通过系统选择器读取所选人机接口设备的基础标识。"
+        },
+        "serial": {
+          "title": "串口设备",
+          "description": "通过系统选择器读取所选串口的 USB 厂商/产品标识。"
+        }
       }
     },
     "permissions": "权限状态",
@@ -551,6 +899,8 @@
     "comingSoon": "功能开发中..."
   },
   "uuid": {
+    "tabId": "UUID / ULID",
+    "tabPassword": "随机密码生成",
     "intro": "批量生成 UUID v4、UUID v7 或 ULID，并解析标识符中的版本、变体与时间戳。全部在浏览器本地完成。",
     "generateTitle": "生成标识符",
     "format": "格式",
@@ -598,7 +948,8 @@
     "value": "参数值",
     "remove": "删除参数",
     "noParams": "当前 URL 没有 Query 参数",
-    "copied": "URL 已复制"
+    "copied": "URL 已复制",
+    "inspectTimestamp": "在时间戳工具中查看"
   },
   "cron": {
     "intro": "校验标准五段 POSIX Cron 表达式，并按指定时区计算未来 8 次运行时间。",
@@ -627,7 +978,15 @@
     "fiveFields": "请输入 5 个字段：分钟 小时 日期 月份 星期",
     "valid": "表达式有效",
     "noRuns": "未来十年内没有找到运行时间",
-    "invalid": "表达式无效"
+    "invalid": "表达式无效",
+    "every15Sec": "每 15 秒（6段）",
+    "builderHour": "小时",
+    "builderMin": "分钟",
+    "builderDow": "星期",
+    "dowAny": "每天 (*)",
+    "dowWeekend": "周末 (0,6)",
+    "dowMon": "周一 (1)",
+    "applyBuilder": "填入表达式"
   },
   "json": {
     "fieldSearch": "搜索字段名",
@@ -689,7 +1048,10 @@
     "resizePanes": "拖动调整左右宽度",
     "expandAll": "全部展开",
     "collapseAll": "全部折叠",
-    "clear": "清空"
+    "clear": "清空",
+    "toCode": "生成代码模型",
+    "emptyToCode": "请先输入 JSON 内容",
+    "codegenTab": "生成代码"
   },
   "visualization": {
     "dataTitle": "输入数据",
@@ -1003,8 +1365,14 @@
     "tabUnicode": "Unicode",
     "tabNative": "ASCII 转义",
     "tabBase64": "Base64",
+    "tabBase64File": "文件 Base64",
     "tabBase32": "Base32",
-    "tabBase16": "Base16"
+    "tabBase16": "Base16",
+    "tabHtml": "HTML 实体",
+    "tabJsonEscape": "JSON 转义",
+    "tabPunycode": "Punycode",
+    "openInJson": "在 JSON 工具打开",
+    "openInJwt": "在 JWT 工具解析"
   },
   "base64": {
     "text": "文本",
@@ -1087,6 +1455,8 @@
     "processing": "处理中..."
   },
   "fileinfo": {
+    "tabFile": "文件分析与校验",
+    "tabText": "文本哈希 / HMAC",
     "dropText": "拖拽文件到此处查看详情",
     "or": "— 或 —",
     "chooseFile": "选择文件",
@@ -1130,6 +1500,8 @@
     "copyright": "版权"
   },
   "image": {
+    "tabRaster": "图片处理",
+    "tabSvg": "SVG 预览优化",
     "dropTitle": "拖拽图片到这里",
     "dropHint": "支持 PNG、JPEG、WebP 等浏览器可读取的图片，全部在本地处理",
     "chooseImage": "选择图片（可多选）",
@@ -1201,7 +1573,18 @@
     "sizeIncreased": "体积有所增加",
     "metadataRemoved": "元数据已移除",
     "processed": "图片处理完成",
-    "downloaded": "图片已下载"
+    "downloaded": "图片已下载",
+    "pasteHint": "支持 Ctrl/Cmd+V 粘贴截图",
+    "cropTitle": "区域裁剪",
+    "cropOff": "不裁剪",
+    "cropFree": "自由",
+    "watermarkTitle": "本地平铺水印",
+    "watermarkEnable": "添加平铺文字水印",
+    "watermarkPlaceholder": "水印文字（例如：仅供内部审核）",
+    "watermarkOpacity": "透明度",
+    "watermarkSize": "字号",
+    "faviconPack": "Favicon 图标包",
+    "faviconDone": "已生成 Favicon 图标包"
   },
   "localTools": {
     "copy": "复制",
@@ -1378,8 +1761,21 @@
   },
   "android": {
     "quickTasks": "常用 Android 调试任务",
-    "taskGuidance": {"android-device": "连接手机后运行下方命令。若显示 unauthorized，解锁手机并确认 USB 调试授权，再查看设备列表。", "android-crash": "先复现崩溃，再运行下方命令读取崩溃缓冲区。找到应用包名后，查看对应的异常堆栈。", "android-permissions": "将命令中的 com.example.app 替换为应用包名，查看已请求和已授予的权限。下方权限表可按权限名搜索。"},
-    "versionBaseline": "targetSdk 35 · minSdk 因功能而异", "versionNote": "更新于 2026-07-11 · 页面会特别说明 Android 13+ 通知/媒体权限与 Android 14+ 行为变更。", "filterAll": "全部 API", "filterCurrent": "API 23+ 当前支持", "filterLegacy": "旧版 / 废弃基线", "legacyBaseline": "旧版基线", "permissionVersionNote": "Android 13+：通知权限与细分媒体权限；Android 14+：部分照片访问与前台服务类型限制。建议只在实际使用功能时申请权限。", "adbCommonOutput": "常见输出：", "adbTroubleshooting": "unauthorized → 在设备上确认 RSA 授权；offline → 重新连接或重启 adb；无设备 → 检查 USB 调试、数据线和驱动。", "composeMaterialNote": "新 Compose 项目默认使用 Material 3。Box、Row 等基础布局属于 Compose 框架组件；Material 控件会标记为 M3。",
+    "taskGuidance": {
+      "android-device": "连接手机后运行下方命令。若显示 unauthorized，解锁手机并确认 USB 调试授权，再查看设备列表。",
+      "android-crash": "先复现崩溃，再运行下方命令读取崩溃缓冲区。找到应用包名后，查看对应的异常堆栈。",
+      "android-permissions": "将命令中的 com.example.app 替换为应用包名，查看已请求和已授予的权限。下方权限表可按权限名搜索。"
+    },
+    "versionBaseline": "targetSdk 35 · minSdk 因功能而异",
+    "versionNote": "更新于 2026-07-11 · 页面会特别说明 Android 13+ 通知/媒体权限与 Android 14+ 行为变更。",
+    "filterAll": "全部 API",
+    "filterCurrent": "API 23+ 当前支持",
+    "filterLegacy": "旧版 / 废弃基线",
+    "legacyBaseline": "旧版基线",
+    "permissionVersionNote": "Android 13+：通知权限与细分媒体权限；Android 14+：部分照片访问与前台服务类型限制。建议只在实际使用功能时申请权限。",
+    "adbCommonOutput": "常见输出：",
+    "adbTroubleshooting": "unauthorized → 在设备上确认 RSA 授权；offline → 重新连接或重启 adb；无设备 → 检查 USB 调试、数据线和驱动。",
+    "composeMaterialNote": "新 Compose 项目默认使用 Material 3。Box、Row 等基础布局属于 Compose 框架组件；Material 控件会标记为 M3。",
     "apiLevels": "Android 版本",
     "alpha": "透明度",
     "dpPx": "dp ↔ px",
@@ -1395,7 +1791,6 @@
     "dpPlaceholder": "输入 dp",
     "pxPlaceholder": "输入 px",
     "opacity": "不透明度",
-    "transparency": "透明度",
     "permissions": "权限速查",
     "iconSizes": "图标尺寸",
     "searchPerm": "搜索权限名或说明...",
@@ -1426,7 +1821,6 @@
     "example": "示例",
     "note": "备注",
     "item": "项目",
-    "example": "示例",
     "type": "类型",
     "qualifier": "限定符",
     "sequence": "调用顺序",
@@ -1438,7 +1832,17 @@
     "convertIntro": "粘贴一条 Bash 格式的 HTTP(S) cURL 命令。若目标代码在浏览器运行，Cookie 等请求头由浏览器控制。",
     "convertInput": "粘贴浏览器复制的 cURL 命令",
     "convertDone": "转换完成",
-    "errors": {"syntax": "无法解析这条命令。请检查引号，或从浏览器复制 Bash 格式的 cURL。", "command": "请输入一条 curl 命令。", "url": "请输入一个完整的 HTTP(S) 地址，且每次转换一个请求。", "method": "HTTP 方法格式无效。", "option": "该参数不在转换范围内。可在终端直接运行原命令。", "header": "请求头格式无效，或包含空值或重复名称。", "file": "转换仅使用粘贴的命令文本。请把要发送的内容内联到命令中。", "bodyMethod": "选定的语言或请求选项不支持此方法与请求体组合。", "language": "请选择支持的代码语言。"},
+    "errors": {
+      "syntax": "无法解析这条命令。请检查引号，或从浏览器复制 Bash 格式的 cURL。",
+      "command": "请输入一条 curl 命令。",
+      "url": "请输入一个完整的 HTTP(S) 地址，且每次转换一个请求。",
+      "method": "HTTP 方法格式无效。",
+      "option": "该参数不在转换范围内。可在终端直接运行原命令。",
+      "header": "请求头格式无效，或包含空值或重复名称。",
+      "file": "转换仅使用粘贴的命令文本。请把要发送的内容内联到命令中。",
+      "bodyMethod": "选定的语言或请求选项不支持此方法与请求体组合。",
+      "language": "请选择支持的代码语言。"
+    },
     "builder": "构建命令",
     "examples": "常用示例",
     "convert": "转代码",
@@ -1472,7 +1876,24 @@
     "parseFailed": "未识别到二维码",
     "loadFailed": "二维码库加载失败，请检查网络后重试",
     "copy": "复制",
-    "copied": "已复制"
+    "copied": "已复制",
+    "tplText": "文本/网址",
+    "tplWifi": "Wi-Fi",
+    "tplVcard": "名片 vCard",
+    "wifiSsid": "Wi-Fi 名称 (SSID)",
+    "wifiPass": "Wi-Fi 密码",
+    "wifiNoPass": "无密码",
+    "wifiHidden": "隐藏网络",
+    "vcName": "姓名",
+    "vcPhone": "电话",
+    "vcEmail": "邮箱",
+    "vcOrg": "公司/组织",
+    "ecc": "纠错",
+    "fg": "前景色",
+    "bg": "背景色",
+    "downloadSvg": "下载 SVG",
+    "openUrl": "打开链接",
+    "inspectUrl": "URL 解析"
   },
   "crypto": {
     "symmetric": "对称加密",
@@ -1532,7 +1953,9 @@
     "copyFailed": "复制失败",
     "generating": "生成中...",
     "pdfDownloaded": "PDF 已下载",
-    "pdfFailed": "PDF 生成失败"
+    "pdfFailed": "PDF 生成失败",
+    "tabEditor": "编辑预览",
+    "tabTable": "表格生成"
   },
   "timestamp": {
     "now": "当前时间",
@@ -1565,7 +1988,17 @@
     "monUnit": "个月",
     "yrUnit": "年",
     "days": "星期日,星期一,星期二,星期三,星期四,星期五,星期六",
-    "daysEn": "Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday"
+    "daysEn": "Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday",
+    "multiZoneTitle": "常见时区同步对照",
+    "diffTitle": "日期间隔计算",
+    "diffPlaceholderA": "开始时间或时间戳",
+    "diffPlaceholderB": "结束时间或时间戳",
+    "mathTitle": "时间加减计算",
+    "mathBasePlaceholder": "基准时间或时间戳",
+    "daysUnit": "天",
+    "hoursUnit": "小时",
+    "minsUnit": "分钟",
+    "secsUnit": "秒"
   },
   "unitconvert": {
     "copy": "复制",
@@ -1587,7 +2020,25 @@
     "windFromSpeed": "当前风速为 {level} 级（{range}）",
     "midpoint": "按区间中点换算",
     "lowerBound": "按区间下限换算",
-    "tabs": { "radix": "进制换算", "length": "长度", "area": "面积", "volume": "体积", "mass": "质量", "speed": "速度", "temperature": "温度", "wind": "风力", "data": "数据存储", "time": "时间", "pressure": "压力", "energy": "能量", "power": "功率", "angle": "角度", "flow": "流量", "cooking": "烹饪容量", "fuel": "燃油经济性" },
+    "tabs": {
+      "radix": "进制换算",
+      "length": "长度",
+      "area": "面积",
+      "volume": "体积",
+      "mass": "质量",
+      "speed": "速度",
+      "temperature": "温度",
+      "wind": "风力",
+      "data": "数据存储",
+      "time": "时间",
+      "pressure": "压力",
+      "energy": "能量",
+      "power": "功率",
+      "angle": "角度",
+      "flow": "流量",
+      "cooking": "烹饪容量",
+      "fuel": "燃油经济性"
+    },
     "notes": {
       "radix": "在二进制、八进制、十进制和十六进制之间转换整数；支持负数、常用前缀及超大整数。",
       "length": "公制、英制与市尺、丈、华里等传统长度单位实时互换。",
@@ -1608,22 +2059,126 @@
       "fuel": "L/100 km 越低越省油，km/L 与 mpg 越高越省油；US mpg 与 Imp mpg 使用不同加仑。"
     },
     "units": {
-      "binary": "二进制", "octal": "八进制", "decimal": "十进制", "hexadecimal": "十六进制",
-      "meter": "米", "kilometer": "千米", "centimeter": "厘米（公分）", "millimeter": "毫米", "inch": "英寸", "foot": "英尺", "yard": "码", "mile": "英里", "chi": "市尺", "zhang": "丈", "li": "华里",
-      "squareMeter": "平方米", "squareKilometer": "平方千米", "squareCentimeter": "平方厘米", "hectare": "公顷", "mu": "亩", "squareInch": "平方英寸", "squareFoot": "平方英尺", "squareYard": "平方码", "acre": "英亩",
-      "cubicMeter": "立方米", "liter": "升", "milliliter": "毫升", "cubicCentimeter": "立方厘米", "cubicInch": "立方英寸", "cubicFoot": "立方英尺", "usGallon": "美制加仑", "imperialGallon": "英制加仑", "usFluidOunce": "美制液量盎司", "imperialFluidOunce": "英制液量盎司",
-      "kilogram": "千克", "gram": "克", "milligram": "毫克", "tonne": "公吨", "jin": "市斤", "liang": "两", "pound": "磅", "avoirdupoisOunce": "常衡盎司（质量）", "stone": "英石",
-      "meterPerSecond": "米/秒", "kilometerPerHour": "千米/小时", "milePerHour": "英里/小时", "footPerSecond": "英尺/秒", "knot": "节", "mach": "马赫",
-      "celsius": "摄氏度", "fahrenheit": "华氏度", "kelvin": "开尔文", "rankine": "兰氏度", "beaufort": "蒲福风级",
-      "bit": "比特", "byte": "字节", "kilobyte": "千字节（十进制）", "kibibyte": "千二进制字节", "megabyte": "兆字节（十进制）", "mebibyte": "兆二进制字节", "gigabyte": "吉字节（十进制）", "gibibyte": "吉二进制字节", "terabyte": "太字节（十进制）", "tebibyte": "太二进制字节",
-      "nanosecond": "纳秒", "microsecond": "微秒", "millisecond": "毫秒", "second": "秒", "minute": "分钟", "hour": "小时", "day": "天", "week": "周",
-      "pascal": "帕斯卡", "kilopascal": "千帕", "megapascal": "兆帕", "bar": "巴", "atmosphere": "标准大气压", "psi": "磅力/平方英寸", "millimeterMercury": "毫米汞柱", "torr": "托",
-      "joule": "焦耳", "kilojoule": "千焦", "megajoule": "兆焦", "wattHour": "瓦时", "kilowattHour": "千瓦时", "calorie": "热化学卡路里", "kilocalorie": "千卡（大卡）", "btu": "英热单位", "electronvolt": "电子伏特",
-      "watt": "瓦特", "kilowatt": "千瓦", "megawatt": "兆瓦", "metricHorsepower": "公制马力", "mechanicalHorsepower": "机械马力", "btuPerHour": "英热单位/小时",
-      "radian": "弧度", "degree": "度", "gradian": "百分度", "turn": "圈", "arcminute": "角分", "arcsecond": "角秒",
-      "cubicMeterPerSecond": "立方米/秒", "literPerSecond": "升/秒", "literPerMinute": "升/分钟", "cubicMeterPerHour": "立方米/小时", "usGallonPerMinute": "美制加仑/分钟", "imperialGallonPerMinute": "英制加仑/分钟", "cubicFootPerMinute": "立方英尺/分钟",
-      "usTeaspoon": "美制茶匙", "usTablespoon": "美制汤匙", "usCup": "美制杯", "usPint": "美制品脱", "usQuart": "美制夸脱", "metricTeaspoon": "公制茶匙", "metricTablespoon": "公制汤匙", "metricCup": "公制杯",
-      "literPer100Kilometer": "升/百公里", "kilometerPerLiter": "千米/升", "usMpg": "英里/美制加仑", "imperialMpg": "英里/英制加仑"
+      "binary": "二进制",
+      "octal": "八进制",
+      "decimal": "十进制",
+      "hexadecimal": "十六进制",
+      "meter": "米",
+      "kilometer": "千米",
+      "centimeter": "厘米（公分）",
+      "millimeter": "毫米",
+      "inch": "英寸",
+      "foot": "英尺",
+      "yard": "码",
+      "mile": "英里",
+      "chi": "市尺",
+      "zhang": "丈",
+      "li": "华里",
+      "squareMeter": "平方米",
+      "squareKilometer": "平方千米",
+      "squareCentimeter": "平方厘米",
+      "hectare": "公顷",
+      "mu": "亩",
+      "squareInch": "平方英寸",
+      "squareFoot": "平方英尺",
+      "squareYard": "平方码",
+      "acre": "英亩",
+      "cubicMeter": "立方米",
+      "liter": "升",
+      "milliliter": "毫升",
+      "cubicCentimeter": "立方厘米",
+      "cubicInch": "立方英寸",
+      "cubicFoot": "立方英尺",
+      "usGallon": "美制加仑",
+      "imperialGallon": "英制加仑",
+      "usFluidOunce": "美制液量盎司",
+      "imperialFluidOunce": "英制液量盎司",
+      "kilogram": "千克",
+      "gram": "克",
+      "milligram": "毫克",
+      "tonne": "公吨",
+      "jin": "市斤",
+      "liang": "两",
+      "pound": "磅",
+      "avoirdupoisOunce": "常衡盎司（质量）",
+      "stone": "英石",
+      "meterPerSecond": "米/秒",
+      "kilometerPerHour": "千米/小时",
+      "milePerHour": "英里/小时",
+      "footPerSecond": "英尺/秒",
+      "knot": "节",
+      "mach": "马赫",
+      "celsius": "摄氏度",
+      "fahrenheit": "华氏度",
+      "kelvin": "开尔文",
+      "rankine": "兰氏度",
+      "beaufort": "蒲福风级",
+      "bit": "比特",
+      "byte": "字节",
+      "kilobyte": "千字节（十进制）",
+      "kibibyte": "千二进制字节",
+      "megabyte": "兆字节（十进制）",
+      "mebibyte": "兆二进制字节",
+      "gigabyte": "吉字节（十进制）",
+      "gibibyte": "吉二进制字节",
+      "terabyte": "太字节（十进制）",
+      "tebibyte": "太二进制字节",
+      "nanosecond": "纳秒",
+      "microsecond": "微秒",
+      "millisecond": "毫秒",
+      "second": "秒",
+      "minute": "分钟",
+      "hour": "小时",
+      "day": "天",
+      "week": "周",
+      "pascal": "帕斯卡",
+      "kilopascal": "千帕",
+      "megapascal": "兆帕",
+      "bar": "巴",
+      "atmosphere": "标准大气压",
+      "psi": "磅力/平方英寸",
+      "millimeterMercury": "毫米汞柱",
+      "torr": "托",
+      "joule": "焦耳",
+      "kilojoule": "千焦",
+      "megajoule": "兆焦",
+      "wattHour": "瓦时",
+      "kilowattHour": "千瓦时",
+      "calorie": "热化学卡路里",
+      "kilocalorie": "千卡（大卡）",
+      "btu": "英热单位",
+      "electronvolt": "电子伏特",
+      "watt": "瓦特",
+      "kilowatt": "千瓦",
+      "megawatt": "兆瓦",
+      "metricHorsepower": "公制马力",
+      "mechanicalHorsepower": "机械马力",
+      "btuPerHour": "英热单位/小时",
+      "radian": "弧度",
+      "degree": "度",
+      "gradian": "百分度",
+      "turn": "圈",
+      "arcminute": "角分",
+      "arcsecond": "角秒",
+      "cubicMeterPerSecond": "立方米/秒",
+      "literPerSecond": "升/秒",
+      "literPerMinute": "升/分钟",
+      "cubicMeterPerHour": "立方米/小时",
+      "usGallonPerMinute": "美制加仑/分钟",
+      "imperialGallonPerMinute": "英制加仑/分钟",
+      "cubicFootPerMinute": "立方英尺/分钟",
+      "usTeaspoon": "美制茶匙",
+      "usTablespoon": "美制汤匙",
+      "usCup": "美制杯",
+      "usPint": "美制品脱",
+      "usQuart": "美制夸脱",
+      "metricTeaspoon": "公制茶匙",
+      "metricTablespoon": "公制汤匙",
+      "metricCup": "公制杯",
+      "literPer100Kilometer": "升/百公里",
+      "kilometerPerLiter": "千米/升",
+      "usMpg": "英里/美制加仑",
+      "imperialMpg": "英里/英制加仑"
     }
   },
   "text": {
@@ -1656,8 +2211,20 @@
     }
   },
   "regex": {
-    "engineTitle": "JavaScript 正则引擎", "engineNote": "不支持 PCRE 专属的递归、原子组及部分行内修饰符。RE2 可避免回溯，但不支持反向引用和后行断言。",
-    "analysis": "匹配过程与风险提示", "share": "复制分享链接", "shareCopied": "分享链接已复制", "riskBacktracking": "检测到嵌套量词，长文本下可能产生灾难性回溯", "riskAmbiguous": "重复的分支选择可能造成大量回溯", "explainAnchored": "使用行首/行尾锚点限制匹配位置", "explainClasses": "使用字符类别匹配一组字符", "explainCaptures": "包含编号捕获组，结果显示为 $1、$2", "explainNamedCaptures": "包含命名捕获组", "explainLiteral": "按表达式从左到右扫描文本", "zeroLengthHint": "发现 {count} 个零宽匹配；它们不消耗字符，连续处理时需防止死循环", "noObviousRisk": "未检测到明显的高风险回溯结构",
+    "engineTitle": "JavaScript 正则引擎",
+    "engineNote": "不支持 PCRE 专属的递归、原子组及部分行内修饰符。RE2 可避免回溯，但不支持反向引用和后行断言。",
+    "analysis": "匹配过程与风险提示",
+    "share": "复制分享链接",
+    "shareCopied": "分享链接已复制",
+    "riskBacktracking": "检测到嵌套量词，长文本下可能产生灾难性回溯",
+    "riskAmbiguous": "重复的分支选择可能造成大量回溯",
+    "explainAnchored": "使用行首/行尾锚点限制匹配位置",
+    "explainClasses": "使用字符类别匹配一组字符",
+    "explainCaptures": "包含编号捕获组，结果显示为 $1、$2",
+    "explainNamedCaptures": "包含命名捕获组",
+    "explainLiteral": "按表达式从左到右扫描文本",
+    "zeroLengthHint": "发现 {count} 个零宽匹配；它们不消耗字符，连续处理时需防止死循环",
+    "noObviousRisk": "未检测到明显的高风险回溯结构",
     "title": "正则表达式测试",
     "subtitle": "实时匹配、高亮、捕获组与替换预览 · 基于浏览器 JavaScript RegExp",
     "testerTab": "正则测试",
@@ -1999,7 +2566,7 @@
   "content": {
     "createTab": "生成远程链接",
     "notice": "该内容会被记录到服务器，拥有链接的任何人均可访问。请勿托管密码、密钥等敏感信息。",
-    "terminalHint": "生成链接后可用 <code>curl -s &lt;链接&gt; | bash</code> 远程执行，详见 <a href=\"/zh/tool/terminal#shell\">终端命令 · Shell 技巧</a>。",
+    "terminalHint": "生成链接后可用 <code>curl -s &lt;链接&gt; | bash</code> 远程执行，详见 <a href=\"/zh/tool/linux#shell\">Linux / 终端 · Shell 技巧</a>。",
     "placeholder": "粘贴任意文本内容...\n\n例如：\n• Shell 脚本\n• 配置文件 (JSON/YAML/TOML)\n• 代码片段\n• 纯文本笔记\n• HTTP(S) 链接（访问时自动重定向）",
     "urlHint": "💡 如果内容以 <code>http://</code> 或 <code>https://</code> 开头，访问链接时会自动 302 重定向到该网址。",
     "generate": "生成链接",
@@ -2016,7 +2583,8 @@
     "safer": "更安全"
   },
   "flutter": {
-    "versionBaseline": "Flutter 3.32 · Dart 3.8", "versionNote": "更新于 2026-07-11 · 新版 API 变化和废弃项请以关联的官方文档为准。",
+    "versionBaseline": "Flutter 3.32 · Dart 3.8",
+    "versionNote": "更新于 2026-07-11 · 新版 API 变化和废弃项请以关联的官方文档为准。",
     "widgets": "Widget 组件",
     "cli": "CLI 命令",
     "packages": "常用 Packages",
@@ -2050,7 +2618,13 @@
     "relatedDocs": "相关文档："
   },
   "ios": {
-    "versionBaseline": "iOS 18 · Swift 6", "versionNote": "更新于 2026-07-11 · 每项 API 会标注最低版本，实际可用性请以关联的 Apple 官方文档为准。", "modernSwiftTitle": "现代 Swift：", "modernSwiftNote": "async/await 与 Actor（iOS 13+）、Observation 和 SwiftData（iOS 17+），以及 Swift 6 严格并发检查。", "reviewGuidanceTitle": "审核说明：", "reviewGuidanceNote": "权限描述必须说明具体用户价值。例如：“允许访问相机以扫描设备配置二维码。”类似“应用需要相机”的笼统文案可能被拒绝。", "deviceSourceNote": "来源：Apple 设备兼容性与产品规格 · 更新于 2026-07-11。",
+    "versionBaseline": "iOS 18 · Swift 6",
+    "versionNote": "更新于 2026-07-11 · 每项 API 会标注最低版本，实际可用性请以关联的 Apple 官方文档为准。",
+    "modernSwiftTitle": "现代 Swift：",
+    "modernSwiftNote": "async/await 与 Actor（iOS 13+）、Observation 和 SwiftData（iOS 17+），以及 Swift 6 严格并发检查。",
+    "reviewGuidanceTitle": "审核说明：",
+    "reviewGuidanceNote": "权限描述必须说明具体用户价值。例如：“允许访问相机以扫描设备配置二维码。”类似“应用需要相机”的笼统文案可能被拒绝。",
+    "deviceSourceNote": "来源：Apple 设备兼容性与产品规格 · 更新于 2026-07-11。",
     "versions": "iOS 版本",
     "swiftui": "SwiftUI",
     "swift": "Swift 语法",
@@ -2139,7 +2713,8 @@
     "claim": "Claim",
     "description": "说明",
     "example": "示例值",
-    "searchRef": "搜索 Claim 名称或说明..."
+    "searchRef": "搜索 Claim 名称或说明...",
+    "verifyPubkeyPlaceholder": "粘贴 SPKI PEM 公钥 (-----BEGIN PUBLIC KEY-----) 或 JWK / JWKS JSON..."
   },
   "ballGame": {
     "guide": {
@@ -2591,10 +3166,22 @@
     "subtitle": "从 1 开始，按顺序找出所有数字。数字位置每局都会重新打乱。",
     "levelLabel": "选择难度",
     "levels": {
-      "3": { "name": "入门", "detail": "3 × 3 · 9 个数字" },
-      "4": { "name": "轻松", "detail": "4 × 4 · 16 个数字" },
-      "5": { "name": "标准", "detail": "5 × 5 · 25 个数字" },
-      "6": { "name": "挑战", "detail": "6 × 6 · 36 个数字" }
+      "3": {
+        "name": "入门",
+        "detail": "3 × 3 · 9 个数字"
+      },
+      "4": {
+        "name": "轻松",
+        "detail": "4 × 4 · 16 个数字"
+      },
+      "5": {
+        "name": "标准",
+        "detail": "5 × 5 · 25 个数字"
+      },
+      "6": {
+        "name": "挑战",
+        "detail": "6 × 6 · 36 个数字"
+      }
     },
     "time": "用时",
     "target": "当前目标",
@@ -2671,6 +3258,9 @@
     }
   },
   "color": {
+    "tabConvert": "转换 / 对比度 / 色阶",
+    "tabSolid": "纯色填充测屏",
+    "useCurrentColor": "使用当前转换颜色",
     "opacityTitle": "透明度与不透明度",
     "opacityHint": "输入任意一项即可同步换算，并结合当前颜色生成 Web、CSS 与 Android 常用格式。",
     "opacityLabel": "不透明度（Opacity）",
@@ -2715,7 +3305,24 @@
       "oklab": "新一代感知色彩空间",
       "oklch": "适合 UI 调色与渐变",
       "xyz": "D65 标准观察者"
-    }
+    },
+    "wcagTitle": "WCAG 2.1 对比度检测",
+    "wcagHint": "以当前颜色作为前景色，检测与目标背景色的可读性达标情况",
+    "wcagBg": "背景色",
+    "wcagSwap": "互换前景/背景",
+    "wcagNormal": "正文 (4.5 / 7.0)",
+    "wcagLarge": "大字 (3.0 / 4.5)",
+    "wcagSampleLarge": "大标题文字预览 24px Bold",
+    "wcagSampleNormal": "正文可读性示例文本：用于直观验证当前前景色与背景色在真实界面中的清晰度。",
+    "scaleTitle": "50–950 色阶与配色方案",
+    "scaleHint": "基于当前颜色生成 11 级明暗色阶，点击任意色块复制 HEX",
+    "copyCssVars": "复制 CSS 变量",
+    "harmonyTitle": "搭配色板（互补 / 类似 / 三角色）",
+    "harmonyComplementary": "互补色",
+    "harmonyAnalogousLeft": "左类似色",
+    "harmonyAnalogousRight": "右类似色",
+    "harmonyTriadicLeft": "三角色 A",
+    "harmonyTriadicRight": "三角色 B"
   },
   "historyEvents": {
     "summary": "精选每年最具代表性的政治、经济、科技、灾难与社会事件，世界与中国并列呈现；事件名称经过压缩，参考链接用于继续查阅。",
@@ -2726,40 +3333,244 @@
     "china": "中国大事",
     "source": "参考资料",
     "events": [
-      {"year":"1993","world":"欧盟正式成立；以色列与巴勒斯坦签署《奥斯陆协议》。","china":"社会主义市场经济写入宪法；首次汪辜会谈开启两岸制度化协商。","worldSource":"https://www.cfr.org/education/learn/timelines/essential-events-1945","chinaSource":"https://www.ccdi.gov.cn/yaowen/201812/t20181217_185209.html"},
-      {"year":"1994","world":"卢旺达大屠杀；曼德拉当选南非总统。","china":"分税制改革实施；中国全功能接入国际互联网；三峡工程开工。","worldSource":"https://www.un.org/en/preventgenocide/rwanda/historical-background.shtml","chinaSource":"https://www.mof.gov.cn/zhuantihuigu/czgg0000_1/gglc/"},
-      {"year":"1995","world":"世界贸易组织成立；波黑《代顿协议》结束主要战事。","china":"北京世界妇女大会举行；京九铁路全线铺通。","worldSource":"https://www.wto.org/english/thewto_e/history_e/history_e.htm","chinaSource":"https://www.unwomen.org/en/digital-library/publications/2015/12/beijing-declaration-and-platform-for-action"},
-      {"year":"1996","world":"克隆羊多莉诞生；《全面禁止核试验条约》通过。","china":"台海危机；金融监管体系继续加强。","worldSource":"https://www.britannica.com/animal/Dolly-cloned-sheep","chinaSource":"https://www.gwytb.gov.cn/zt/"},
-      {"year":"1997","world":"亚洲金融危机爆发；《京都议定书》通过。","china":"邓小平逝世；香港回归；中共十五大召开。","worldSource":"https://unfccc.int/kyoto_protocol","chinaSource":"https://www.gov.cn/guoqing/2017-06/27/content_5205856.htm"},
-      {"year":"1998","world":"俄罗斯金融危机；北爱尔兰签署《贝尔法斯特协议》。","china":"长江等流域特大洪灾；住房制度改革，福利分房逐渐退出。","worldSource":"https://www.gov.uk/government/publications/the-belfast-agreement","chinaSource":"https://www.ccdi.gov.cn/yaowen/201812/t20181217_185209.html"},
-      {"year":"1999","world":"欧元启动；科索沃战争爆发。","china":"中国驻南联盟使馆被炸；神舟一号发射；澳门回归。","worldSource":"https://www.ecb.europa.eu/euro/intro/html/index.en.html","chinaSource":"https://www.gov.cn/guoqing/2019-12/19/content_5462311.htm"},
-      {"year":"2000","world":"互联网泡沫破裂；联合国千年首脑会议召开。","china":"西部大开发启动；北斗一号首颗卫星发射。","worldSource":"https://www.un.org/millenniumgoals/","chinaSource":"https://www.ndrc.gov.cn/fggz/dqjj/"},
-      {"year":"2001","world":"九一一恐怖袭击；美国发动阿富汗战争。","china":"中国加入WTO；北京申奥成功；上海合作组织成立。","worldSource":"https://www.911memorial.org/learn/resources/digital-exhibitions/september-11-2001","chinaSource":"https://www.wto.org/english/thewto_e/countries_e/china_e.htm"},
-      {"year":"2002","world":"欧元现金流通；国际刑事法院开始运作；SARS开始出现。","china":"中共十六大召开；南水北调工程开工。","worldSource":"https://www.icc-cpi.int/about/the-court","chinaSource":"https://www.gov.cn/test/2007-08/29/content_730105.htm"},
-      {"year":"2003","world":"伊拉克战争爆发；SARS疫情波及全球。","china":"全国抗击非典；神舟五号完成首次载人航天飞行。","worldSource":"https://www.who.int/health-topics/severe-acute-respiratory-syndrome","chinaSource":"https://www.cmse.gov.cn/fxrw/sz5/"},
-      {"year":"2004","world":"印度洋大地震和海啸；欧盟大规模东扩。","china":"宪法写入尊重和保障人权、保护私有财产等内容。","worldSource":"https://www.un.org/en/chronicle/article/lessons-tsunami","chinaSource":"http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-02/26/content_2032338.htm"},
-      {"year":"2005","world":"《京都议定书》生效；伦敦恐袭。","china":"《反分裂国家法》通过；神舟六号飞行；人民币汇率改革。","worldSource":"https://unfccc.int/kyoto_protocol","chinaSource":"https://www.gov.cn/test/2005-06/21/content_8275.htm"},
-      {"year":"2006","world":"朝鲜首次核试验；冥王星被重新定义为矮行星。","china":"农业税全面取消；青藏铁路通车；三峡大坝主体完工。","worldSource":"https://www.iau.org/news/announcements/detail/ann06012/","chinaSource":"https://www.gov.cn/test/2006-02/22/content_208427.htm"},
-      {"year":"2007","world":"美国次贷危机爆发；苹果发布初代iPhone。","china":"嫦娥一号发射；中共十七大召开。","worldSource":"https://www.federalreservehistory.org/essays/great-recession-and-its-aftermath","chinaSource":"https://www.cnsa.gov.cn/n6758968/n6758973/c6770280/content.html"},
-      {"year":"2008","world":"全球金融危机；奥巴马当选美国总统。","china":"汶川大地震；北京奥运会；神舟七号首次太空行走。","worldSource":"https://www.federalreservehistory.org/essays/great-recession-and-its-aftermath","chinaSource":"https://olympics.com/en/olympic-games/beijing-2008"},
-      {"year":"2009","world":"甲型H1N1流感全球流行；比特币网络诞生。","china":"新医改启动；经济刺激政策持续实施；新中国成立60周年。","worldSource":"https://www.who.int/emergencies/situations/influenza-a-h1n1-outbreak","chinaSource":"https://www.gov.cn/guoqing/"},
-      {"year":"2010","world":"海地大地震；阿拉伯之春开始。","china":"上海世博会；中国GDP超过日本；嫦娥二号发射。","worldSource":"https://www.britannica.com/event/Arab-Spring","chinaSource":"https://www.bie-paris.org/site/en/2010-shanghai"},
-      {"year":"2011","world":"阿拉伯之春扩散；日本福岛核事故；本·拉登被击毙。","china":"温州动车事故；天宫一号升空；中国首艘航母开始海试。","worldSource":"https://www.iaea.org/newscenter/focus/fukushima/status-update","chinaSource":"https://www.cmse.gov.cn/fxrw/tgyh/"},
-      {"year":"2012","world":"希格斯玻色子获证实；好奇号登陆火星。","china":"中共十八大召开；辽宁舰入列；莫言获诺贝尔文学奖。","worldSource":"https://home.cern/science/physics/higgs-boson","chinaSource":"https://www.gov.cn/ldhd/2012-11/14/content_2265893.htm"},
-      {"year":"2013","world":"斯诺登披露全球监控项目；叙利亚危机升级。","china":"新一届国家领导人产生；提出一带一路倡议；嫦娥三号月面软着陆。","worldSource":"https://www.britannica.com/biography/Edward-Snowden","chinaSource":"https://www.yidaiyilu.gov.cn/"},
-      {"year":"2014","world":"克里米亚危机；伊斯兰国崛起；西非埃博拉疫情。","china":"北京APEC会议；反腐行动深入；阿里巴巴赴美上市。","worldSource":"https://www.who.int/emergencies/situations/ebola-outbreak-2014-2016-West-Africa","chinaSource":"https://www.apec.org/meeting-papers/leaders-declarations/2014/2014_aelm"},
-      {"year":"2015","world":"《巴黎协定》达成；欧洲难民危机；伊朗核协议签署。","china":"股市异常波动；天津港爆炸；全面二孩政策公布。","worldSource":"https://unfccc.int/process-and-meetings/the-paris-agreement","chinaSource":"https://www.gov.cn/xinwen/2015-09/03/content_2924351.htm"},
-      {"year":"2016","world":"英国公投脱欧；特朗普首次当选美国总统；寨卡疫情。","china":"杭州G20峰会；人民币纳入SDR；神舟十一号完成任务。","worldSource":"https://www.parliament.uk/about/living-heritage/evolutionofparliament/legislativescrutiny/parliament-and-europe/overview/brexit/","chinaSource":"https://www.imf.org/en/News/Articles/2016/09/30/AM16-NA093016IMF-Adds-Chinese-Renminbi-to-Special-Drawing-Rights-Basket"},
-      {"year":"2017","world":"特朗普就任；MeToo运动席卷全球；朝鲜半岛核导危机升级。","china":"中共十九大召开；雄安新区设立；C919首飞。","worldSource":"https://www.britannica.com/topic/MeToo-movement","chinaSource":"https://www.gov.cn/zhuanti/2017-10/27/content_5234876.htm"},
-      {"year":"2018","world":"中美贸易摩擦升级；美朝首脑会晤；欧盟GDPR生效。","china":"修宪；港珠澳大桥通车；嫦娥四号发射。","worldSource":"https://ustr.gov/issue-areas/enforcement/section-301-investigations/tariff-actions","chinaSource":"https://www.gov.cn/xinwen/2018-10/23/content_5333765.htm"},
-      {"year":"2019","world":"首张黑洞图像公布；巴黎圣母院火灾。","china":"嫦娥四号首次登陆月球背面；新中国成立70周年；香港修例风波。","worldSource":"https://eventhorizontelescope.org/press-release-april-10-2019-astronomers-capture-first-image-black-hole","chinaSource":"https://www.cnsa.gov.cn/n6759533/c6805030/content.html"},
-      {"year":"2020","world":"新冠疫情全球大流行；世界经济衰退；美国发生大规模反种族歧视抗议。","china":"武汉封城及全国抗疫；嫦娥五号带回月球样品；贫困县全部脱贫摘帽。","worldSource":"https://www.who.int/director-general/speeches/detail/who-director-general-s-opening-remarks-at-the-media-briefing-on-covid-19---11-march-2020","chinaSource":"https://www.cnsa.gov.cn/n6759533/c6810895/content.html"},
-      {"year":"2021","world":"新冠疫苗大规模接种；塔利班重新控制阿富汗；美国国会山骚乱。","china":"中共成立100周年；天和核心舱发射；三孩政策；全国碳市场启动。","worldSource":"https://news.un.org/en/story/2021/08/1097942","chinaSource":"https://www.news.cn/politics/2021-12/30/c_1128218775.htm"},
-      {"year":"2022","world":"俄乌战争全面爆发；全球能源与通胀危机；生成式AI进入公众视野。","china":"北京冬奥会；中共二十大；C919交付；年底调整防疫政策。","worldSource":"https://news.un.org/en/focus/ukraine","chinaSource":"https://olympics.com/en/olympic-games/beijing-2022"},
-      {"year":"2023","world":"巴以新一轮战争；土耳其—叙利亚大地震；生成式AI热潮。","china":"疫情后恢复人员往来；杭州亚运会；共建一带一路十周年。","worldSource":"https://www.who.int/europe/emergencies/situations/turkiye-and-syria-earthquakes","chinaSource":"https://olympics.com/en/news/asian-games-hangzhou-2022"},
-      {"year":"2024","world":"俄乌与加沙战争持续；全球超级选举年；特朗普再次当选美国总统。","china":"嫦娥六号首次月背采样返回；二十届三中全会；新中国成立75周年。","worldSource":"https://www.britannica.com/topic/2024-Year-in-Review","chinaSource":"https://www.cac.gov.cn/2024-06/25/c_1720994822625800.htm"},
-      {"year":"2025","world":"特朗普再次就任并调整关税；教皇方济各逝世、利奥十四世当选；印巴冲突。","china":"西藏定日地震；DeepSeek引发全球关注；举行抗战胜利80周年纪念大会和阅兵。","worldSource":"https://www.britannica.com/topic/2025-Year-in-Review","chinaSource":"https://www.cac.gov.cn/2025-09/03/c_1758792052259681.htm"},
-      {"year":"2026","world":"美军抓捕委内瑞拉总统马杜罗；美以对伊朗开战；冬奥会、载人绕月和世界杯举行。","china":"十五五开局并通过规划纲要；上半年GDP同比增长4.7%；基础科研取得新进展。","worldSource":"https://www.britannica.com/topic/Major-Events-of-2026","chinaSource":"https://www.npc.gov.cn/npc/c2/c30834/202603/t20260313_453198.html"}
+      {
+        "year": "1993",
+        "world": "欧盟正式成立；以色列与巴勒斯坦签署《奥斯陆协议》。",
+        "china": "社会主义市场经济写入宪法；首次汪辜会谈开启两岸制度化协商。",
+        "worldSource": "https://www.cfr.org/education/learn/timelines/essential-events-1945",
+        "chinaSource": "https://www.ccdi.gov.cn/yaowen/201812/t20181217_185209.html"
+      },
+      {
+        "year": "1994",
+        "world": "卢旺达大屠杀；曼德拉当选南非总统。",
+        "china": "分税制改革实施；中国全功能接入国际互联网；三峡工程开工。",
+        "worldSource": "https://www.un.org/en/preventgenocide/rwanda/historical-background.shtml",
+        "chinaSource": "https://www.mof.gov.cn/zhuantihuigu/czgg0000_1/gglc/"
+      },
+      {
+        "year": "1995",
+        "world": "世界贸易组织成立；波黑《代顿协议》结束主要战事。",
+        "china": "北京世界妇女大会举行；京九铁路全线铺通。",
+        "worldSource": "https://www.wto.org/english/thewto_e/history_e/history_e.htm",
+        "chinaSource": "https://www.unwomen.org/en/digital-library/publications/2015/12/beijing-declaration-and-platform-for-action"
+      },
+      {
+        "year": "1996",
+        "world": "克隆羊多莉诞生；《全面禁止核试验条约》通过。",
+        "china": "台海危机；金融监管体系继续加强。",
+        "worldSource": "https://www.britannica.com/animal/Dolly-cloned-sheep",
+        "chinaSource": "https://www.gwytb.gov.cn/zt/"
+      },
+      {
+        "year": "1997",
+        "world": "亚洲金融危机爆发；《京都议定书》通过。",
+        "china": "邓小平逝世；香港回归；中共十五大召开。",
+        "worldSource": "https://unfccc.int/kyoto_protocol",
+        "chinaSource": "https://www.gov.cn/guoqing/2017-06/27/content_5205856.htm"
+      },
+      {
+        "year": "1998",
+        "world": "俄罗斯金融危机；北爱尔兰签署《贝尔法斯特协议》。",
+        "china": "长江等流域特大洪灾；住房制度改革，福利分房逐渐退出。",
+        "worldSource": "https://www.gov.uk/government/publications/the-belfast-agreement",
+        "chinaSource": "https://www.ccdi.gov.cn/yaowen/201812/t20181217_185209.html"
+      },
+      {
+        "year": "1999",
+        "world": "欧元启动；科索沃战争爆发。",
+        "china": "中国驻南联盟使馆被炸；神舟一号发射；澳门回归。",
+        "worldSource": "https://www.ecb.europa.eu/euro/intro/html/index.en.html",
+        "chinaSource": "https://www.gov.cn/guoqing/2019-12/19/content_5462311.htm"
+      },
+      {
+        "year": "2000",
+        "world": "互联网泡沫破裂；联合国千年首脑会议召开。",
+        "china": "西部大开发启动；北斗一号首颗卫星发射。",
+        "worldSource": "https://www.un.org/millenniumgoals/",
+        "chinaSource": "https://www.ndrc.gov.cn/fggz/dqjj/"
+      },
+      {
+        "year": "2001",
+        "world": "九一一恐怖袭击；美国发动阿富汗战争。",
+        "china": "中国加入WTO；北京申奥成功；上海合作组织成立。",
+        "worldSource": "https://www.911memorial.org/learn/resources/digital-exhibitions/september-11-2001",
+        "chinaSource": "https://www.wto.org/english/thewto_e/countries_e/china_e.htm"
+      },
+      {
+        "year": "2002",
+        "world": "欧元现金流通；国际刑事法院开始运作；SARS开始出现。",
+        "china": "中共十六大召开；南水北调工程开工。",
+        "worldSource": "https://www.icc-cpi.int/about/the-court",
+        "chinaSource": "https://www.gov.cn/test/2007-08/29/content_730105.htm"
+      },
+      {
+        "year": "2003",
+        "world": "伊拉克战争爆发；SARS疫情波及全球。",
+        "china": "全国抗击非典；神舟五号完成首次载人航天飞行。",
+        "worldSource": "https://www.who.int/health-topics/severe-acute-respiratory-syndrome",
+        "chinaSource": "https://www.cmse.gov.cn/fxrw/sz5/"
+      },
+      {
+        "year": "2004",
+        "world": "印度洋大地震和海啸；欧盟大规模东扩。",
+        "china": "宪法写入尊重和保障人权、保护私有财产等内容。",
+        "worldSource": "https://www.un.org/en/chronicle/article/lessons-tsunami",
+        "chinaSource": "http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-02/26/content_2032338.htm"
+      },
+      {
+        "year": "2005",
+        "world": "《京都议定书》生效；伦敦恐袭。",
+        "china": "《反分裂国家法》通过；神舟六号飞行；人民币汇率改革。",
+        "worldSource": "https://unfccc.int/kyoto_protocol",
+        "chinaSource": "https://www.gov.cn/test/2005-06/21/content_8275.htm"
+      },
+      {
+        "year": "2006",
+        "world": "朝鲜首次核试验；冥王星被重新定义为矮行星。",
+        "china": "农业税全面取消；青藏铁路通车；三峡大坝主体完工。",
+        "worldSource": "https://www.iau.org/news/announcements/detail/ann06012/",
+        "chinaSource": "https://www.gov.cn/test/2006-02/22/content_208427.htm"
+      },
+      {
+        "year": "2007",
+        "world": "美国次贷危机爆发；苹果发布初代iPhone。",
+        "china": "嫦娥一号发射；中共十七大召开。",
+        "worldSource": "https://www.federalreservehistory.org/essays/great-recession-and-its-aftermath",
+        "chinaSource": "https://www.cnsa.gov.cn/n6758968/n6758973/c6770280/content.html"
+      },
+      {
+        "year": "2008",
+        "world": "全球金融危机；奥巴马当选美国总统。",
+        "china": "汶川大地震；北京奥运会；神舟七号首次太空行走。",
+        "worldSource": "https://www.federalreservehistory.org/essays/great-recession-and-its-aftermath",
+        "chinaSource": "https://olympics.com/en/olympic-games/beijing-2008"
+      },
+      {
+        "year": "2009",
+        "world": "甲型H1N1流感全球流行；比特币网络诞生。",
+        "china": "新医改启动；经济刺激政策持续实施；新中国成立60周年。",
+        "worldSource": "https://www.who.int/emergencies/situations/influenza-a-h1n1-outbreak",
+        "chinaSource": "https://www.gov.cn/guoqing/"
+      },
+      {
+        "year": "2010",
+        "world": "海地大地震；阿拉伯之春开始。",
+        "china": "上海世博会；中国GDP超过日本；嫦娥二号发射。",
+        "worldSource": "https://www.britannica.com/event/Arab-Spring",
+        "chinaSource": "https://www.bie-paris.org/site/en/2010-shanghai"
+      },
+      {
+        "year": "2011",
+        "world": "阿拉伯之春扩散；日本福岛核事故；本·拉登被击毙。",
+        "china": "温州动车事故；天宫一号升空；中国首艘航母开始海试。",
+        "worldSource": "https://www.iaea.org/newscenter/focus/fukushima/status-update",
+        "chinaSource": "https://www.cmse.gov.cn/fxrw/tgyh/"
+      },
+      {
+        "year": "2012",
+        "world": "希格斯玻色子获证实；好奇号登陆火星。",
+        "china": "中共十八大召开；辽宁舰入列；莫言获诺贝尔文学奖。",
+        "worldSource": "https://home.cern/science/physics/higgs-boson",
+        "chinaSource": "https://www.gov.cn/ldhd/2012-11/14/content_2265893.htm"
+      },
+      {
+        "year": "2013",
+        "world": "斯诺登披露全球监控项目；叙利亚危机升级。",
+        "china": "新一届国家领导人产生；提出一带一路倡议；嫦娥三号月面软着陆。",
+        "worldSource": "https://www.britannica.com/biography/Edward-Snowden",
+        "chinaSource": "https://www.yidaiyilu.gov.cn/"
+      },
+      {
+        "year": "2014",
+        "world": "克里米亚危机；伊斯兰国崛起；西非埃博拉疫情。",
+        "china": "北京APEC会议；反腐行动深入；阿里巴巴赴美上市。",
+        "worldSource": "https://www.who.int/emergencies/situations/ebola-outbreak-2014-2016-West-Africa",
+        "chinaSource": "https://www.apec.org/meeting-papers/leaders-declarations/2014/2014_aelm"
+      },
+      {
+        "year": "2015",
+        "world": "《巴黎协定》达成；欧洲难民危机；伊朗核协议签署。",
+        "china": "股市异常波动；天津港爆炸；全面二孩政策公布。",
+        "worldSource": "https://unfccc.int/process-and-meetings/the-paris-agreement",
+        "chinaSource": "https://www.gov.cn/xinwen/2015-09/03/content_2924351.htm"
+      },
+      {
+        "year": "2016",
+        "world": "英国公投脱欧；特朗普首次当选美国总统；寨卡疫情。",
+        "china": "杭州G20峰会；人民币纳入SDR；神舟十一号完成任务。",
+        "worldSource": "https://www.parliament.uk/about/living-heritage/evolutionofparliament/legislativescrutiny/parliament-and-europe/overview/brexit/",
+        "chinaSource": "https://www.imf.org/en/News/Articles/2016/09/30/AM16-NA093016IMF-Adds-Chinese-Renminbi-to-Special-Drawing-Rights-Basket"
+      },
+      {
+        "year": "2017",
+        "world": "特朗普就任；MeToo运动席卷全球；朝鲜半岛核导危机升级。",
+        "china": "中共十九大召开；雄安新区设立；C919首飞。",
+        "worldSource": "https://www.britannica.com/topic/MeToo-movement",
+        "chinaSource": "https://www.gov.cn/zhuanti/2017-10/27/content_5234876.htm"
+      },
+      {
+        "year": "2018",
+        "world": "中美贸易摩擦升级；美朝首脑会晤；欧盟GDPR生效。",
+        "china": "修宪；港珠澳大桥通车；嫦娥四号发射。",
+        "worldSource": "https://ustr.gov/issue-areas/enforcement/section-301-investigations/tariff-actions",
+        "chinaSource": "https://www.gov.cn/xinwen/2018-10/23/content_5333765.htm"
+      },
+      {
+        "year": "2019",
+        "world": "首张黑洞图像公布；巴黎圣母院火灾。",
+        "china": "嫦娥四号首次登陆月球背面；新中国成立70周年；香港修例风波。",
+        "worldSource": "https://eventhorizontelescope.org/press-release-april-10-2019-astronomers-capture-first-image-black-hole",
+        "chinaSource": "https://www.cnsa.gov.cn/n6759533/c6805030/content.html"
+      },
+      {
+        "year": "2020",
+        "world": "新冠疫情全球大流行；世界经济衰退；美国发生大规模反种族歧视抗议。",
+        "china": "武汉封城及全国抗疫；嫦娥五号带回月球样品；贫困县全部脱贫摘帽。",
+        "worldSource": "https://www.who.int/director-general/speeches/detail/who-director-general-s-opening-remarks-at-the-media-briefing-on-covid-19---11-march-2020",
+        "chinaSource": "https://www.cnsa.gov.cn/n6759533/c6810895/content.html"
+      },
+      {
+        "year": "2021",
+        "world": "新冠疫苗大规模接种；塔利班重新控制阿富汗；美国国会山骚乱。",
+        "china": "中共成立100周年；天和核心舱发射；三孩政策；全国碳市场启动。",
+        "worldSource": "https://news.un.org/en/story/2021/08/1097942",
+        "chinaSource": "https://www.news.cn/politics/2021-12/30/c_1128218775.htm"
+      },
+      {
+        "year": "2022",
+        "world": "俄乌战争全面爆发；全球能源与通胀危机；生成式AI进入公众视野。",
+        "china": "北京冬奥会；中共二十大；C919交付；年底调整防疫政策。",
+        "worldSource": "https://news.un.org/en/focus/ukraine",
+        "chinaSource": "https://olympics.com/en/olympic-games/beijing-2022"
+      },
+      {
+        "year": "2023",
+        "world": "巴以新一轮战争；土耳其—叙利亚大地震；生成式AI热潮。",
+        "china": "疫情后恢复人员往来；杭州亚运会；共建一带一路十周年。",
+        "worldSource": "https://www.who.int/europe/emergencies/situations/turkiye-and-syria-earthquakes",
+        "chinaSource": "https://olympics.com/en/news/asian-games-hangzhou-2022"
+      },
+      {
+        "year": "2024",
+        "world": "俄乌与加沙战争持续；全球超级选举年；特朗普再次当选美国总统。",
+        "china": "嫦娥六号首次月背采样返回；二十届三中全会；新中国成立75周年。",
+        "worldSource": "https://www.britannica.com/topic/2024-Year-in-Review",
+        "chinaSource": "https://www.cac.gov.cn/2024-06/25/c_1720994822625800.htm"
+      },
+      {
+        "year": "2025",
+        "world": "特朗普再次就任并调整关税；教皇方济各逝世、利奥十四世当选；印巴冲突。",
+        "china": "西藏定日地震；DeepSeek引发全球关注；举行抗战胜利80周年纪念大会和阅兵。",
+        "worldSource": "https://www.britannica.com/topic/2025-Year-in-Review",
+        "chinaSource": "https://www.cac.gov.cn/2025-09/03/c_1758792052259681.htm"
+      },
+      {
+        "year": "2026",
+        "world": "美军抓捕委内瑞拉总统马杜罗；美以对伊朗开战；冬奥会、载人绕月和世界杯举行。",
+        "china": "十五五开局并通过规划纲要；上半年GDP同比增长4.7%；基础科研取得新进展。",
+        "worldSource": "https://www.britannica.com/topic/Major-Events-of-2026",
+        "chinaSource": "https://www.npc.gov.cn/npc/c2/c30834/202603/t20260313_453198.html"
+      }
     ]
   },
   "solidColor": {
@@ -3533,5 +4344,139 @@
       "note": "都不选则全球随机；只选国家则在该国随机出生。部分国家下级数据为省州等行政区。",
       "error": "地区列表暂时无法加载。可以重试，也可以保留当前选择随机出生。"
     }
+  },
+  "cmdk": {
+    "title": "快速切换工具",
+    "placeholder": "输入工具名称、别名或操作（如 JSON、QR、去重）…",
+    "navigate": "切换",
+    "open": "打开",
+    "close": "关闭",
+    "recent": "最近"
+  },
+  "jsonToCode": {
+    "intro": "粘贴任意 JSON 对象或数组，在浏览器本地推导类型并生成 6 种语言的强类型模型代码。",
+    "rootName": "根类型名",
+    "nullable": "所有字段设为可空",
+    "generate": "生成代码",
+    "example": "填入示例",
+    "copy": "复制代码",
+    "copied": "已复制模型代码",
+    "inputLabel": "输入 JSON",
+    "inputPlaceholder": "在此粘贴 JSON...",
+    "outputLabel": "生成结果",
+    "done": "已生成代码模型",
+    "invalidJson": "JSON 格式无效"
+  },
+  "svg": {
+    "intro": "在浏览器本地安全清洗并预览 SVG，移除注释与编辑器冗余元数据，导出为 SVG、多倍 PNG、Data URI 或 CSS。",
+    "upload": "选择 .svg 文件",
+    "sample": "示例图标",
+    "optimize": "一键压缩优化",
+    "stripMeta": "移除 metadata 与标题",
+    "precision": "小数精度",
+    "source": "SVG 源码",
+    "preview": "安全预览",
+    "bgChecker": "棋盘格",
+    "bgLight": "浅底",
+    "bgDark": "深底",
+    "copySvg": "复制 SVG",
+    "downloadSvg": "下载 SVG",
+    "exportPng": "导出 PNG",
+    "copied": "已复制到剪贴板",
+    "invalidSvg": "无效的 SVG 内容"
+  },
+  "radix": {
+    "intro": "基于 BigInt 的程序员多进制与位运算工作台：实时同步 DEC/HEX/BIN/OCT，支持逐位点击翻转与补码。",
+    "bitWidth": "位宽",
+    "signed": "有符号（补码）",
+    "clear": "归零",
+    "bitGridTitle": "可视化比特位（点击翻转）",
+    "bitwiseTitle": "位运算计算器",
+    "shift": "位移 n",
+    "invalidInput": "当前进制输入无效"
+  },
+  "totp": {
+    "intro": "严格本地模式，不记录任何历史与统计：支持 Base32 密钥或 otpauth:// 链接，按 RFC 6238 实时计算动态验证码。",
+    "secretLabel": "Base32 密钥或 otpauth://totp/... 链接",
+    "secretPlaceholder": "输入 Base32 Secret 或粘贴 otpauth://totp/...",
+    "algorithm": "哈希算法",
+    "digits": "位数",
+    "period": "周期",
+    "customTime": "指定测试时间戳（秒，可选）",
+    "customTimePlaceholder": "留空使用当前时间",
+    "loadSample": "示例 otpauth URI",
+    "useLiveTime": "恢复实时时钟",
+    "currentCode": "当前验证码（点击复制）",
+    "nextCode": "下一期验证码",
+    "clickToCopy": "点击复制验证码",
+    "remaining": "剩余 {sec} 秒",
+    "digitsUnit": "位",
+    "emptySecret": "请输入 Base32 密钥",
+    "invalidBase32": "Base32 密钥格式无效",
+    "copied": "验证码已复制"
+  },
+  "chmod": {
+    "intro": "可视化勾选 Linux 权限位与 SUID/SGID/Sticky 特殊位，与八进制数字和 rwx 符号实时双向转换。",
+    "octalLabel": "八进制权限（3/4 位）",
+    "symbolicLabel": "符号表示（rwx）",
+    "matrixLabel": "权限勾选矩阵",
+    "owner": "所有者",
+    "group": "用户组",
+    "public": "其他用户",
+    "special": "特殊权限",
+    "read": "读取 R",
+    "write": "写入 W",
+    "exec": "执行 X",
+    "octal4Label": "4 位八进制",
+    "worldWritableWarning": "注意：777 / o+w 允许任意用户写入，生产环境慎用！",
+    "invalidOctal": "请输入 3 或 4 位 0–7 八进制数",
+    "invalidSymbolic": "符号格式示例：-rwxr-xr-x 或 rwxr-xr-x",
+    "presetsTitle": "常用权限预设",
+    "preset600": "SSH 私钥 / 仅本人读写",
+    "preset644": "普通文件 / 静态配置",
+    "preset755": "可执行程序 / 标准目录",
+    "preset750": "团队目录 / 仅同组可读执行",
+    "preset775": "共享协作目录",
+    "preset777": "全部可读写执行（高风险）",
+    "preset1777": "Sticky Bit（如 /tmp）",
+    "preset4755": "SetUID 可执行权限",
+    "copied": "命令已复制"
+  },
+  "mdTable": {
+    "intro": "像电子表格一样可视化编辑 Markdown 表格，支持粘贴 Excel/TSV/CSV 或 Markdown 表格一键导入与列对齐。",
+    "addRow": "加一行",
+    "addCol": "加一列",
+    "importBtn": "导入 Excel / CSV / MD",
+    "compact": "紧凑格式（不补空格）",
+    "clear": "重置",
+    "copy": "复制 Markdown",
+    "importHint": "粘贴 Excel 制表符分隔内容、CSV 或已有 Markdown 表格：",
+    "importPlaceholder": "Name\tRole\tActive\nAlice\tAdmin\tYes",
+    "applyImport": "解析并导入",
+    "outputLabel": "生成的 Markdown 表格",
+    "toggleAlign": "点击切换该列对齐方式",
+    "deleteCol": "删除列",
+    "deleteRow": "删除行",
+    "copied": "Markdown 表格已复制",
+    "insertToEditor": "插入到编辑器",
+    "inserted": "已插入表格到编辑器"
+  },
+  "linux": {
+    "tabAll": "全部指令",
+    "tabFileText": "文件与文本",
+    "tabProcPerf": "进程与性能",
+    "tabChmod": "Chmod 权限",
+    "tabSystemd": "服务与定时",
+    "tabPkg": "包管理",
+    "tabUser": "用户与权限",
+    "tabNet": "网络与 SSH",
+    "tabDiskArch": "磁盘与归档",
+    "tabShell": "Shell 与系统",
+    "tabLinks": "常用文档",
+    "searchPlaceholder": "搜索 Linux / 终端命令、参数或中文说明...",
+    "linksOfficial": "官方手册与百科",
+    "linksDistro": "发行版与在线解析",
+    "linkName": "文档地址",
+    "linkDesc": "说明"
   }
 }

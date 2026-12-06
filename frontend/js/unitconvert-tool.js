@@ -205,6 +205,105 @@ var UnitConvertTool = (function () {
     } catch (e) { return null; }
   }
 
+  // ── Programmer Radix / Bitwise helpers (8/16/32/64-bit BigInt) ──
+  function maskFor(bits) {
+    return (1n << BigInt(bits)) - 1n;
+  }
+
+  function toUnsigned(value, bits) {
+    return BigInt(value) & maskFor(bits);
+  }
+
+  function toSigned(unsignedVal, bits) {
+    var signBit = 1n << BigInt(bits - 1);
+    return (unsignedVal & signBit) ? (unsignedVal - (1n << BigInt(bits))) : unsignedVal;
+  }
+
+  function parseInputValue(raw, base) {
+    var text = String(raw || "").trim().replace(/[_\s]/g, "");
+    if (!text) return null;
+    if (base) {
+      var neg = text.startsWith("-");
+      var body = text.replace(/^[+-]/, "");
+      if (!body) return null;
+      if (base === 16) {
+        body = body.replace(/^0x/i, "");
+        if (!/^[0-9a-f]+$/i.test(body)) throw new Error("Invalid hex");
+        return (neg ? -1n : 1n) * BigInt("0x" + body);
+      }
+      if (base === 2) {
+        body = body.replace(/^0b/i, "");
+        if (!/^[01]+$/.test(body)) throw new Error("Invalid binary");
+        return (neg ? -1n : 1n) * BigInt("0b" + body);
+      }
+      if (base === 8) {
+        body = body.replace(/^0o/i, "");
+        if (!/^[0-7]+$/.test(body)) throw new Error("Invalid octal");
+        return (neg ? -1n : 1n) * BigInt("0o" + body);
+      }
+      if (!/^\d+$/.test(body)) throw new Error("Invalid decimal");
+      return (neg ? -1n : 1n) * BigInt(body);
+    }
+    if (/^[+-]?0x[0-9a-f]+$/i.test(text)) {
+      var n16 = text.startsWith("-");
+      return (n16 ? -1n : 1n) * BigInt("0x" + text.replace(/^[+-]?0x/i, ""));
+    }
+    if (/^[+-]?0b[01]+$/i.test(text)) {
+      var n2 = text.startsWith("-");
+      return (n2 ? -1n : 1n) * BigInt("0b" + text.replace(/^[+-]?0b/i, ""));
+    }
+    if (/^[+-]?0o[0-7]+$/i.test(text)) {
+      var n8 = text.startsWith("-");
+      return (n8 ? -1n : 1n) * BigInt("0o" + text.replace(/^[+-]?0o/i, ""));
+    }
+    if (/^[+-]?\d+$/.test(text)) return BigInt(text);
+    throw new Error("Invalid number");
+  }
+
+  function convertValue(value, bits, signed) {
+    var width = bits || 32;
+    var u = toUnsigned(value, width);
+    var s = signed ? toSigned(u, width) : u;
+    var hexDigits = width / 4;
+    var hex = u.toString(16).toUpperCase().padStart(hexDigits, "0");
+    var bytes = [];
+    for (var i = 0; i < hex.length; i += 2) bytes.push(hex.slice(i, i + 2));
+    return {
+      unsigned: u,
+      dec: s.toString(10),
+      hex: hex,
+      bin: u.toString(2).padStart(width, "0"),
+      oct: u.toString(8),
+      bigEndian: bytes.join(" "),
+      littleEndian: bytes.slice().reverse().join(" ")
+    };
+  }
+
+  function bitwiseOps(a, b, shift, bits, signed) {
+    var width = bits || 32;
+    var m = maskFor(width);
+    var ua = toUnsigned(a, width);
+    var ub = toUnsigned(b, width);
+    var sh = BigInt(Math.max(0, Math.min(width, Number(shift) || 0)));
+    function fmt(u) {
+      var v = signed ? toSigned(u & m, width) : (u & m);
+      return {
+        dec: v.toString(10),
+        hex: "0x" + (u & m).toString(16).toUpperCase()
+      };
+    }
+    var sar = toSigned(ua, width) >> sh;
+    return {
+      and: fmt(ua & ub),
+      or: fmt(ua | ub),
+      xor: fmt(ua ^ ub),
+      notA: fmt(~ua & m),
+      shl: fmt((ua << sh) & m),
+      shrLogical: fmt(ua >> sh),
+      shrArithmetic: fmt(sar & m)
+    };
+  }
+
   function parseValue(category, unit, raw) {
     return category.id === "radix" ? parseRadix(raw, unit.radix) : parseNumber(raw);
   }
@@ -336,6 +435,41 @@ var UnitConvertTool = (function () {
       '  <div id="uc-note" class="at-doc-refs"></div>' +
       '  <div id="uc-grid"></div>' +
       '  <div id="uc-status" class="uc-status" aria-live="polite"></div>' +
+      '  <div id="uc-radix-workbench" class="radix-tool hidden">' +
+      '    <p class="tool-intro">' + t("radix.intro") + '</p>' +
+      '    <section class="tool-panel">' +
+      '      <div class="radix-controls">' +
+      '        <div class="radix-widths" role="group" aria-label="' + t("radix.bitWidth") + '">' +
+      [8, 16, 32, 64].map(function (w) {
+        return '<button type="button" class="jt-btn' + (w === 32 ? " jt-btn-primary" : "") + '" data-width="' + w + '">' + w + '-bit</button>';
+      }).join("") +
+      '        </div>' +
+      '        <label class="local-check"><input id="radix-signed" type="checkbox" checked> <span>' + t("radix.signed") + '</span></label>' +
+      '        <button id="radix-clear" class="jt-btn" type="button">' + t("radix.clear") + '</button>' +
+      '        <span id="radix-status" class="jt-msg" role="status"></span>' +
+      '      </div>' +
+      '      <div class="radix-fields">' +
+      '        <label class="tool-field"><span>DEC (10)</span><input id="radix-dec" class="local-code-input" spellcheck="false" autocomplete="off"></label>' +
+      '        <label class="tool-field"><span>HEX (16)</span><input id="radix-hex" class="local-code-input" spellcheck="false" autocomplete="off"></label>' +
+      '        <label class="tool-field"><span>BIN (2)</span><input id="radix-bin" class="local-code-input" spellcheck="false" autocomplete="off"></label>' +
+      '        <label class="tool-field"><span>OCT (8)</span><input id="radix-oct" class="local-code-input" spellcheck="false" autocomplete="off"></label>' +
+      '      </div>' +
+      '      <div class="radix-endian"><span>Big-Endian: <code id="radix-be"></code></span><span>Little-Endian: <code id="radix-le"></code></span></div>' +
+      '    </section>' +
+      '    <section class="tool-panel">' +
+      '      <h2>' + t("radix.bitGridTitle") + '</h2>' +
+      '      <div id="radix-bits" class="radix-bits"></div>' +
+      '    </section>' +
+      '    <section class="tool-panel">' +
+      '      <h2>' + t("radix.bitwiseTitle") + '</h2>' +
+      '      <div class="radix-bw-inputs">' +
+      '        <label class="tool-field"><span>A</span><input id="radix-a" class="local-code-input" value="0xFF" spellcheck="false"></label>' +
+      '        <label class="tool-field"><span>B</span><input id="radix-b" class="local-code-input" value="0x0F" spellcheck="false"></label>' +
+      '        <label class="tool-field"><span>' + t("radix.shift") + '</span><input id="radix-shift" class="local-code-input" type="number" min="0" max="64" value="2"></label>' +
+      '      </div>' +
+      '      <div id="radix-bw-results" class="radix-bw-results"></div>' +
+      '    </section>' +
+      '  </div>' +
       '  <div id="uc-history" class="history-bar"></div>' +
       '  </div>' +
       '</div>';
@@ -344,8 +478,140 @@ var UnitConvertTool = (function () {
       button.addEventListener("click", function () { switchCategory(this.dataset.ucCategory); });
     });
 
-    switchCategory(activeCategoryId);
+    bindRadixWorkbench(parent);
+    var action = new URLSearchParams(window.location.search).get("action");
+    var initialCat = (action && categoryById(action)) ? action : activeCategoryId;
+    switchCategory(initialCat);
     renderHistory();
+  }
+
+  function bindRadixWorkbench(parent) {
+    var workbench = parent.querySelector("#uc-radix-workbench");
+    if (!workbench) return;
+    var bits = 32;
+    var signed = true;
+    var unsignedVal = 255n;
+    var decEl = workbench.querySelector("#radix-dec");
+    var hexEl = workbench.querySelector("#radix-hex");
+    var binEl = workbench.querySelector("#radix-bin");
+    var octEl = workbench.querySelector("#radix-oct");
+    var statusEl = workbench.querySelector("#radix-status");
+
+    function render(skipSource) {
+      var res = convertValue(unsignedVal, bits, signed);
+      unsignedVal = res.unsigned;
+      if (skipSource !== "dec") decEl.value = res.dec;
+      if (skipSource !== "hex") hexEl.value = res.hex;
+      if (skipSource !== "bin") binEl.value = res.bin.replace(/(.{4})(?=.)/g, "$1 ");
+      if (skipSource !== "oct") octEl.value = res.oct;
+      workbench.querySelector("#radix-be").textContent = res.bigEndian;
+      workbench.querySelector("#radix-le").textContent = res.littleEndian;
+      renderBitGrid(res.bin);
+    }
+
+    function renderBitGrid(binStr) {
+      var grid = workbench.querySelector("#radix-bits");
+      var html = "";
+      for (var byteIdx = 0; byteIdx < bits / 8; byteIdx++) {
+        html += '<div class="radix-byte">';
+        for (var b = 0; b < 8; b++) {
+          var bitPos = bits - 1 - (byteIdx * 8 + b);
+          var bitVal = binStr.charAt(byteIdx * 8 + b);
+          html += '<button type="button" class="radix-bit' + (bitVal === "1" ? " is-one" : "") + '" data-bit="' + bitPos + '" title="bit ' + bitPos + '">' +
+            '<span>' + bitVal + '</span><small>' + bitPos + '</small></button>';
+        }
+        html += '</div>';
+      }
+      grid.innerHTML = html;
+      grid.querySelectorAll(".radix-bit").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var pos = BigInt(this.dataset.bit);
+          unsignedVal = (unsignedVal ^ (1n << pos)) & maskFor(bits);
+          statusEl.textContent = "";
+          render();
+        });
+      });
+    }
+
+    function renderBitwise() {
+      var target = workbench.querySelector("#radix-bw-results");
+      try {
+        var a = parseInputValue(workbench.querySelector("#radix-a").value);
+        var b = parseInputValue(workbench.querySelector("#radix-b").value);
+        if (a === null || b === null) { target.innerHTML = ""; return; }
+        var ops = bitwiseOps(a, b, workbench.querySelector("#radix-shift").value, bits, signed);
+        var rows = [
+          ["A & B (AND)", ops.and],
+          ["A | B (OR)", ops.or],
+          ["A ^ B (XOR)", ops.xor],
+          ["~A (NOT)", ops.notA],
+          ["A << n", ops.shl],
+          ["A >>> n", ops.shrLogical],
+          ["A >> n", ops.shrArithmetic]
+        ];
+        target.innerHTML = rows.map(function (r) {
+          return '<div class="radix-bw-row"><span>' + r[0] + '</span><code>' + r[1].hex + '</code><small>' + r[1].dec + '</small></div>';
+        }).join("");
+      } catch (e) {
+        target.innerHTML = '<div class="jt-msg jt-msg-error">' + t("radix.invalidInput") + '</div>';
+      }
+    }
+
+    function bindBase(el, base, key) {
+      el.addEventListener("input", function () {
+        var text = this.value.trim();
+        if (!text) {
+          unsignedVal = 0n;
+          statusEl.textContent = "";
+          render(key);
+          return;
+        }
+        try {
+          var val = parseInputValue(text, base);
+          unsignedVal = toUnsigned(val, bits);
+          statusEl.textContent = "";
+          render(key);
+        } catch (e) {
+          statusEl.className = "jt-msg jt-msg-error";
+          statusEl.textContent = t("radix.invalidInput");
+        }
+      });
+    }
+
+    bindBase(decEl, 10, "dec");
+    bindBase(hexEl, 16, "hex");
+    bindBase(binEl, 2, "bin");
+    bindBase(octEl, 8, "oct");
+
+    workbench.querySelectorAll("[data-width]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        bits = Number(this.dataset.width);
+        workbench.querySelectorAll("[data-width]").forEach(function (b) {
+          b.classList.toggle("jt-btn-primary", b === btn);
+        });
+        unsignedVal = unsignedVal & maskFor(bits);
+        render();
+        renderBitwise();
+      });
+    });
+
+    workbench.querySelector("#radix-signed").addEventListener("change", function () {
+      signed = this.checked;
+      render();
+      renderBitwise();
+    });
+    workbench.querySelector("#radix-clear").addEventListener("click", function () {
+      unsignedVal = 0n;
+      statusEl.textContent = "";
+      render();
+    });
+
+    ["#radix-a", "#radix-b", "#radix-shift"].forEach(function (sel) {
+      workbench.querySelector(sel).addEventListener("input", renderBitwise);
+    });
+
+    render();
+    renderBitwise();
   }
 
   function switchCategory(categoryId, sourceUnitId, rawValue) {
@@ -357,6 +623,8 @@ var UnitConvertTool = (function () {
       button.className = "b64-tab" + (isActive ? " active" : "");
     });
     document.getElementById("uc-note").textContent = t("unitconvert.notes." + category.id);
+    var radixWorkbench = document.getElementById("uc-radix-workbench");
+    if (radixWorkbench) radixWorkbench.classList.toggle("hidden", categoryId !== "radix");
     renderGrid(category);
 
     var draft = drafts[categoryId] || { sourceUnitId: category.defaultUnit, rawValue: category.defaultValue };
@@ -513,5 +781,12 @@ var UnitConvertTool = (function () {
     return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  return { init: init, parseRadix: parseRadix, convertRadix: convertRadix };
+  return {
+    init: init,
+    parseRadix: parseRadix,
+    convertRadix: convertRadix,
+    convertValue: convertValue,
+    bitwiseOps: bitwiseOps,
+    parseInputValue: parseInputValue
+  };
 })();

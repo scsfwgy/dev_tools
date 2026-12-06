@@ -59,10 +59,19 @@ var UrlTool = (function () {
   function renderParams() {
     var body = byId("url-param-list");
     body.innerHTML = params.length ? params.map(function (pair, index) {
+      var tsBtn = /^\d{10}(\d{3})?$/.test(String(pair[1] || "").trim())
+        ? '<button type="button" class="jt-btn url-ts-btn" data-param-ts="' + escapeHtml(pair[1].trim()) + '" title="' + t("url.inspectTimestamp") + '">⏱</button>'
+        : '';
       return '<div class="url-param-row"><label><span class="sr-only">' + t("url.key") + '</span><input type="text" data-param-key="' + index + '" value="' + escapeHtml(pair[0]) + '" placeholder="' + t("url.key") + '"></label>' +
         '<label><span class="sr-only">' + t("url.value") + '</span><input type="text" data-param-value="' + index + '" value="' + escapeHtml(pair[1]) + '" placeholder="' + t("url.value") + '"></label>' +
+        tsBtn +
         '<button type="button" class="url-remove" data-param-remove="' + index + '" aria-label="' + t("url.remove") + '">×</button></div>';
     }).join("") : '<p class="local-empty">' + t("url.noParams") + '</p>';
+    body.querySelectorAll("[data-param-ts]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (window.__openToolWithPayload) window.__openToolWithPayload("timestamp", this.dataset.paramTs);
+      });
+    });
     body.querySelectorAll("[data-param-key], [data-param-value]").forEach(function (input) {
       input.addEventListener("input", function () {
         var index = Number(this.dataset.paramKey !== undefined ? this.dataset.paramKey : this.dataset.paramValue);
@@ -104,6 +113,11 @@ var UrlTool = (function () {
     byId("url-add").addEventListener("click", function () { params.push(["", ""]); renderParams(); rebuild(); var fields = byId("url-param-list").querySelectorAll("input"); if (fields.length) fields[fields.length - 2].focus(); });
     byId("url-copy").addEventListener("click", function () { navigator.clipboard.writeText(byId("url-normalized").value).then(function () { showCopyToast(t("url.copied")); }).catch(function () {}); });
     renderHistory();
+    var handoff = window.__consumeToolPayload && window.__consumeToolPayload("url");
+    if (handoff) {
+      byId("url-input").value = String(handoff);
+      parseAndRender();
+    }
   }
   return { init: init, parseUrl: parseUrl, normalizeUrl: normalizeUrl };
 })();

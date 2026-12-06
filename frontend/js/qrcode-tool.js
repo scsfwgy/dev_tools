@@ -2,12 +2,18 @@
 var QrcodeTool = (function () {
   var tab = "generate";
   var scriptPromises = {};
+  var lastSvgString = "";
   var QR_GEN_URL = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
   var QR_PARSE_URL = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
 
   function t(key) { return (window.__t && window.__t(key)) || key; }
 
+  function deactivate() {
+    document.removeEventListener("paste", handlePaste);
+  }
+
   function init(parent) {
+    deactivate();
     parent.innerHTML =
       '<div class="b64-tool">' +
       '  <div class="b64-tabs">' +
@@ -18,6 +24,23 @@ var QrcodeTool = (function () {
       '  <div id="qr-pane-gen" class="b64-pane">' +
       '    <div class="qr-gen-wrap">' +
       '      <div class="qr-gen-left">' +
+      '        <div class="qr-tpl-bar">' +
+      '          <button type="button" class="jt-btn jt-btn-primary" data-qr-tpl="text">' + t("qrcode.tplText") + '</button>' +
+      '          <button type="button" class="jt-btn" data-qr-tpl="wifi">' + t("qrcode.tplWifi") + '</button>' +
+      '          <button type="button" class="jt-btn" data-qr-tpl="vcard">' + t("qrcode.tplVcard") + '</button>' +
+      '        </div>' +
+      '        <div id="qr-tpl-wifi" class="qr-tpl-form hidden">' +
+      '          <input id="qr-wifi-ssid" class="crypto-input" placeholder="' + t("qrcode.wifiSsid") + '">' +
+      '          <input id="qr-wifi-pass" class="crypto-input" placeholder="' + t("qrcode.wifiPass") + '">' +
+      '          <select id="qr-wifi-enc" class="settings-select"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">' + t("qrcode.wifiNoPass") + '</option></select>' +
+      '          <label class="local-check"><input id="qr-wifi-hidden" type="checkbox"> <span>' + t("qrcode.wifiHidden") + '</span></label>' +
+      '        </div>' +
+      '        <div id="qr-tpl-vcard" class="qr-tpl-form hidden">' +
+      '          <input id="qr-vc-name" class="crypto-input" placeholder="' + t("qrcode.vcName") + '">' +
+      '          <input id="qr-vc-phone" class="crypto-input" placeholder="' + t("qrcode.vcPhone") + '">' +
+      '          <input id="qr-vc-email" class="crypto-input" placeholder="' + t("qrcode.vcEmail") + '">' +
+      '          <input id="qr-vc-org" class="crypto-input" placeholder="' + t("qrcode.vcOrg") + '">' +
+      '        </div>' +
       '        <textarea id="qr-input" class="b64-textarea" placeholder="' + t("qrcode.inputPlaceholder") + '" style="flex:1;min-height:120px"></textarea>' +
       '        <div class="qr-gen-opts">' +
       '          <label class="crypto-inline"><span>' + t("qrcode.size") + '</span>' +
@@ -25,8 +48,15 @@ var QrcodeTool = (function () {
       '              <option value="256">256px</option><option value="192">192px</option>' +
       '              <option value="320">320px</option><option value="400">400px</option>' +
       '            </select></label>' +
+      '          <label class="crypto-inline"><span>' + t("qrcode.ecc") + '</span>' +
+      '            <select id="qr-ecc" class="settings-select" style="width:auto">' +
+      '              <option value="L">L (7%)</option><option value="M" selected>M (15%)</option><option value="Q">Q (25%)</option><option value="H">H (30%)</option>' +
+      '            </select></label>' +
+      '          <label class="crypto-inline"><span>' + t("qrcode.fg") + '</span><input id="qr-fg" type="color" value="#000000"></label>' +
+      '          <label class="crypto-inline"><span>' + t("qrcode.bg") + '</span><input id="qr-bg" type="color" value="#ffffff"></label>' +
       '          <button id="qr-gen-btn" class="jt-btn jt-btn-primary">' + t("qrcode.generate") + '</button>' +
       '          <button id="qr-dl-btn" class="jt-btn">' + t("qrcode.download") + '</button>' +
+      '          <button id="qr-dl-svg-btn" class="jt-btn">' + t("qrcode.downloadSvg") + '</button>' +
       '          <span id="qr-gen-msg" class="jt-msg"></span>' +
       '        </div>' +
       '      </div>' +
@@ -56,6 +86,8 @@ var QrcodeTool = (function () {
       '      <div class="qr-parse-right">' +
       '        <div class="b64-toolbar" style="margin-bottom:12px;padding-bottom:0;border-bottom:none">' +
       '          <span id="qr-parse-msg" class="jt-msg"></span>' +
+      '          <a id="qr-open-url" class="jt-btn hidden" target="_blank" rel="noopener noreferrer">' + t("qrcode.openUrl") + '</a>' +
+      '          <button id="qr-inspect-url" class="jt-btn hidden" type="button">' + t("qrcode.inspectUrl") + '</button>' +
       '          <button id="qr-copy-result" class="jt-btn" style="margin-left:auto;display:none">' + t("qrcode.copy") + '</button>' +
       '        </div>' +
       '        <textarea id="qr-result" class="b64-textarea" readonly placeholder="' + t("qrcode.resultPlaceholder") + '" style="flex:1;min-height:120px"></textarea>' +
@@ -91,10 +123,30 @@ var QrcodeTool = (function () {
     // generate
     document.getElementById("qr-gen-btn").addEventListener("click", function () { generateQr(); });
     document.getElementById("qr-dl-btn").addEventListener("click", downloadQr);
+    document.getElementById("qr-dl-svg-btn").addEventListener("click", downloadQrSvg);
+    ["qr-size", "qr-ecc", "qr-fg", "qr-bg"].forEach(function (id) {
+      document.getElementById(id).addEventListener("change", function () { if (document.getElementById("qr-input").value.trim()) generateQr(); });
+    });
+    document.querySelectorAll("[data-qr-tpl]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("[data-qr-tpl]").forEach(function (b) { b.classList.toggle("jt-btn-primary", b === btn); });
+        var tpl = this.dataset.qrTpl;
+        document.getElementById("qr-tpl-wifi").classList.toggle("hidden", tpl !== "wifi");
+        document.getElementById("qr-tpl-vcard").classList.toggle("hidden", tpl !== "vcard");
+        if (tpl === "wifi") applyWifiTemplate();
+        if (tpl === "vcard") applyVcardTemplate();
+      });
+    });
+    ["qr-wifi-ssid", "qr-wifi-pass", "qr-wifi-enc", "qr-wifi-hidden"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", applyWifiTemplate);
+      document.getElementById(id).addEventListener("change", applyWifiTemplate);
+    });
+    ["qr-vc-name", "qr-vc-phone", "qr-vc-email", "qr-vc-org"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", applyVcardTemplate);
+    });
     document.getElementById("qr-input").addEventListener("input", function () {
       // auto-generate on input (debounce 300ms)
       clearTimeout(this._qrTimer);
-      var self = this;
       this._qrTimer = setTimeout(function () { generateQr(); }, 300);
     });
 
@@ -104,11 +156,39 @@ var QrcodeTool = (function () {
     drop.addEventListener("dragleave", function () { drop.classList.remove("b64-dragover"); });
     drop.addEventListener("drop", function (e) { e.preventDefault(); drop.classList.remove("b64-dragover"); handleParseFile(e.dataTransfer.files[0]); });
     document.getElementById("qr-file").addEventListener("change", function () { if (this.files[0]) handleParseFile(this.files[0]); });
+    document.removeEventListener("paste", handlePaste);
     document.addEventListener("paste", handlePaste);
     document.getElementById("qr-copy-result").addEventListener("click", function () {
       var v = document.getElementById("qr-result").value;
       if (v) { navigator.clipboard.writeText(v); showCopyToast(t("qrcode.copied")); }
     });
+    document.getElementById("qr-inspect-url").addEventListener("click", function () {
+      var v = document.getElementById("qr-result").value.trim();
+      if (v && window.__openToolWithPayload) window.__openToolWithPayload("url", v);
+    });
+  }
+
+  function applyWifiTemplate() {
+    var ssid = document.getElementById("qr-wifi-ssid").value.replace(/([\\;,:"])/g, "\\$1");
+    var pass = document.getElementById("qr-wifi-pass").value.replace(/([\\;,:"])/g, "\\$1");
+    var enc = document.getElementById("qr-wifi-enc").value;
+    var hid = document.getElementById("qr-wifi-hidden").checked;
+    document.getElementById("qr-input").value = "WIFI:T:" + enc + ";S:" + ssid + ";P:" + (enc === "nopass" ? "" : pass) + ";H:" + (hid ? "true" : "false") + ";;";
+    if (ssid) generateQr();
+  }
+
+  function applyVcardTemplate() {
+    var name = document.getElementById("qr-vc-name").value.trim();
+    var phone = document.getElementById("qr-vc-phone").value.trim();
+    var email = document.getElementById("qr-vc-email").value.trim();
+    var org = document.getElementById("qr-vc-org").value.trim();
+    var lines = ["BEGIN:VCARD", "VERSION:3.0", "FN:" + name];
+    if (org) lines.push("ORG:" + org);
+    if (phone) lines.push("TEL:" + phone);
+    if (email) lines.push("EMAIL:" + email);
+    lines.push("END:VCARD");
+    document.getElementById("qr-input").value = lines.join("\n");
+    if (name || phone || email) generateQr();
   }
 
   // ═══ Generate ═══
@@ -122,13 +202,16 @@ var QrcodeTool = (function () {
       return;
     }
     var size = parseInt(document.getElementById("qr-size").value);
+    var ecc = document.getElementById("qr-ecc").value || "M";
+    var fg = document.getElementById("qr-fg").value || "#000000";
+    var bg = document.getElementById("qr-bg").value || "#ffffff";
     var canvas = document.getElementById("qr-canvas");
     try {
       await ensureScript("qrcode", QR_GEN_URL);
       // qrcode-generator defaults to one byte per JavaScript code unit, which
       // truncates Chinese and other Unicode text. Use its bundled UTF-8 codec.
       qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
-      var qr = qrcode(0, "M"); // type 0=auto, error M
+      var qr = qrcode(0, ecc); // type 0=auto
       qr.addData(text);
       qr.make();
       var moduleCount = qr.getModuleCount();
@@ -137,16 +220,19 @@ var QrcodeTool = (function () {
       canvas.width = imgSize;
       canvas.height = imgSize;
       var ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, imgSize, imgSize);
-      ctx.fillStyle = "#000";
+      ctx.fillStyle = fg;
+      var rects = [];
       for (var row = 0; row < moduleCount; row++) {
         for (var col = 0; col < moduleCount; col++) {
           if (qr.isDark(row, col)) {
             ctx.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+            rects.push('<rect x="' + col + '" y="' + row + '" width="1" height="1"/>');
           }
         }
       }
+      lastSvgString = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + moduleCount + ' ' + moduleCount + '" shape-rendering="crispEdges"><rect width="' + moduleCount + '" height="' + moduleCount + '" fill="' + bg + '"/><g fill="' + fg + '">' + rects.join("") + '</g></svg>';
       var dataUrl = canvas.toDataURL("image/png");
       preview.innerHTML = '<img src="' + dataUrl + '" style="max-width:100%;max-height:100%" alt="QR Code">';
       saveHistory(text);
@@ -164,6 +250,18 @@ var QrcodeTool = (function () {
     a.href = canvas.toDataURL("image/png");
     a.download = "qrcode_" + dateStamp() + ".png";
     a.click();
+    genMsg("✓ " + t("qrcode.downloaded"), false);
+  }
+
+  function downloadQrSvg() {
+    if (!lastSvgString) { genMsg(t("qrcode.emptyInput"), true); return; }
+    var blob = new Blob([lastSvgString], { type: "image/svg+xml" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "qrcode_" + dateStamp() + ".svg";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     genMsg("✓ " + t("qrcode.downloaded"), false);
   }
 
@@ -234,13 +332,23 @@ var QrcodeTool = (function () {
         parseMsg("✗ " + (e.message || e), true);
         return;
       }
+      var openUrlEl = document.getElementById("qr-open-url");
+      var inspectUrlEl = document.getElementById("qr-inspect-url");
       if (code) {
         resultEl.value = code.data;
         copyBtn.style.display = "";
+        var isHttpUrl = /^https?:\/\/\S+$/i.test(code.data.trim());
+        if (openUrlEl) {
+          openUrlEl.classList.toggle("hidden", !isHttpUrl);
+          if (isHttpUrl) openUrlEl.href = code.data.trim();
+        }
+        if (inspectUrlEl) inspectUrlEl.classList.toggle("hidden", !isHttpUrl);
         parseMsg("✓ " + t("qrcode.parsed"), false);
       } else {
         resultEl.value = "";
         copyBtn.style.display = "none";
+        if (openUrlEl) openUrlEl.classList.add("hidden");
+        if (inspectUrlEl) inspectUrlEl.classList.add("hidden");
         parseMsg("✗ " + t("qrcode.parseFailed"), true);
       }
     };
@@ -312,5 +420,5 @@ var QrcodeTool = (function () {
 
   function escapeHtml(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
-  return { init: init };
+  return { init: init, deactivate: deactivate };
 })();

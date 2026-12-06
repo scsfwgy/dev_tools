@@ -110,9 +110,46 @@ var UuidTool = (function () {
     output.innerHTML = rows.map(function (row) { return '<div class="local-detail-row"><span>' + row[0] + '</span><code>' + escapeHtml(row[1]) + '</code></div>'; }).join("");
   }
 
+  var passwordGroups = {
+    lower: "abcdefghijklmnopqrstuvwxyz",
+    upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    digits: "0123456789",
+    symbols: "!@#$%^&*()-_=+[]{}:;,.?"
+  };
+
+  function pwdT(key) { return (window.__t && window.__t("passwordTool." + key)) || key; }
+
+  function randomInt(max) {
+    var limit = Math.floor(0x100000000 / max) * max;
+    var buf = new Uint32Array(1);
+    do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+    return buf[0] % max;
+  }
+
+  function generatePassword(length, selectedGroups) {
+    var size = Math.max(4, Math.min(128, Number(length) || 16));
+    var chosen = selectedGroups.map(function (nameOrChars) {
+      return passwordGroups[nameOrChars] || (typeof nameOrChars === "string" && nameOrChars.length ? nameOrChars : "");
+    }).filter(Boolean);
+    if (!chosen.length) throw new Error("Choose at least one character group");
+    var all = chosen.join("");
+    var chars = chosen.map(function (charsStr) { return charsStr[randomInt(charsStr.length)]; });
+    while (chars.length < size) chars.push(all[randomInt(all.length)]);
+    for (var i = chars.length - 1; i > 0; i--) {
+      var j = randomInt(i + 1);
+      var tmp = chars[i]; chars[i] = chars[j]; chars[j] = tmp;
+    }
+    return chars.join("");
+  }
+
   function init(parent) {
     container = parent;
     container.innerHTML = '<div class="local-tool uuid-tool">' +
+      '<div class="b64-tabs" id="uuid-mode-tabs">' +
+      '<button type="button" class="b64-tab active" data-uuid-mode="id">' + t("uuid.tabId") + '</button>' +
+      '<button type="button" class="b64-tab" data-uuid-mode="password">' + t("uuid.tabPassword") + '</button>' +
+      '</div>' +
+      '<div id="uuid-pane-id">' +
       '<p class="tool-intro">' + t("uuid.intro") + '</p>' +
       '<div class="local-tool-grid"><section class="tool-panel"><h2>' + t("uuid.generateTitle") + '</h2>' +
       '<div class="local-inline-fields"><label class="tool-field"><span>' + t("uuid.format") + '</span><select id="uuid-type"><option value="v4">UUID v4</option><option value="v7">UUID v7</option><option value="ulid">ULID</option></select></label>' +
@@ -121,14 +158,100 @@ var UuidTool = (function () {
       '<label class="tool-field"><span>' + t("uuid.result") + '</span><textarea id="uuid-output" class="local-code-output" rows="8" readonly></textarea></label></section>' +
       '<section class="tool-panel"><h2>' + t("uuid.inspectTitle") + '</h2><label class="tool-field"><span>' + t("uuid.identifier") + '</span><input id="uuid-inspect-input" type="text" placeholder="018f47a4-5dac-7c6e-8000-000000000000" autocomplete="off" spellcheck="false"></label>' +
       '<button id="uuid-inspect" type="button">' + t("uuid.inspect") + '</button><div id="uuid-analysis" class="local-detail-list" role="status" aria-live="polite"></div></section></div>' +
-      '<div id="uuid-history" class="history-bar"></div></div>';
+      '<div id="uuid-history" class="history-bar"></div>' +
+      '</div>' +
+      '<div id="uuid-pane-password" class="hidden">' +
+      '<form id="uuid-password-form" class="local-tool" autocomplete="off">' +
+      '<p class="tool-intro">' + pwdT("intro") + '</p>' +
+      '<div class="local-tool-fields">' +
+      '<label class="local-tool-field">' + pwdT("length") + '<input class="settings-select" name="length" type="number" min="4" max="128" value="20"></label>' +
+      Object.keys(passwordGroups).map(function (name) {
+        return '<label class="local-check"><input type="checkbox" name="group" value="' + name + '" checked>' + pwdT(name) + '</label>';
+      }).join("") +
+      '</div>' +
+      '<div class="local-tool-actions">' +
+      '<button type="submit" class="jt-btn jt-btn-primary">' + pwdT("generate") + '</button>' +
+      '<button type="button" class="jt-btn" data-copy disabled>' + (window.__t ? window.__t("localTools.copy") : "Copy") + '</button>' +
+      '<span class="jt-msg" role="status"></span>' +
+      '</div>' +
+      '<input class="b64-textarea password-output" name="output" aria-label="' + pwdT("result") + '" readonly spellcheck="false" autocomplete="off">' +
+      '</form>' +
+      '</div>' +
+      '</div>';
+
     byId("uuid-generate").addEventListener("click", generate);
     byId("uuid-copy-all").addEventListener("click", function () { copy(byId("uuid-output").value); });
     byId("uuid-inspect").addEventListener("click", inspect);
     byId("uuid-inspect-input").addEventListener("keydown", function (event) { if (event.key === "Enter") inspect(); });
+    container.querySelectorAll("#uuid-mode-tabs [data-uuid-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () { switchMode(this.dataset.uuidMode); });
+    });
+    bindPasswordForm(byId("uuid-password-form"));
     renderHistory();
     generate();
+
+    var action = new URLSearchParams(window.location.search).get("action");
+    var hash = (window.location.hash || "").replace("#", "");
+    if (action === "password" || hash === "password") switchMode("password");
   }
 
-  return { init: init, generateUuidV4: generateUuidV4, generateUuidV7: generateUuidV7, generateUlid: generateUlid, analyze: analyze };
+  function switchMode(mode) {
+    var isPwd = mode === "password";
+    container.querySelectorAll("#uuid-mode-tabs [data-uuid-mode]").forEach(function (btn) {
+      btn.classList.toggle("active", btn.dataset.uuidMode === (isPwd ? "password" : "id"));
+    });
+    byId("uuid-pane-id").classList.toggle("hidden", isPwd);
+    byId("uuid-pane-password").classList.toggle("hidden", !isPwd);
+  }
+
+  function bindPasswordForm(form) {
+    if (!form) return;
+    var output = form.elements.output;
+    var copyBtn = form.querySelector("[data-copy]");
+    var status = form.querySelector("[role=status]");
+    function render(isClick) {
+      var selected = Array.prototype.slice.call(form.querySelectorAll('input[name="group"]:checked')).map(function (item) { return item.value; });
+      if (!selected.length) {
+        output.value = "";
+        copyBtn.disabled = true;
+        status.className = "jt-msg jt-msg-error";
+        status.textContent = pwdT("selectCharacters");
+        return;
+      }
+      var lengthInput = form.querySelector('input[name="length"]');
+      var lenVal = Number(lengthInput && lengthInput.value);
+      if (!Number.isInteger(lenVal) || lenVal < 4 || lenVal > 128) {
+        output.value = "";
+        copyBtn.disabled = true;
+        status.className = "jt-msg jt-msg-error";
+        status.textContent = pwdT("invalidLength");
+        return;
+      }
+      output.value = generatePassword(lenVal, selected);
+      copyBtn.disabled = false;
+      status.className = "jt-msg jt-msg-ok";
+      status.textContent = "";
+    }
+    form.addEventListener("submit", function (event) { event.preventDefault(); render(true); });
+    copyBtn.addEventListener("click", async function () {
+      try {
+        await navigator.clipboard.writeText(output.value);
+        if (window.showCopyToast) window.showCopyToast(window.__t("localTools.copied"));
+      } catch (_) {
+        status.className = "jt-msg jt-msg-error";
+        status.textContent = window.__t("localTools.copyFailed");
+      }
+    });
+    render(false);
+  }
+
+  return {
+    init: init,
+    generateUuidV4: generateUuidV4,
+    generateUuidV7: generateUuidV7,
+    generateUlid: generateUlid,
+    analyze: analyze,
+    generatePassword: generatePassword,
+    passwordGroups: passwordGroups
+  };
 })();

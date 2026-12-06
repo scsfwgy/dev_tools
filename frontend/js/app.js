@@ -4,6 +4,8 @@
   const STORAGE_THEME = "devtools_theme";
   const STORAGE_MENU = "devtools_menu_collapsed";
   const STORAGE_FAVORITES = "devtools_favorites";
+  const STORAGE_RECENT = "devtools_recent_tools";
+  const STORAGE_HANDOFF = "devtools_handoff_payload";
   const STORAGE_ANONYMOUS_ID = "devtools_anonymous_id";
   const APP_ASSET_VERSION = new URL(document.currentScript.src, window.location.href).searchParams.get("v") || "0";
   window.__toolAssetUrl = function (path) { return path + "?v=" + encodeURIComponent(APP_ASSET_VERSION); };
@@ -48,6 +50,51 @@
       return [];
     }
   }
+  function loadRecentTools() {
+    try {
+      var stored = JSON.parse(localStorage.getItem(STORAGE_RECENT));
+      if (!Array.isArray(stored)) return [];
+      return stored.filter(function (toolId, index) {
+        return stored.indexOf(toolId) === index && menuItems.some(function (item) {
+          return item.id === toolId && item.id !== "home" && !item.hidden;
+        });
+      }).slice(0, 6);
+    } catch (e) {
+      return [];
+    }
+  }
+  function recordRecentTool(toolId) {
+    if (!toolId || toolId === "home") return;
+    if (menuItems.length && !menuItems.some(function (item) { return item.id === toolId && !item.hidden; })) return;
+    try {
+      var stored = JSON.parse(localStorage.getItem(STORAGE_RECENT));
+      var list = Array.isArray(stored) ? stored.filter(function (id) { return id && id !== toolId && id !== "home"; }) : [];
+      list.unshift(toolId);
+      localStorage.setItem(STORAGE_RECENT, JSON.stringify(list.slice(0, 6)));
+    } catch (e) { /* storage unavailable */ }
+  }
+  function clearRecentTools() {
+    try { localStorage.removeItem(STORAGE_RECENT); } catch (e) { /* storage unavailable */ }
+  }
+  window.__openToolWithPayload = function (toolId, payload) {
+    try {
+      sessionStorage.setItem(STORAGE_HANDOFF, JSON.stringify({ toolId: toolId, payload: payload, ts: Date.now() }));
+    } catch (e) { /* sessionStorage unavailable */ }
+    selectMenu(toolId);
+  };
+  window.__consumeToolPayload = function (toolId) {
+    try {
+      var raw = sessionStorage.getItem(STORAGE_HANDOFF);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || parsed.toolId !== toolId) return null;
+      sessionStorage.removeItem(STORAGE_HANDOFF);
+      if (Date.now() - Number(parsed.ts || 0) > 120000) return null;
+      return parsed.payload;
+    } catch (e) {
+      return null;
+    }
+  };
   function toggleFavorite(toolId) {
     var favorites = loadFavorites();
     var index = favorites.indexOf(toolId);
@@ -437,6 +484,7 @@
 
   function selectMenu(id, path = buildPathForMenu(id, currentLang)) {
     closeMobileMenu(false);
+    recordRecentTool(id);
     var next = new URL(path, location.href);
     if (id !== "home" && activeMenuId === id && next.href === location.href) return;
     if (window.isStrictLocalToolRoute(next.pathname) !== strictLocalDeviceSession || (strictLocalDeviceSession && id !== activeMenuId)) {
@@ -518,7 +566,17 @@
     if (activeMenuId !== "math-curiosities" && typeof MathCuriositiesTool !== "undefined" && MathCuriositiesTool.deactivate) MathCuriositiesTool.deactivate();
     if (activeMenuId !== "mindmap" && typeof MindmapTool !== "undefined" && MindmapTool.deactivate) MindmapTool.deactivate();
     if (activeMenuId !== "literacy" && typeof LiteracyTool !== "undefined" && LiteracyTool.deactivate) LiteracyTool.deactivate();
-    if (activeMenuId !== "solid-color" && typeof SolidColorTool !== "undefined" && SolidColorTool.deactivate) SolidColorTool.deactivate();
+    if (activeMenuId !== "color" && typeof ColorTool !== "undefined" && ColorTool.deactivate) ColorTool.deactivate();
+    if (activeMenuId !== "timestamp" && typeof TimestampTool !== "undefined" && TimestampTool.deactivate) TimestampTool.deactivate();
+    if (activeMenuId !== "qrcode" && typeof QrcodeTool !== "undefined" && QrcodeTool.deactivate) QrcodeTool.deactivate();
+    if (activeMenuId !== "image" && typeof ImageTool !== "undefined" && ImageTool.deactivate) ImageTool.deactivate();
+    Object.entries(toolScripts).forEach(function (entry) {
+      var toolId = entry[0];
+      var globalName = entry[1] && entry[1][0];
+      if (toolId !== activeMenuId && globalName && window[globalName] && typeof window[globalName].deactivate === "function") {
+        window[globalName].deactivate();
+      }
+    });
     const el = document.getElementById("content");
     if (activeMenuId !== "home") {
       var headerToolId = activeMenuId;
@@ -600,6 +658,11 @@
         });
       });
       applyLocale();
+      var toolCountEl = el.querySelector('.home-trust-row [data-i18n="welcome.toolCount"]');
+      var totalTools = allHomeTools().length;
+      if (toolCountEl && totalTools > 0) {
+        toolCountEl.textContent = currentLang === "en" ? (totalTools + " tools") : (totalTools + " 个工具");
+      }
       return;
     }
     var scriptConfig = toolScripts[activeMenuId];
@@ -639,7 +702,7 @@
       JsonTool.init(el);
       return;
     }
-    if (["text-hash", "password", "subnet", "certificate"].includes(activeMenuId) && scriptConfig) {
+    if (["subnet", "certificate"].includes(activeMenuId) && scriptConfig) {
       window[scriptConfig[0]].init(el);
       return;
     }
@@ -696,11 +759,6 @@
     if (activeMenuId === "encoder" && typeof EncoderTool !== "undefined") {
       el.innerHTML = "";
       EncoderTool.init(el);
-      return;
-    }
-    if (activeMenuId === "base64" && typeof Base64Tool !== "undefined") {
-      el.innerHTML = "";
-      Base64Tool.init(el);
       return;
     }
     if (activeMenuId === "diff" && typeof DiffTool !== "undefined") {
@@ -833,11 +891,6 @@
       AiTool.init(el);
       return;
     }
-    if (activeMenuId === "terminal" && typeof TerminalTool !== "undefined") {
-      el.innerHTML = "";
-      TerminalTool.init(el);
-      return;
-    }
     if (activeMenuId === "docker" && typeof DockerTool !== "undefined") {
       el.innerHTML = "";
       DockerTool.init(el);
@@ -893,9 +946,9 @@
       HistoryEventsTool.init(el);
       return;
     }
-    if (activeMenuId === "solid-color" && typeof SolidColorTool !== "undefined") {
+    if (scriptConfig && window[scriptConfig[0]] && typeof window[scriptConfig[0]].init === "function") {
       el.innerHTML = "";
-      SolidColorTool.init(el);
+      window[scriptConfig[0]].init(el);
       return;
     }
     const item = menuItems.find(m => m.id === activeMenuId);
@@ -912,12 +965,12 @@
   var HOME_CATEGORIES = [
     { id: "all", tools: [] },
     { id: "development", tools: ["device", "json", "format", "regex", "url", "http", "curl", "cron", "subnet"] },
-    { id: "encoding", tools: ["encoder", "base64", "uuid", "crypto", "jwt", "qrcode", "text-hash", "password", "certificate"] },
+    { id: "encoding", tools: ["encoder", "uuid", "crypto", "jwt", "totp", "qrcode", "certificate"] },
     { id: "files", tools: ["text", "diff", "mindmap", "markdown", "image", "converter", "fileinfo"] },
     { id: "data", tools: ["visualization", "function", "timestamp", "unitconvert", "color", "exchange", "tax", "mortgage"] },
-    { id: "reference", tools: ["terminal", "git", "docker", "kubernetes", "ai", "android", "flutter", "ios"] },
+    { id: "reference", tools: ["linux", "git", "docker", "kubernetes", "ai", "android", "flutter", "ios"] },
     { id: "games", tools: ["literacy", "focus", "ball-game", "predator-game", "cycle-game", "war-game", "fish-game", "life-sim", "pelican-bike", "super-mario", "math-curiosities"] },
-    { id: "everyday", tools: ["content", "translate", "area-search", "history-events", "solid-color"] }
+    { id: "everyday", tools: ["content", "translate", "area-search", "history-events"] }
   ];
 
   var HOME_RECOMMENDATIONS = [
@@ -981,7 +1034,20 @@
     "android-crash": "android",
     "android-permissions": "android",
     "ai-resume": "ai",
-    "ai-config": "ai"
+    "ai-config": "ai",
+    "wcag-contrast": "color",
+    "solid-color": "color",
+    "favicon": "image",
+    "svg": "image",
+    "chmod": "linux",
+    "shell": "linux",
+    "radix": "unitconvert",
+    "base64": "encoder",
+    "base64-file": "encoder",
+    "text-hash": "fileinfo",
+    "password": "uuid",
+    "json-to-code": "json",
+    "md-table": "markdown"
   };
 
   var HOME_ACTION_SUBPAGES = { "android-device": "adb", "android-crash": "adb", "android-permissions": "permissions" };
@@ -1162,9 +1228,31 @@
       var active = item.id === category.id ? " active" : "";
       return '<button class="home-category' + active + '" type="button" data-home-category="' + item.id + '" aria-pressed="' + String(item.id === category.id) + '">' + t("welcome.category." + item.id) + '</button>';
     }).join("");
-    panel.innerHTML = '<div class="home-categories" aria-label="' + t("welcome.categoryFilter") + '">' + categoryButtons + '</div>' +
+    var recentTools = !normalized ? loadRecentTools().map(function (toolId) {
+      return menuItems.find(function (item) { return item.id === toolId; });
+    }).filter(Boolean) : [];
+    var recentHtml = recentTools.length ? '<div class="home-recent-bar"><span class="home-recent-label">' + t("welcome.recentTools") + '</span><div class="home-recent-list">' +
+      recentTools.map(function (item) {
+        return '<a class="home-recent-chip" href="' + buildPathForMenu(item.id, currentLang) + '" data-recent-id="' + item.id + '">' + icons[item.icon] + '<span>' + t(item.i18n) + '</span></a>';
+      }).join("") +
+      '</div><button type="button" class="home-recent-clear" id="home-recent-clear">' + t("welcome.clearRecent") + '</button></div>' : "";
+    panel.innerHTML = recentHtml + '<div class="home-categories" aria-label="' + t("welcome.categoryFilter") + '">' + categoryButtons + '</div>' +
       '<div class="home-section-heading"><h2>' + (normalized ? t("welcome.searchResults") : t("welcome.category." + category.id)) + '</h2><span>' + tools.length + '</span></div>' +
       (tools.length ? '<div class="home-tool-grid">' + tools.map(homeToolCard).join("") + '</div>' : '<div class="home-search-empty">' + t("welcome.noSearchResults") + '</div>');
+    var clearRecentBtn = panel.querySelector("#home-recent-clear");
+    if (clearRecentBtn) {
+      clearRecentBtn.addEventListener("click", function () {
+        clearRecentTools();
+        renderHomePanel(container, state);
+      });
+    }
+    panel.querySelectorAll(".home-recent-chip").forEach(function (chip) {
+      chip.addEventListener("click", function (event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        selectMenu(this.dataset.recentId, this.getAttribute("href"));
+      });
+    });
     panel.querySelectorAll(".home-category").forEach(function (button) {
       button.addEventListener("click", function () {
         state.category = this.dataset.homeCategory;
@@ -1252,7 +1340,172 @@
     applySidebarState(sidebar.dataset.state || "expanded");
   });
   setMobileMenu(false, false);
+  var cmdkOverlay = null;
+  var cmdkFocusBefore = null;
+  var cmdkActiveIndex = 0;
+  var cmdkResults = [];
+
+  function ensureCmdkOverlay() {
+    if (cmdkOverlay) return cmdkOverlay;
+    cmdkOverlay = document.createElement("div");
+    cmdkOverlay.id = "cmdk-overlay";
+    cmdkOverlay.className = "cmdk-overlay hidden";
+    cmdkOverlay.setAttribute("role", "dialog");
+    cmdkOverlay.setAttribute("aria-modal", "true");
+    cmdkOverlay.setAttribute("aria-label", t("cmdk.title"));
+    cmdkOverlay.innerHTML =
+      '<div class="cmdk-dialog">' +
+      '  <div class="cmdk-head">' +
+      '    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>' +
+      '    <input id="cmdk-input" class="cmdk-input" type="search" autocomplete="off" spellcheck="false">' +
+      '    <kbd class="cmdk-esc">Esc</kbd>' +
+      '  </div>' +
+      '  <div id="cmdk-list" class="cmdk-list" role="listbox"></div>' +
+      '  <div class="cmdk-foot"><span>↑↓ ' + t("cmdk.navigate") + '</span><span>↵ ' + t("cmdk.open") + '</span><span>Esc ' + t("cmdk.close") + '</span></div>' +
+      '</div>';
+    document.body.appendChild(cmdkOverlay);
+    cmdkOverlay.addEventListener("click", function (event) {
+      if (event.target === cmdkOverlay) closeCommandPalette(true);
+    });
+    var input = cmdkOverlay.querySelector("#cmdk-input");
+    input.addEventListener("input", function () {
+      cmdkActiveIndex = 0;
+      renderCommandPaletteResults(this.value);
+    });
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (cmdkResults.length) {
+          cmdkActiveIndex = (cmdkActiveIndex + 1) % cmdkResults.length;
+          updateCommandPaletteSelection();
+        }
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        if (cmdkResults.length) {
+          cmdkActiveIndex = (cmdkActiveIndex - 1 + cmdkResults.length) % cmdkResults.length;
+          updateCommandPaletteSelection();
+        }
+      } else if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) {
+        event.preventDefault();
+        activateCommandPaletteItem(cmdkActiveIndex);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        closeCommandPalette(true);
+      }
+    });
+    return cmdkOverlay;
+  }
+
+  function renderCommandPaletteResults(query) {
+    var listEl = cmdkOverlay.querySelector("#cmdk-list");
+    var normalized = normalizeHomeSearch(query || "");
+    var all = allHomeTools();
+    if (!normalized) {
+      var recents = loadRecentTools().map(function (id) { return all.find(function (item) { return item.id === id; }); }).filter(Boolean);
+      var rest = all.filter(function (item) { return recents.indexOf(item) === -1; });
+      cmdkResults = recents.concat(rest).slice(0, 12);
+    } else {
+      cmdkResults = searchHomeTools(all, normalized).slice(0, 14);
+    }
+    if (!cmdkResults.length) {
+      listEl.innerHTML = '<div class="cmdk-empty">' + t("welcome.noSearchResults") + '</div>';
+      return;
+    }
+    var recentSet = new Set(loadRecentTools());
+    listEl.innerHTML = cmdkResults.map(function (item, index) {
+      var title = item.action ? t("welcome.searchActions." + item.action + ".title") : t(item.i18n);
+      var hint = item.action ? t(item.i18n) : t("welcome.toolHints." + item.id);
+      var subpage = HOME_ACTION_SUBPAGES[item.action];
+      var path = subpage ? "/" + localeToPrefix(currentLang) + "/" + item.id + "/" + subpage : buildPathForMenu(item.id, currentLang);
+      if (item.action) path += "?action=" + encodeURIComponent(item.action);
+      var badge = !normalized && recentSet.has(item.id) ? '<span class="cmdk-badge">' + t("cmdk.recent") + '</span>' : "";
+      return '<button type="button" class="cmdk-item' + (index === cmdkActiveIndex ? " active" : "") + '" role="option" aria-selected="' + String(index === cmdkActiveIndex) + '" data-cmdk-idx="' + index + '" data-href="' + path + '">' +
+        '<span class="cmdk-item-icon">' + (icons[item.icon] || icons.code) + '</span>' +
+        '<span class="cmdk-item-copy"><strong>' + title + '</strong><small>' + hint + '</small></span>' +
+        badge +
+        '</button>';
+    }).join("");
+    listEl.querySelectorAll(".cmdk-item").forEach(function (button) {
+      button.addEventListener("click", function () {
+        activateCommandPaletteItem(Number(this.dataset.cmdkIdx));
+      });
+      button.addEventListener("mouseenter", function () {
+        cmdkActiveIndex = Number(this.dataset.cmdkIdx);
+        updateCommandPaletteSelection();
+      });
+    });
+  }
+
+  function updateCommandPaletteSelection() {
+    if (!cmdkOverlay) return;
+    var items = cmdkOverlay.querySelectorAll(".cmdk-item");
+    items.forEach(function (item, idx) {
+      var active = idx === cmdkActiveIndex;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-selected", String(active));
+      if (active) item.scrollIntoView({ block: "nearest" });
+    });
+  }
+
+  function activateCommandPaletteItem(index) {
+    var item = cmdkResults[index];
+    if (!item) return;
+    var subpage = HOME_ACTION_SUBPAGES[item.action];
+    var path = subpage ? "/" + localeToPrefix(currentLang) + "/" + item.id + "/" + subpage : buildPathForMenu(item.id, currentLang);
+    if (item.action) path += "?action=" + encodeURIComponent(item.action);
+    closeCommandPalette(false);
+    if (subpage) {
+      window.location.assign(path);
+      return;
+    }
+    selectMenu(item.id, path);
+  }
+
+  function openCommandPalette() {
+    var overlay = ensureCmdkOverlay();
+    cmdkFocusBefore = document.activeElement;
+    overlay.setAttribute("aria-label", t("cmdk.title"));
+    var input = overlay.querySelector("#cmdk-input");
+    input.placeholder = t("cmdk.placeholder");
+    input.value = "";
+    cmdkActiveIndex = 0;
+    overlay.querySelector(".cmdk-foot").innerHTML = '<span>↑↓ ' + t("cmdk.navigate") + '</span><span>↵ ' + t("cmdk.open") + '</span><span>Esc ' + t("cmdk.close") + '</span>';
+    overlay.classList.remove("hidden");
+    renderCommandPaletteResults("");
+    setTimeout(function () { input.focus(); }, 0);
+  }
+
+  function closeCommandPalette(restoreFocus) {
+    if (!cmdkOverlay || cmdkOverlay.classList.contains("hidden")) return;
+    cmdkOverlay.classList.add("hidden");
+    if (restoreFocus && cmdkFocusBefore && typeof cmdkFocusBefore.focus === "function") {
+      cmdkFocusBefore.focus();
+    }
+  }
+
+  (function injectSidebarCmdkHint() {
+    var searchWrap = document.querySelector(".sidebar-search");
+    if (!searchWrap || searchWrap.querySelector(".sidebar-cmdk-btn")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sidebar-cmdk-btn";
+    btn.title = "Ctrl/Cmd + K";
+    btn.textContent = /Mac|iPhone|iPad/i.test(navigator.platform || "") ? "⌘K" : "Ctrl K";
+    btn.addEventListener("click", openCommandPalette);
+    searchWrap.appendChild(btn);
+  })();
+
   document.addEventListener("keydown", function (event) {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (cmdkOverlay && !cmdkOverlay.classList.contains("hidden")) closeCommandPalette(true);
+      else openCommandPalette();
+      return;
+    }
+    if (cmdkOverlay && !cmdkOverlay.classList.contains("hidden")) {
+      if (event.key === "Escape") { event.preventDefault(); closeCommandPalette(true); }
+      return;
+    }
     var settingsPanel = document.getElementById("settings-panel");
     if (event.key === "Escape" && !settingsPanel.classList.contains("hidden")) {
       closeSettingsPanel(true);
@@ -1269,11 +1522,18 @@
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       }
     }
-    if (event.key === "/" && activeMenuId === "home" && !/input|textarea|select/i.test(document.activeElement.tagName)) {
-      var homeSearch = document.getElementById("home-search");
-      if (homeSearch) {
+    var activeTag = document.activeElement && document.activeElement.tagName;
+    var editable = /input|textarea|select/i.test(activeTag || "") || (document.activeElement && document.activeElement.isContentEditable);
+    if (event.key === "/" && !editable) {
+      if (activeMenuId === "home") {
+        var homeSearch = document.getElementById("home-search");
+        if (homeSearch) {
+          event.preventDefault();
+          homeSearch.focus();
+        }
+      } else {
         event.preventDefault();
-        homeSearch.focus();
+        openCommandPalette();
       }
     }
   });
@@ -1373,6 +1633,7 @@
   var localeReady = loadLocale(currentLang);
 
   Promise.all([manifestReady, localeReady]).then(function () {
+    if (activeMenuId && activeMenuId !== "home") recordRecentTool(activeMenuId);
     renderMenu();
     renderContent();
     updateSeo();

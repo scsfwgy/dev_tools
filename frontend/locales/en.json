@@ -3,8 +3,6 @@
     "name": "DevTools"
   },
   "menu": {
-    "text-hash": "Text Hash & HMAC",
-    "password": "Password Generator",
     "subnet": "IP / CIDR Subnet Calculator",
     "certificate": "X.509 Certificate Decoder",
     "life-sim": "Between Lives",
@@ -15,12 +13,12 @@
     "function": "Function Plotter",
     "format": "Formatter",
     "timestamp": "Timestamp",
-    "unitconvert": "Unit Converter",
+    "unitconvert": "Units & Radix",
     "color": "Color Converter",
     "regex": "Regex Tester",
     "http": "HTTP Reference",
-    "encoder": "Encoder",
-    "uuid": "UUID / ULID",
+    "encoder": "Encoder & Base64",
+    "uuid": "UUID & Password",
     "url": "URL Parser",
     "cron": "Cron Calculator",
     "diff": "Code Compare",
@@ -41,14 +39,12 @@
     "image": "Image Tool",
     "converter": "File Converter",
     "text": "Text Processing",
-    "base64": "Base64",
-    "fileinfo": "MD5 / File Hash",
+    "fileinfo": "File & Text Hash",
     "markdown": "Markdown",
     "crypto": "Encryption",
     "android": "Android Ref",
     "qrcode": "QR Code",
     "curl": "Curl",
-    "terminal": "Terminal",
     "ai": "AI CLI",
     "translate": "Translate",
     "git": "Git",
@@ -61,20 +57,39 @@
     "wishes": "Wish Wall",
     "area-search": "Area Search",
     "history-events": "Major Events Timeline",
-    "solid-color": "Solid Color Fill",
     "searchPlaceholder": "Search tools...",
     "collapseMenu": "Collapse menu",
     "immersiveMenu": "Enter immersive mode",
     "expandMenu": "Expand menu",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "toolsNavigation": "Tool navigation"
+    "toolsNavigation": "Tool navigation",
+    "totp": "TOTP / 2FA",
+    "linux": "Linux & Terminal Ref"
   },
   "subpageTitles": {
-    "converter": {"markdown-to-pdf": "Markdown to PDF", "csv-to-xlsx": "CSV to XLSX", "docx-to-html": "DOCX to HTML"},
-    "flutter": {"widgets": "Flutter Widgets Reference", "cli": "Flutter CLI Command Reference", "packages": "Recommended Flutter Packages"},
-    "android": {"compose": "Android Compose Reference", "adb": "ADB Command Reference", "permissions": "Android Manifest Permissions Reference", "intent": "Android Intent Reference"},
-    "ios": {"swiftui": "SwiftUI Component Reference", "uikit": "UIKit Class Reference", "info-plist": "Info.plist Privacy Key Reference", "xcode": "Xcode Keyboard Shortcuts"}
+    "converter": {
+      "markdown-to-pdf": "Markdown to PDF",
+      "csv-to-xlsx": "CSV to XLSX",
+      "docx-to-html": "DOCX to HTML"
+    },
+    "flutter": {
+      "widgets": "Flutter Widgets Reference",
+      "cli": "Flutter CLI Command Reference",
+      "packages": "Recommended Flutter Packages"
+    },
+    "android": {
+      "compose": "Android Compose Reference",
+      "adb": "ADB Command Reference",
+      "permissions": "Android Manifest Permissions Reference",
+      "intent": "Android Intent Reference"
+    },
+    "ios": {
+      "swiftui": "SwiftUI Component Reference",
+      "uikit": "UIKit Class Reference",
+      "info-plist": "Info.plist Privacy Key Reference",
+      "xcode": "Xcode Keyboard Shortcuts"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -102,21 +117,231 @@
     "searchLabel": "Search tools or actions",
     "searchPlaceholder": "Search tools or actions, e.g. dedupe, CSV to Excel…",
     "searchActions": {
-      "qr-generate": {"title": "QR Code Generator", "aliases": ["QR", "QR Code", "QR generator", "generate QR code", "二维码", "生成二维码", "二维码生成"]},
-      "qr-parse": {"title": "QR Code Decoder", "aliases": ["QR", "QR Code", "QR scanner", "QR decoder", "scan QR code", "decode QR code", "二维码", "解析二维码", "二维码解析", "扫码"]},
-      "curl-convert": {"title": "Convert cURL to code", "aliases": ["cURL to code", "cURL to Python", "cURL to fetch", "cURL to JS", "cURL to Go", "cURL to Java", "cURL to Kotlin"]},
-      "android-device": {"title": "Troubleshoot Android device detection", "aliases": ["Android device not detected", "ADB device not found", "ADB unauthorized", "ADB offline"]},
-      "android-crash": {"title": "Capture Android crash logs", "aliases": ["Android crash log", "capture crash logs", "adb logcat"]},
-      "android-permissions": {"title": "Troubleshoot Android permissions", "aliases": ["Android permissions", "Android permission denied", "check app permissions"]},
-      "ai-resume": {"title": "Resume an AI session", "aliases": ["resume session", "resume an AI session", "continue session", "resume Codex session", "resume Claude session"]},
-      "ai-config": {"title": "Check AI installation and configuration", "aliases": ["check AI config", "view configuration", "Codex configuration", "Claude Code configuration", "codex doctor", "claude doctor"]},
-      "format-sql": {"title": "SQL Formatter", "aliases": ["SQL", "format SQL", "SQL formatting", "beautify SQL"]},
-      "json-schema": {"title": "JSON Schema Validator", "aliases": ["validate JSON Schema", "JSON Schema validation", "validate JSON fields"]},
-      "dedupe": { "title": "Remove duplicate lines", "aliases": ["dedupe", "deduplicate lines", "remove duplicates", "unique lines"] },
-      "removeBlank": { "title": "Remove blank lines", "aliases": ["delete blank lines", "remove empty lines"] },
-      "sqlIn": { "title": "Convert lines to SQL IN", "aliases": ["SQL IN", "SQL IN list", "generate SQL IN"] },
-      "csv-to-xlsx": { "title": "CSV to Excel", "aliases": ["CSV to XLSX", "CSV→Excel", "CSV→XLSX", "convert CSV to Excel", "convert CSV to XLSX"] },
-      "markdown-to-pdf": { "title": "Markdown to PDF", "aliases": ["MD to PDF", "Markdown→PDF", "convert Markdown to PDF"] }
+      "qr-generate": {
+        "title": "QR Code Generator",
+        "aliases": [
+          "QR",
+          "QR Code",
+          "QR generator",
+          "generate QR code",
+          "二维码",
+          "生成二维码",
+          "二维码生成"
+        ]
+      },
+      "qr-parse": {
+        "title": "QR Code Decoder",
+        "aliases": [
+          "QR",
+          "QR Code",
+          "QR scanner",
+          "QR decoder",
+          "scan QR code",
+          "decode QR code",
+          "二维码",
+          "解析二维码",
+          "二维码解析",
+          "扫码"
+        ]
+      },
+      "curl-convert": {
+        "title": "Convert cURL to code",
+        "aliases": [
+          "cURL to code",
+          "cURL to Python",
+          "cURL to fetch",
+          "cURL to JS",
+          "cURL to Go",
+          "cURL to Java",
+          "cURL to Kotlin"
+        ]
+      },
+      "android-device": {
+        "title": "Troubleshoot Android device detection",
+        "aliases": [
+          "Android device not detected",
+          "ADB device not found",
+          "ADB unauthorized",
+          "ADB offline"
+        ]
+      },
+      "android-crash": {
+        "title": "Capture Android crash logs",
+        "aliases": [
+          "Android crash log",
+          "capture crash logs",
+          "adb logcat"
+        ]
+      },
+      "android-permissions": {
+        "title": "Troubleshoot Android permissions",
+        "aliases": [
+          "Android permissions",
+          "Android permission denied",
+          "check app permissions"
+        ]
+      },
+      "ai-resume": {
+        "title": "Resume an AI session",
+        "aliases": [
+          "resume session",
+          "resume an AI session",
+          "continue session",
+          "resume Codex session",
+          "resume Claude session"
+        ]
+      },
+      "ai-config": {
+        "title": "Check AI installation and configuration",
+        "aliases": [
+          "check AI config",
+          "view configuration",
+          "Codex configuration",
+          "Claude Code configuration",
+          "codex doctor",
+          "claude doctor"
+        ]
+      },
+      "format-sql": {
+        "title": "SQL Formatter",
+        "aliases": [
+          "SQL",
+          "format SQL",
+          "SQL formatting",
+          "beautify SQL"
+        ]
+      },
+      "json-schema": {
+        "title": "JSON Schema Validator",
+        "aliases": [
+          "validate JSON Schema",
+          "JSON Schema validation",
+          "validate JSON fields"
+        ]
+      },
+      "dedupe": {
+        "title": "Remove duplicate lines",
+        "aliases": [
+          "dedupe",
+          "deduplicate lines",
+          "remove duplicates",
+          "unique lines"
+        ]
+      },
+      "removeBlank": {
+        "title": "Remove blank lines",
+        "aliases": [
+          "delete blank lines",
+          "remove empty lines"
+        ]
+      },
+      "sqlIn": {
+        "title": "Convert lines to SQL IN",
+        "aliases": [
+          "SQL IN",
+          "SQL IN list",
+          "generate SQL IN"
+        ]
+      },
+      "csv-to-xlsx": {
+        "title": "CSV to Excel",
+        "aliases": [
+          "CSV to XLSX",
+          "CSV→Excel",
+          "CSV→XLSX",
+          "convert CSV to Excel",
+          "convert CSV to XLSX"
+        ]
+      },
+      "markdown-to-pdf": {
+        "title": "Markdown to PDF",
+        "aliases": [
+          "MD to PDF",
+          "Markdown→PDF",
+          "convert Markdown to PDF"
+        ]
+      },
+      "wcag-contrast": {
+        "title": "WCAG color contrast checker",
+        "aliases": [
+          "contrast",
+          "WCAG",
+          "AA",
+          "AAA",
+          "color contrast"
+        ]
+      },
+      "favicon": {
+        "title": "Generate Favicon icon pack",
+        "aliases": [
+          "favicon",
+          "ico",
+          "app icon",
+          "icon pack"
+        ]
+      },
+      "chmod": {
+        "title": "Chmod Permission Calculator",
+        "aliases": [
+          "chmod",
+          "755",
+          "644",
+          "rwx",
+          "linux permissions",
+          "SUID"
+        ]
+      },
+      "json-to-code": {
+        "title": "JSON to Code Models",
+        "aliases": [
+          "json to typescript",
+          "json to kotlin",
+          "json to swift",
+          "json to go",
+          "json to python",
+          "json to dart"
+        ]
+      },
+      "md-table": {
+        "title": "Markdown Table Editor",
+        "aliases": [
+          "markdown table",
+          "excel to markdown",
+          "csv to markdown"
+        ]
+      },
+      "base64": {
+        "title": "Base64 Text Encode / Decode",
+        "aliases": ["base64", "b64", "base64 encode", "base64 decode"]
+      },
+      "base64-file": {
+        "title": "File to Base64 & Download",
+        "aliases": ["file to base64", "image to base64", "data url", "base64 file"]
+      },
+      "svg": {
+        "title": "SVG Preview & Optimizer",
+        "aliases": ["svg", "svg optimizer", "svg to png", "svgo", "svg data uri"]
+      },
+      "text-hash": {
+        "title": "Text Hash & HMAC",
+        "aliases": ["text hash", "hmac", "sha256", "sha512", "webhook signature"]
+      },
+      "password": {
+        "title": "Random Password Generator",
+        "aliases": ["password generator", "random password", "strong password", "random string"]
+      },
+      "solid-color": {
+        "title": "Fullscreen Solid Color & Screen Test",
+        "aliases": ["solid color", "dead pixel test", "screen test", "fullscreen color"]
+      },
+      "radix": {
+        "title": "Programmer Radix & Bitwise Workbench",
+        "aliases": ["radix", "binary", "hex", "bitwise", "two's complement", "endianness"]
+      },
+      "shell": {
+        "title": "Shell Piping & Terminal Tips",
+        "aliases": ["terminal commands", "shell tips", "pipe", "xargs", "ssh config"]
+      }
     },
     "localFirst": "✓ Local by default",
     "free": "Free to use",
@@ -145,31 +370,115 @@
       "server": "Cloud"
     },
     "toolAliases": {
-      "android": ["安卓", "安卓开发", "Android development"],
-      "ios": ["苹果", "苹果开发", "Apple", "iPhone", "iPad"],
-      "qrcode": ["QR", "QR Code", "QR generator", "generate QR code", "QR scanner", "decode QR code", "二维码", "二维码生成", "生成二维码", "二维码解析", "解析二维码", "识别二维码", "扫码"]
+      "android": [
+        "安卓",
+        "安卓开发",
+        "Android development"
+      ],
+      "ios": [
+        "苹果",
+        "苹果开发",
+        "Apple",
+        "iPhone",
+        "iPad"
+      ],
+      "qrcode": [
+        "QR",
+        "QR Code",
+        "QR generator",
+        "generate QR code",
+        "QR scanner",
+        "decode QR code",
+        "二维码",
+        "二维码生成",
+        "生成二维码",
+        "二维码解析",
+        "解析二维码",
+        "识别二维码",
+        "扫码"
+      ],
+      "image": [
+        "svg",
+        "svg optimizer",
+        "svg to png",
+        "svg preview",
+        "svgo",
+        "favicon"
+      ],
+      "unitconvert": [
+        "binary",
+        "hex",
+        "bitwise",
+        "programmer calculator",
+        "endian",
+        "radix"
+      ],
+      "encoder": [
+        "base64",
+        "file to base64",
+        "punycode",
+        "html entities"
+      ],
+      "fileinfo": [
+        "text hash",
+        "hmac",
+        "sha256",
+        "md5 checker"
+      ],
+      "uuid": [
+        "password",
+        "random password",
+        "strong password"
+      ],
+      "color": [
+        "solid color",
+        "screen test",
+        "dead pixel",
+        "wcag",
+        "contrast"
+      ],
+      "totp": [
+        "2FA",
+        "MFA",
+        "OTP",
+        "authenticator",
+        "RFC 6238"
+      ],
+      "linux": [
+        "linux",
+        "terminal",
+        "shell",
+        "grep",
+        "sed",
+        "awk",
+        "systemctl",
+        "journalctl",
+        "apt",
+        "ufw",
+        "ss",
+        "chmod",
+        "755",
+        "644"
+      ]
     },
     "toolHints": {
-      "text-hash": "Compute SHA-256, SHA-384 and SHA-512 text hashes and check HMAC signatures",
-      "password": "Generate passwords or random strings by length and character set",
       "subnet": "Calculate IPv4 / IPv6 address ranges and subnet masks and check IP membership",
       "certificate": "Decode PEM certificates and inspect domains, validity and SHA-256 fingerprints",
       "life-sim": "Begin somewhere in the world and read an AI-authored life of family, growth, encounters and farewells.",
       "device": "Inspect browser, system, screen and network info",
-      "json": "Format, validate and convert JSON",
+      "json": "Format, validate, compare, convert and generate TS/Kotlin/Swift/Dart/Go/Python models",
       "visualization": "Paste table or JSON data to create charts",
       "function": "Graph expressions with animated function curves",
       "format": "Format common code and markup",
       "timestamp": "Convert timestamps and date-time values",
-      "unitconvert": "Convert across 17 categories, including number bases",
-      "color": "Detect and convert color formats with screen picking",
+      "unitconvert": "17 unit categories plus 8–64 bit signed/unsigned bit grid and bitwise workbench",
+      "color": "Color conversion, WCAG contrast, 50–950 shade scales & fullscreen solid color test",
       "regex": "Match, replace and analyze regular expressions",
       "http": "Look up HTTP status codes and headers",
-      "encoder": "Convert URL, Unicode and other encodings",
-      "uuid": "Generate and inspect UUID v4, v7 and ULID values",
+      "encoder": "URL, Base64 (text & files), Base32/16, Punycode and Unicode conversions",
+      "uuid": "Generate/inspect UUID v4, v7 & ULID and strong random passwords in strict local mode",
       "url": "Break down URLs and edit query parameters",
       "cron": "Validate Cron and calculate runs across timezones",
-      "base64": "Encode and decode Base64 text or files",
       "crypto": "Encrypt and decrypt AES or RSA data locally",
       "android": "Reference Android APIs, Compose and builds",
       "flutter": "Reference Flutter widgets, CLI and packages",
@@ -178,7 +487,6 @@
       "git": "Reference Git commands, branches and remotes",
       "docker": "Reference Docker image, container and Compose commands",
       "kubernetes": "Reference kubectl and Kubernetes workload commands",
-      "terminal": "Reference shell, process and network commands",
       "ai": "Reference Claude Code and Codex commands",
       "qrcode": "Generate and scan QR codes locally",
       "curl": "Build Curl requests and convert them to code",
@@ -198,15 +506,16 @@
       "math-curiosities": "Explore Collatz conjecture and mathematical curiosities",
       "mindmap": "Visual mind map editor with click-to-create nodes, drag and keyboard shortcuts",
       "literacy": "Bilingual flash cards for numbers, letters, animals, fruits, plants, and vehicles with images and pronunciation",
-      "image": "Compress, resize and convert images locally",
+      "image": "Compress, resize, crop, watermark photos, export Favicons & optimize SVGs locally",
       "converter": "Convert JSON with CSV, YAML and XML, plus document formats",
-      "fileinfo": "Inspect file and media details and verify MD5, SHA-1 and SHA-256",
-      "markdown": "Edit, preview and export Markdown in real time",
+      "fileinfo": "Strict local file MD5/SHA-1/SHA-256 & media info, plus UTF-8 text hash & HMAC",
+      "markdown": "Edit, preview, export Markdown and build tables from Excel/CSV",
       "content": "Turn short text into a remotely accessible link",
       "jwt": "Decode, verify and generate JWTs locally",
       "area-search": "Look up Chinese regions and global city codes",
       "history-events": "Review major world and China events from 1993–2026",
-      "solid-color": "Play solid colors fullscreen to check screen rendering"
+      "totp": "Generate and debug RFC 6238 TOTP / 2FA codes in strict local mode",
+      "linux": "Linux & terminal cheat sheet (files/text, perf, systemd, SSH/net, shell tips) + Chmod calculator"
     },
     "recommendations": {
       "open": "Open",
@@ -301,7 +610,9 @@
     "colorScheme": "Color scheme",
     "touch": "Touch",
     "network": "Network",
-    "copied": "Copied"
+    "copied": "Copied",
+    "recentTools": "Recent",
+    "clearRecent": "Clear"
   },
   "device": {
     "environmentTitle": "Browser Environment Report",
@@ -526,14 +837,38 @@
         "unsupported": "Not supported by this browser"
       },
       "checks": {
-        "location": {"title": "Location", "description": "Reads a low-precision current position, accuracy and available motion details."},
-        "camera": {"title": "Camera", "description": "Briefly opens access to read counts and names, renders no video, then stops every track."},
-        "microphone": {"title": "Microphone", "description": "Briefly opens access to read counts and names, records no audio, then stops every track."},
-        "screens": {"title": "Multiple screens", "description": "Reads the count, dimensions and arrangement of connected displays."},
-        "bluetooth": {"title": "Bluetooth device", "description": "Uses the system chooser to read the name of a device you select."},
-        "usb": {"title": "USB device", "description": "Uses the system chooser to read the selected device name and vendor/product identifiers."},
-        "hid": {"title": "HID device", "description": "Uses the system chooser to read basic identifiers for a selected human-interface device."},
-        "serial": {"title": "Serial device", "description": "Uses the system chooser to read USB vendor/product identifiers for a selected port."}
+        "location": {
+          "title": "Location",
+          "description": "Reads a low-precision current position, accuracy and available motion details."
+        },
+        "camera": {
+          "title": "Camera",
+          "description": "Briefly opens access to read counts and names, renders no video, then stops every track."
+        },
+        "microphone": {
+          "title": "Microphone",
+          "description": "Briefly opens access to read counts and names, records no audio, then stops every track."
+        },
+        "screens": {
+          "title": "Multiple screens",
+          "description": "Reads the count, dimensions and arrangement of connected displays."
+        },
+        "bluetooth": {
+          "title": "Bluetooth device",
+          "description": "Uses the system chooser to read the name of a device you select."
+        },
+        "usb": {
+          "title": "USB device",
+          "description": "Uses the system chooser to read the selected device name and vendor/product identifiers."
+        },
+        "hid": {
+          "title": "HID device",
+          "description": "Uses the system chooser to read basic identifiers for a selected human-interface device."
+        },
+        "serial": {
+          "title": "Serial device",
+          "description": "Uses the system chooser to read USB vendor/product identifiers for a selected port."
+        }
       }
     },
     "permissions": "Permission States",
@@ -551,6 +886,8 @@
     "comingSoon": "Coming soon..."
   },
   "uuid": {
+    "tabId": "UUID / ULID",
+    "tabPassword": "Password Generator",
     "intro": "Generate UUID v4, UUID v7 or ULID values in batches and inspect identifier versions, variants and embedded timestamps. Everything runs locally.",
     "generateTitle": "Generate identifiers",
     "format": "Format",
@@ -598,7 +935,8 @@
     "value": "Parameter value",
     "remove": "Remove parameter",
     "noParams": "This URL has no query parameters",
-    "copied": "URL copied"
+    "copied": "URL copied",
+    "inspectTimestamp": "Inspect in Timestamp Tool"
   },
   "cron": {
     "intro": "Validate a standard five-field POSIX Cron expression and calculate its next eight runs in a selected timezone.",
@@ -627,7 +965,15 @@
     "fiveFields": "Enter 5 fields: minute hour day month weekday",
     "valid": "Expression is valid",
     "noRuns": "No run time found within the next ten years",
-    "invalid": "Invalid expression"
+    "invalid": "Invalid expression",
+    "every15Sec": "Every 15s (6-field)",
+    "builderHour": "Hour",
+    "builderMin": "Minute",
+    "builderDow": "Weekday",
+    "dowAny": "Every day (*)",
+    "dowWeekend": "Weekends (0,6)",
+    "dowMon": "Monday (1)",
+    "applyBuilder": "Apply to Cron"
   },
   "json": {
     "fieldSearch": "Search field names",
@@ -689,7 +1035,10 @@
     "resizePanes": "Drag to resize left and right panes",
     "expandAll": "Expand all",
     "collapseAll": "Collapse all",
-    "clear": "Clear"
+    "clear": "Clear",
+    "toCode": "To Code",
+    "emptyToCode": "Enter JSON first",
+    "codegenTab": "Code Models"
   },
   "visualization": {
     "dataTitle": "Input data",
@@ -1003,8 +1352,14 @@
     "tabUnicode": "Unicode",
     "tabNative": "ASCII Escape",
     "tabBase64": "Base64",
+    "tabBase64File": "File Base64",
     "tabBase32": "Base32",
-    "tabBase16": "Base16"
+    "tabBase16": "Base16",
+    "tabHtml": "HTML Entities",
+    "tabJsonEscape": "JSON Escape",
+    "tabPunycode": "Punycode",
+    "openInJson": "Open in JSON",
+    "openInJwt": "Inspect in JWT"
   },
   "base64": {
     "text": "Text",
@@ -1087,6 +1442,8 @@
     "processing": "Processing..."
   },
   "fileinfo": {
+    "tabFile": "File Info & Hash",
+    "tabText": "Text Hash / HMAC",
     "dropText": "Drop a file here to inspect",
     "or": "— or —",
     "chooseFile": "Choose File",
@@ -1130,6 +1487,8 @@
     "copyright": "Copyright"
   },
   "image": {
+    "tabRaster": "Raster Image",
+    "tabSvg": "SVG Optimizer",
     "dropTitle": "Drop an image here",
     "dropHint": "Supports PNG, JPEG, WebP and other browser-readable images. Everything stays local.",
     "chooseImage": "Choose Images",
@@ -1201,7 +1560,18 @@
     "sizeIncreased": "File size increased",
     "metadataRemoved": "Metadata removed",
     "processed": "Image processed",
-    "downloaded": "Image downloaded"
+    "downloaded": "Image downloaded",
+    "pasteHint": "or press Ctrl/Cmd+V to paste screenshot",
+    "cropTitle": "Crop",
+    "cropOff": "Off",
+    "cropFree": "Free",
+    "watermarkTitle": "Local Watermark",
+    "watermarkEnable": "Add tiled text watermark",
+    "watermarkPlaceholder": "Watermark text...",
+    "watermarkOpacity": "Opacity",
+    "watermarkSize": "Size",
+    "faviconPack": "Favicon Pack",
+    "faviconDone": "Favicon pack downloaded"
   },
   "localTools": {
     "copy": "Copy",
@@ -1378,8 +1748,21 @@
   },
   "android": {
     "quickTasks": "Common Android debugging tasks",
-    "taskGuidance": {"android-device": "Run the command below with your phone connected. If you see unauthorized, unlock it and approve USB debugging, then list devices again.", "android-crash": "Reproduce the crash, then read the crash buffer with the command below. Locate your app package and inspect its exception stack trace.", "android-permissions": "Replace com.example.app with your app's package name to inspect requested and granted permissions. Use the table below to look up a permission."},
-    "versionBaseline": "targetSdk 35 · minSdk varies by feature", "versionNote": "Updated 2026-07-11 · Android 13+ notification/media permissions and Android 14+ behavior changes are called out where relevant.", "filterAll": "All APIs", "filterCurrent": "API 23+ supported", "filterLegacy": "Legacy / deprecated baseline", "legacyBaseline": "Legacy baseline", "permissionVersionNote": "Android 13+: notification and granular media permissions. Android 14+: selected photos access and foreground-service type restrictions. Request permissions only at the point of use.", "adbCommonOutput": "Common output:", "adbTroubleshooting": "unauthorized → confirm the RSA prompt; offline → reconnect or restart adb; no devices → check USB debugging, cable and drivers.", "composeMaterialNote": "Material 3 is the default for new Compose apps. Basic layout primitives such as Box and Row are framework components; Material widgets are marked M3.",
+    "taskGuidance": {
+      "android-device": "Run the command below with your phone connected. If you see unauthorized, unlock it and approve USB debugging, then list devices again.",
+      "android-crash": "Reproduce the crash, then read the crash buffer with the command below. Locate your app package and inspect its exception stack trace.",
+      "android-permissions": "Replace com.example.app with your app's package name to inspect requested and granted permissions. Use the table below to look up a permission."
+    },
+    "versionBaseline": "targetSdk 35 · minSdk varies by feature",
+    "versionNote": "Updated 2026-07-11 · Android 13+ notification/media permissions and Android 14+ behavior changes are called out where relevant.",
+    "filterAll": "All APIs",
+    "filterCurrent": "API 23+ supported",
+    "filterLegacy": "Legacy / deprecated baseline",
+    "legacyBaseline": "Legacy baseline",
+    "permissionVersionNote": "Android 13+: notification and granular media permissions. Android 14+: selected photos access and foreground-service type restrictions. Request permissions only at the point of use.",
+    "adbCommonOutput": "Common output:",
+    "adbTroubleshooting": "unauthorized → confirm the RSA prompt; offline → reconnect or restart adb; no devices → check USB debugging, cable and drivers.",
+    "composeMaterialNote": "Material 3 is the default for new Compose apps. Basic layout primitives such as Box and Row are framework components; Material widgets are marked M3.",
     "apiLevels": "API Levels",
     "alpha": "Alpha",
     "dpPx": "dp ↔ px",
@@ -1388,14 +1771,13 @@
     "year": "Year",
     "searchApi": "Search version, codename or API...",
     "searchAlpha": "Search percentage or hex...",
-    "transparency": "Alpha",
+    "transparency": "Transparency",
     "density": "Density",
     "densityBucket": "Bucket",
     "exampleDevices": "Typical Devices",
     "dpPlaceholder": "Enter dp",
     "pxPlaceholder": "Enter px",
     "opacity": "Opacity",
-    "transparency": "Transparency",
     "permissions": "Permissions",
     "iconSizes": "Icon Sizes",
     "searchPerm": "Search permission name or description...",
@@ -1426,7 +1808,6 @@
     "example": "Example",
     "note": "Note",
     "item": "Item",
-    "example": "Example",
     "type": "Type",
     "qualifier": "Qualifier",
     "sequence": "Sequence",
@@ -1438,7 +1819,17 @@
     "convertIntro": "Paste a single HTTP(S) cURL command in Bash format. In browsers, headers such as Cookie are controlled by the browser.",
     "convertInput": "Paste a cURL command copied from your browser",
     "convertDone": "Conversion complete",
-    "errors": {"syntax": "Could not parse this command. Check the quoting or copy it from your browser in Bash format.", "command": "Enter a curl command.", "url": "Provide one complete HTTP(S) URL per conversion.", "method": "The HTTP method is invalid.", "option": "This option cannot be converted. You can use the original command in a terminal.", "header": "Headers contain an invalid line, empty value or duplicate name.", "file": "Conversion uses the pasted text. Inline the content you want to send.", "bodyMethod": "The selected language or request options do not support this method and body combination.", "language": "Select a supported code language."},
+    "errors": {
+      "syntax": "Could not parse this command. Check the quoting or copy it from your browser in Bash format.",
+      "command": "Enter a curl command.",
+      "url": "Provide one complete HTTP(S) URL per conversion.",
+      "method": "The HTTP method is invalid.",
+      "option": "This option cannot be converted. You can use the original command in a terminal.",
+      "header": "Headers contain an invalid line, empty value or duplicate name.",
+      "file": "Conversion uses the pasted text. Inline the content you want to send.",
+      "bodyMethod": "The selected language or request options do not support this method and body combination.",
+      "language": "Select a supported code language."
+    },
     "builder": "Builder",
     "examples": "Examples",
     "convert": "To Code",
@@ -1472,7 +1863,24 @@
     "parseFailed": "No QR code detected",
     "loadFailed": "Failed to load QR library. Check your network and try again",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "tplText": "Text / URL",
+    "tplWifi": "Wi-Fi",
+    "tplVcard": "vCard",
+    "wifiSsid": "Wi-Fi SSID",
+    "wifiPass": "Password",
+    "wifiNoPass": "No password",
+    "wifiHidden": "Hidden SSID",
+    "vcName": "Full name",
+    "vcPhone": "Phone",
+    "vcEmail": "Email",
+    "vcOrg": "Organization",
+    "ecc": "ECC",
+    "fg": "FG",
+    "bg": "BG",
+    "downloadSvg": "Download SVG",
+    "openUrl": "Open URL",
+    "inspectUrl": "Inspect URL"
   },
   "crypto": {
     "symmetric": "Symmetric",
@@ -1532,7 +1940,9 @@
     "copyFailed": "Copy failed",
     "generating": "Generating...",
     "pdfDownloaded": "PDF downloaded",
-    "pdfFailed": "PDF generation failed"
+    "pdfFailed": "PDF generation failed",
+    "tabEditor": "Editor & Preview",
+    "tabTable": "Table Editor"
   },
   "timestamp": {
     "now": "Current Time",
@@ -1565,7 +1975,17 @@
     "monUnit": "mo",
     "yrUnit": "y",
     "days": "Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday",
-    "daysEn": "Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday"
+    "daysEn": "Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday",
+    "multiZoneTitle": "Multi-Timezone Reference",
+    "diffTitle": "Date Difference",
+    "diffPlaceholderA": "Start time or timestamp",
+    "diffPlaceholderB": "End time or timestamp",
+    "mathTitle": "Time Arithmetic",
+    "mathBasePlaceholder": "Base time or timestamp",
+    "daysUnit": "Days",
+    "hoursUnit": "Hours",
+    "minsUnit": "Minutes",
+    "secsUnit": "Seconds"
   },
   "unitconvert": {
     "copy": "Copy",
@@ -1587,7 +2007,25 @@
     "windFromSpeed": "This wind speed is force {level} ({range})",
     "midpoint": "converted using range midpoint",
     "lowerBound": "converted using range lower bound",
-    "tabs": { "radix": "Number Base", "length": "Length", "area": "Area", "volume": "Volume", "mass": "Mass", "speed": "Speed", "temperature": "Temperature", "wind": "Wind", "data": "Data", "time": "Time", "pressure": "Pressure", "energy": "Energy", "power": "Power", "angle": "Angle", "flow": "Flow", "cooking": "Cooking", "fuel": "Fuel Economy" },
+    "tabs": {
+      "radix": "Number Base",
+      "length": "Length",
+      "area": "Area",
+      "volume": "Volume",
+      "mass": "Mass",
+      "speed": "Speed",
+      "temperature": "Temperature",
+      "wind": "Wind",
+      "data": "Data",
+      "time": "Time",
+      "pressure": "Pressure",
+      "energy": "Energy",
+      "power": "Power",
+      "angle": "Angle",
+      "flow": "Flow",
+      "cooking": "Cooking",
+      "fuel": "Fuel Economy"
+    },
     "notes": {
       "radix": "Convert integers among binary, octal, decimal and hexadecimal; negative values, common prefixes and arbitrary precision are supported.",
       "length": "Convert metric, imperial and traditional Chinese length units in real time.",
@@ -1608,22 +2046,126 @@
       "fuel": "Lower L/100 km is better; higher km/L or mpg is better. US and Imperial mpg use different gallons."
     },
     "units": {
-      "binary": "Binary", "octal": "Octal", "decimal": "Decimal", "hexadecimal": "Hexadecimal",
-      "meter": "Meter", "kilometer": "Kilometer", "centimeter": "Centimeter", "millimeter": "Millimeter", "inch": "Inch", "foot": "Foot", "yard": "Yard", "mile": "Mile", "chi": "Chinese chi", "zhang": "Chinese zhang", "li": "Chinese li",
-      "squareMeter": "Square meter", "squareKilometer": "Square kilometer", "squareCentimeter": "Square centimeter", "hectare": "Hectare", "mu": "Chinese mu", "squareInch": "Square inch", "squareFoot": "Square foot", "squareYard": "Square yard", "acre": "Acre",
-      "cubicMeter": "Cubic meter", "liter": "Liter", "milliliter": "Milliliter", "cubicCentimeter": "Cubic centimeter", "cubicInch": "Cubic inch", "cubicFoot": "Cubic foot", "usGallon": "US gallon", "imperialGallon": "Imperial gallon", "usFluidOunce": "US fluid ounce", "imperialFluidOunce": "Imperial fluid ounce",
-      "kilogram": "Kilogram", "gram": "Gram", "milligram": "Milligram", "tonne": "Metric tonne", "jin": "Chinese jin", "liang": "Chinese liang", "pound": "Pound", "avoirdupoisOunce": "Avoirdupois ounce (mass)", "stone": "Stone",
-      "meterPerSecond": "Meter/second", "kilometerPerHour": "Kilometer/hour", "milePerHour": "Mile/hour", "footPerSecond": "Foot/second", "knot": "Knot", "mach": "Mach",
-      "celsius": "Celsius", "fahrenheit": "Fahrenheit", "kelvin": "Kelvin", "rankine": "Rankine", "beaufort": "Beaufort force",
-      "bit": "Bit", "byte": "Byte", "kilobyte": "Kilobyte (decimal)", "kibibyte": "Kibibyte", "megabyte": "Megabyte (decimal)", "mebibyte": "Mebibyte", "gigabyte": "Gigabyte (decimal)", "gibibyte": "Gibibyte", "terabyte": "Terabyte (decimal)", "tebibyte": "Tebibyte",
-      "nanosecond": "Nanosecond", "microsecond": "Microsecond", "millisecond": "Millisecond", "second": "Second", "minute": "Minute", "hour": "Hour", "day": "Day", "week": "Week",
-      "pascal": "Pascal", "kilopascal": "Kilopascal", "megapascal": "Megapascal", "bar": "Bar", "atmosphere": "Standard atmosphere", "psi": "Pound-force/square inch", "millimeterMercury": "Millimeter of mercury", "torr": "Torr",
-      "joule": "Joule", "kilojoule": "Kilojoule", "megajoule": "Megajoule", "wattHour": "Watt-hour", "kilowattHour": "Kilowatt-hour", "calorie": "Thermochemical calorie", "kilocalorie": "Kilocalorie (food Calorie)", "btu": "British thermal unit", "electronvolt": "Electronvolt",
-      "watt": "Watt", "kilowatt": "Kilowatt", "megawatt": "Megawatt", "metricHorsepower": "Metric horsepower", "mechanicalHorsepower": "Mechanical horsepower", "btuPerHour": "BTU per hour",
-      "radian": "Radian", "degree": "Degree", "gradian": "Gradian", "turn": "Turn", "arcminute": "Arcminute", "arcsecond": "Arcsecond",
-      "cubicMeterPerSecond": "Cubic meter/second", "literPerSecond": "Liter/second", "literPerMinute": "Liter/minute", "cubicMeterPerHour": "Cubic meter/hour", "usGallonPerMinute": "US gallon/minute", "imperialGallonPerMinute": "Imperial gallon/minute", "cubicFootPerMinute": "Cubic foot/minute",
-      "usTeaspoon": "US teaspoon", "usTablespoon": "US tablespoon", "usCup": "US cup", "usPint": "US pint", "usQuart": "US quart", "metricTeaspoon": "Metric teaspoon", "metricTablespoon": "Metric tablespoon", "metricCup": "Metric cup",
-      "literPer100Kilometer": "Liter/100 kilometers", "kilometerPerLiter": "Kilometer/liter", "usMpg": "Miles/US gallon", "imperialMpg": "Miles/Imperial gallon"
+      "binary": "Binary",
+      "octal": "Octal",
+      "decimal": "Decimal",
+      "hexadecimal": "Hexadecimal",
+      "meter": "Meter",
+      "kilometer": "Kilometer",
+      "centimeter": "Centimeter",
+      "millimeter": "Millimeter",
+      "inch": "Inch",
+      "foot": "Foot",
+      "yard": "Yard",
+      "mile": "Mile",
+      "chi": "Chinese chi",
+      "zhang": "Chinese zhang",
+      "li": "Chinese li",
+      "squareMeter": "Square meter",
+      "squareKilometer": "Square kilometer",
+      "squareCentimeter": "Square centimeter",
+      "hectare": "Hectare",
+      "mu": "Chinese mu",
+      "squareInch": "Square inch",
+      "squareFoot": "Square foot",
+      "squareYard": "Square yard",
+      "acre": "Acre",
+      "cubicMeter": "Cubic meter",
+      "liter": "Liter",
+      "milliliter": "Milliliter",
+      "cubicCentimeter": "Cubic centimeter",
+      "cubicInch": "Cubic inch",
+      "cubicFoot": "Cubic foot",
+      "usGallon": "US gallon",
+      "imperialGallon": "Imperial gallon",
+      "usFluidOunce": "US fluid ounce",
+      "imperialFluidOunce": "Imperial fluid ounce",
+      "kilogram": "Kilogram",
+      "gram": "Gram",
+      "milligram": "Milligram",
+      "tonne": "Metric tonne",
+      "jin": "Chinese jin",
+      "liang": "Chinese liang",
+      "pound": "Pound",
+      "avoirdupoisOunce": "Avoirdupois ounce (mass)",
+      "stone": "Stone",
+      "meterPerSecond": "Meter/second",
+      "kilometerPerHour": "Kilometer/hour",
+      "milePerHour": "Mile/hour",
+      "footPerSecond": "Foot/second",
+      "knot": "Knot",
+      "mach": "Mach",
+      "celsius": "Celsius",
+      "fahrenheit": "Fahrenheit",
+      "kelvin": "Kelvin",
+      "rankine": "Rankine",
+      "beaufort": "Beaufort force",
+      "bit": "Bit",
+      "byte": "Byte",
+      "kilobyte": "Kilobyte (decimal)",
+      "kibibyte": "Kibibyte",
+      "megabyte": "Megabyte (decimal)",
+      "mebibyte": "Mebibyte",
+      "gigabyte": "Gigabyte (decimal)",
+      "gibibyte": "Gibibyte",
+      "terabyte": "Terabyte (decimal)",
+      "tebibyte": "Tebibyte",
+      "nanosecond": "Nanosecond",
+      "microsecond": "Microsecond",
+      "millisecond": "Millisecond",
+      "second": "Second",
+      "minute": "Minute",
+      "hour": "Hour",
+      "day": "Day",
+      "week": "Week",
+      "pascal": "Pascal",
+      "kilopascal": "Kilopascal",
+      "megapascal": "Megapascal",
+      "bar": "Bar",
+      "atmosphere": "Standard atmosphere",
+      "psi": "Pound-force/square inch",
+      "millimeterMercury": "Millimeter of mercury",
+      "torr": "Torr",
+      "joule": "Joule",
+      "kilojoule": "Kilojoule",
+      "megajoule": "Megajoule",
+      "wattHour": "Watt-hour",
+      "kilowattHour": "Kilowatt-hour",
+      "calorie": "Thermochemical calorie",
+      "kilocalorie": "Kilocalorie (food Calorie)",
+      "btu": "British thermal unit",
+      "electronvolt": "Electronvolt",
+      "watt": "Watt",
+      "kilowatt": "Kilowatt",
+      "megawatt": "Megawatt",
+      "metricHorsepower": "Metric horsepower",
+      "mechanicalHorsepower": "Mechanical horsepower",
+      "btuPerHour": "BTU per hour",
+      "radian": "Radian",
+      "degree": "Degree",
+      "gradian": "Gradian",
+      "turn": "Turn",
+      "arcminute": "Arcminute",
+      "arcsecond": "Arcsecond",
+      "cubicMeterPerSecond": "Cubic meter/second",
+      "literPerSecond": "Liter/second",
+      "literPerMinute": "Liter/minute",
+      "cubicMeterPerHour": "Cubic meter/hour",
+      "usGallonPerMinute": "US gallon/minute",
+      "imperialGallonPerMinute": "Imperial gallon/minute",
+      "cubicFootPerMinute": "Cubic foot/minute",
+      "usTeaspoon": "US teaspoon",
+      "usTablespoon": "US tablespoon",
+      "usCup": "US cup",
+      "usPint": "US pint",
+      "usQuart": "US quart",
+      "metricTeaspoon": "Metric teaspoon",
+      "metricTablespoon": "Metric tablespoon",
+      "metricCup": "Metric cup",
+      "literPer100Kilometer": "Liter/100 kilometers",
+      "kilometerPerLiter": "Kilometer/liter",
+      "usMpg": "Miles/US gallon",
+      "imperialMpg": "Miles/Imperial gallon"
     }
   },
   "text": {
@@ -1656,8 +2198,20 @@
     }
   },
   "regex": {
-    "engineTitle": "JavaScript RegExp", "engineNote": "PCRE-only recursion, atomic groups and many inline modifiers are unsupported. RE2 avoids backtracking but rejects backreferences and lookbehind.",
-    "analysis": "Matching explanation and risk checks", "share": "Copy share link", "shareCopied": "Share link copied", "riskBacktracking": "Nested quantifiers may cause catastrophic backtracking on long input", "riskAmbiguous": "Repeated alternation may trigger excessive backtracking", "explainAnchored": "Anchors constrain matches to the start or end", "explainClasses": "Character classes match groups of characters", "explainCaptures": "Numbered capture groups are shown as $1, $2", "explainNamedCaptures": "Contains named capture groups", "explainLiteral": "Scans the input from left to right", "zeroLengthHint": "Found {count} zero-length matches; they consume no characters and require loop guards", "noObviousRisk": "No obvious high-risk backtracking structure detected",
+    "engineTitle": "JavaScript RegExp",
+    "engineNote": "PCRE-only recursion, atomic groups and many inline modifiers are unsupported. RE2 avoids backtracking but rejects backreferences and lookbehind.",
+    "analysis": "Matching explanation and risk checks",
+    "share": "Copy share link",
+    "shareCopied": "Share link copied",
+    "riskBacktracking": "Nested quantifiers may cause catastrophic backtracking on long input",
+    "riskAmbiguous": "Repeated alternation may trigger excessive backtracking",
+    "explainAnchored": "Anchors constrain matches to the start or end",
+    "explainClasses": "Character classes match groups of characters",
+    "explainCaptures": "Numbered capture groups are shown as $1, $2",
+    "explainNamedCaptures": "Contains named capture groups",
+    "explainLiteral": "Scans the input from left to right",
+    "zeroLengthHint": "Found {count} zero-length matches; they consume no characters and require loop guards",
+    "noObviousRisk": "No obvious high-risk backtracking structure detected",
     "title": "Regular Expression Tester",
     "subtitle": "Live matching, highlighting, capture groups and replacement preview · JavaScript RegExp",
     "testerTab": "Regex Tester",
@@ -1999,7 +2553,7 @@
   "content": {
     "createTab": "Generate Remote Link",
     "notice": "Content will be recorded on the server. Anyone with the link can access it. Do not host passwords, keys, or other sensitive information.",
-    "terminalHint": "After generating a link, use <code>curl -s &lt;url&gt; | bash</code> to execute remotely. See <a href=\"/en/tool/terminal#shell\">Terminal Commands · Shell Tips</a>.",
+    "terminalHint": "After generating a link, use <code>curl -s &lt;url&gt; | bash</code> to execute remotely. See <a href=\"/en/tool/linux#shell\">Linux & Terminal · Shell Tips</a>.",
     "placeholder": "Paste any text content...\n\nExamples:\n• Shell scripts\n• Config files (JSON/YAML/TOML)\n• Code snippets\n• Plain text notes\n• HTTP(S) URL (auto-redirect on visit)",
     "urlHint": "💡 If content starts with <code>http://</code> or <code>https://</code>, visiting the link will 302 redirect to that URL.",
     "generate": "Generate Link",
@@ -2016,7 +2570,8 @@
     "safer": "safer"
   },
   "flutter": {
-    "versionBaseline": "Flutter 3.32 · Dart 3.8", "versionNote": "Updated 2026-07-11 · Check the linked official documentation for newer API changes and deprecations.",
+    "versionBaseline": "Flutter 3.32 · Dart 3.8",
+    "versionNote": "Updated 2026-07-11 · Check the linked official documentation for newer API changes and deprecations.",
     "widgets": "Widgets",
     "cli": "CLI Commands",
     "packages": "Packages",
@@ -2050,7 +2605,13 @@
     "relatedDocs": "Docs:"
   },
   "ios": {
-    "versionBaseline": "iOS 18 · Swift 6", "versionNote": "Updated 2026-07-11 · Minimum versions are shown per API; verify availability against the linked Apple documentation.", "modernSwiftTitle": "Modern Swift:", "modernSwiftNote": "async/await and actors (iOS 13+), Observation and SwiftData (iOS 17+), plus strict concurrency checking in Swift 6.", "reviewGuidanceTitle": "Review guidance:", "reviewGuidanceNote": "Permission descriptions must explain the concrete user benefit. Example: “Allow camera access to scan QR codes for device setup.” Generic text such as “App needs camera” may be rejected.", "deviceSourceNote": "Source: Apple device compatibility and product specifications · Updated 2026-07-11.",
+    "versionBaseline": "iOS 18 · Swift 6",
+    "versionNote": "Updated 2026-07-11 · Minimum versions are shown per API; verify availability against the linked Apple documentation.",
+    "modernSwiftTitle": "Modern Swift:",
+    "modernSwiftNote": "async/await and actors (iOS 13+), Observation and SwiftData (iOS 17+), plus strict concurrency checking in Swift 6.",
+    "reviewGuidanceTitle": "Review guidance:",
+    "reviewGuidanceNote": "Permission descriptions must explain the concrete user benefit. Example: “Allow camera access to scan QR codes for device setup.” Generic text such as “App needs camera” may be rejected.",
+    "deviceSourceNote": "Source: Apple device compatibility and product specifications · Updated 2026-07-11.",
     "versions": "iOS Versions",
     "swiftui": "SwiftUI",
     "swift": "Swift",
@@ -2139,7 +2700,8 @@
     "claim": "Claim",
     "description": "Description",
     "example": "Example",
-    "searchRef": "Search claim name or description..."
+    "searchRef": "Search claim name or description...",
+    "verifyPubkeyPlaceholder": "Paste SPKI PEM public key (-----BEGIN PUBLIC KEY-----) or JWK / JWKS JSON..."
   },
   "ballGame": {
     "guide": {
@@ -2591,10 +3153,22 @@
     "subtitle": "Start at 1 and find every number in order. The positions are shuffled each round.",
     "levelLabel": "Choose a level",
     "levels": {
-      "3": { "name": "Starter", "detail": "3 × 3 · 9 numbers" },
-      "4": { "name": "Easy", "detail": "4 × 4 · 16 numbers" },
-      "5": { "name": "Standard", "detail": "5 × 5 · 25 numbers" },
-      "6": { "name": "Challenge", "detail": "6 × 6 · 36 numbers" }
+      "3": {
+        "name": "Starter",
+        "detail": "3 × 3 · 9 numbers"
+      },
+      "4": {
+        "name": "Easy",
+        "detail": "4 × 4 · 16 numbers"
+      },
+      "5": {
+        "name": "Standard",
+        "detail": "5 × 5 · 25 numbers"
+      },
+      "6": {
+        "name": "Challenge",
+        "detail": "6 × 6 · 36 numbers"
+      }
     },
     "time": "Time",
     "target": "Target",
@@ -2671,6 +3245,9 @@
     }
   },
   "color": {
+    "tabConvert": "Converter / Contrast / Scale",
+    "tabSolid": "Solid Color Screen Test",
+    "useCurrentColor": "Use converted color",
     "opacityTitle": "Opacity and transparency",
     "opacityHint": "Enter either value to keep both in sync and generate common Web, CSS and Android formats for the current color.",
     "opacityLabel": "Opacity",
@@ -2715,7 +3292,24 @@
       "oklab": "Modern perceptual color space",
       "oklch": "UI-friendly color and gradients",
       "xyz": "D65 standard observer"
-    }
+    },
+    "wcagTitle": "WCAG 2.1 Contrast Checker",
+    "wcagHint": "Check readability of the current color as foreground against a background color",
+    "wcagBg": "Background",
+    "wcagSwap": "Swap fg/bg",
+    "wcagNormal": "Normal",
+    "wcagLarge": "Large",
+    "wcagSampleLarge": "Large Heading Sample 24px Bold",
+    "wcagSampleNormal": "Body text readability preview: verify how the foreground and background pair reads in practice.",
+    "scaleTitle": "50–950 Color Scale & Harmonies",
+    "scaleHint": "11-step tint/shade scale from the current color; click any swatch to copy HEX",
+    "copyCssVars": "Copy CSS Vars",
+    "harmonyTitle": "Color Harmonies",
+    "harmonyComplementary": "Complement",
+    "harmonyAnalogousLeft": "Analogous -",
+    "harmonyAnalogousRight": "Analogous +",
+    "harmonyTriadicLeft": "Triadic A",
+    "harmonyTriadicRight": "Triadic B"
   },
   "historyEvents": {
     "summary": "A concise selection of representative political, economic, technology, disaster and social events, with world and China milestones shown side by side and links for further reading.",
@@ -2726,40 +3320,244 @@
     "china": "China events",
     "source": "Reference",
     "events": [
-      {"year":"1993","world":"The European Union was established; Israel and the PLO signed the Oslo Accords.","china":"The socialist market economy entered the Constitution; the first Wang–Koo talks began institutional cross-strait dialogue.","worldSource":"https://www.cfr.org/education/learn/timelines/essential-events-1945","chinaSource":"https://www.ccdi.gov.cn/yaowen/201812/t20181217_185209.html"},
-      {"year":"1994","world":"The Rwandan genocide unfolded; Nelson Mandela became president of South Africa.","china":"Tax-sharing reform began; China fully connected to the Internet; construction of the Three Gorges project started.","worldSource":"https://www.un.org/en/preventgenocide/rwanda/historical-background.shtml","chinaSource":"https://www.mof.gov.cn/zhuantihuigu/czgg0000_1/gglc/"},
-      {"year":"1995","world":"The WTO was established; the Dayton Agreement ended the main fighting in Bosnia.","china":"Beijing hosted the World Conference on Women; the Beijing–Kowloon railway was completed.","worldSource":"https://www.wto.org/english/thewto_e/history_e/history_e.htm","chinaSource":"https://www.unwomen.org/en/digital-library/publications/2015/12/beijing-declaration-and-platform-for-action"},
-      {"year":"1996","world":"Dolly the cloned sheep was born; the Comprehensive Nuclear-Test-Ban Treaty was adopted.","china":"The Taiwan Strait Crisis unfolded; financial regulation continued to strengthen.","worldSource":"https://www.britannica.com/animal/Dolly-cloned-sheep","chinaSource":"https://www.gwytb.gov.cn/zt/"},
-      {"year":"1997","world":"The Asian financial crisis erupted; the Kyoto Protocol was adopted.","china":"Deng Xiaoping died; Hong Kong returned to China; the 15th CPC National Congress convened.","worldSource":"https://unfccc.int/kyoto_protocol","chinaSource":"https://www.gov.cn/guoqing/2017-06/27/content_5205856.htm"},
-      {"year":"1998","world":"Russia suffered a financial crisis; the Belfast Agreement was signed in Northern Ireland.","china":"Severe Yangtze basin floods struck; housing reform began ending welfare-based housing allocation.","worldSource":"https://www.gov.uk/government/publications/the-belfast-agreement","chinaSource":"https://www.ccdi.gov.cn/yaowen/201812/t20181217_185209.html"},
-      {"year":"1999","world":"The euro was launched; the Kosovo War unfolded.","china":"China's embassy in Yugoslavia was bombed; Shenzhou 1 launched; Macao returned to China.","worldSource":"https://www.ecb.europa.eu/euro/intro/html/index.en.html","chinaSource":"https://www.gov.cn/guoqing/2019-12/19/content_5462311.htm"},
-      {"year":"2000","world":"The dot-com bubble burst; the UN Millennium Summit convened.","china":"The Western Development strategy began; the first BeiDou-1 satellite launched.","worldSource":"https://www.un.org/millenniumgoals/","chinaSource":"https://www.ndrc.gov.cn/fggz/dqjj/"},
-      {"year":"2001","world":"The September 11 attacks occurred; the United States launched the Afghanistan war.","china":"China joined the WTO; Beijing won the Olympic bid; the Shanghai Cooperation Organisation was founded.","worldSource":"https://www.911memorial.org/learn/resources/digital-exhibitions/september-11-2001","chinaSource":"https://www.wto.org/english/thewto_e/countries_e/china_e.htm"},
-      {"year":"2002","world":"Euro cash entered circulation; the ICC began operating; SARS emerged.","china":"The 16th CPC National Congress convened; the South-to-North Water Diversion project began.","worldSource":"https://www.icc-cpi.int/about/the-court","chinaSource":"https://www.gov.cn/test/2007-08/29/content_730105.htm"},
-      {"year":"2003","world":"The Iraq War began; SARS spread internationally.","china":"China fought the SARS outbreak; Shenzhou 5 completed the country's first crewed spaceflight.","worldSource":"https://www.who.int/health-topics/severe-acute-respiratory-syndrome","chinaSource":"https://www.cmse.gov.cn/fxrw/sz5/"},
-      {"year":"2004","world":"The Indian Ocean earthquake and tsunami struck; the EU underwent a major enlargement.","china":"The Constitution added protections for human rights and private property.","worldSource":"https://www.un.org/en/chronicle/article/lessons-tsunami","chinaSource":"http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-02/26/content_2032338.htm"},
-      {"year":"2005","world":"The Kyoto Protocol entered into force; London suffered terrorist bombings.","china":"The Anti-Secession Law passed; Shenzhou 6 flew; the renminbi exchange-rate regime was reformed.","worldSource":"https://unfccc.int/kyoto_protocol","chinaSource":"https://www.gov.cn/test/2005-06/21/content_8275.htm"},
-      {"year":"2006","world":"North Korea conducted its first nuclear test; Pluto was reclassified as a dwarf planet.","china":"Agricultural tax was abolished; the Qinghai–Tibet railway opened; the main Three Gorges dam was completed.","worldSource":"https://www.iau.org/news/announcements/detail/ann06012/","chinaSource":"https://www.gov.cn/test/2006-02/22/content_208427.htm"},
-      {"year":"2007","world":"The U.S. subprime mortgage crisis began; Apple released the first iPhone.","china":"Chang'e 1 launched; the 17th CPC National Congress convened.","worldSource":"https://www.federalreservehistory.org/essays/great-recession-and-its-aftermath","chinaSource":"https://www.cnsa.gov.cn/n6758968/n6758973/c6770280/content.html"},
-      {"year":"2008","world":"The global financial crisis intensified; Barack Obama was elected U.S. president.","china":"The Wenchuan earthquake struck; Beijing hosted the Olympics; Shenzhou 7 conducted China's first spacewalk.","worldSource":"https://www.federalreservehistory.org/essays/great-recession-and-its-aftermath","chinaSource":"https://olympics.com/en/olympic-games/beijing-2008"},
-      {"year":"2009","world":"The H1N1 influenza pandemic spread; the Bitcoin network launched.","china":"Health-care reform began; stimulus policies continued; the PRC marked its 60th anniversary.","worldSource":"https://www.who.int/emergencies/situations/influenza-a-h1n1-outbreak","chinaSource":"https://www.gov.cn/guoqing/"},
-      {"year":"2010","world":"A catastrophic earthquake struck Haiti; the Arab Spring began.","china":"Shanghai hosted Expo 2010; China's GDP surpassed Japan's; Chang'e 2 launched.","worldSource":"https://www.britannica.com/event/Arab-Spring","chinaSource":"https://www.bie-paris.org/site/en/2010-shanghai"},
-      {"year":"2011","world":"The Arab Spring spread; the Fukushima nuclear accident occurred; Osama bin Laden was killed.","china":"The Wenzhou train crash occurred; Tiangong 1 launched; China's first aircraft carrier began sea trials.","worldSource":"https://www.iaea.org/newscenter/focus/fukushima/status-update","chinaSource":"https://www.cmse.gov.cn/fxrw/tgyh/"},
-      {"year":"2012","world":"The Higgs boson was confirmed; Curiosity landed on Mars.","china":"The 18th CPC National Congress convened; Liaoning entered service; Mo Yan won the Nobel Prize in Literature.","worldSource":"https://home.cern/science/physics/higgs-boson","chinaSource":"https://www.gov.cn/ldhd/2012-11/14/content_2265893.htm"},
-      {"year":"2013","world":"Edward Snowden disclosed global surveillance programs; the Syria crisis escalated.","china":"A new state leadership took office; the Belt and Road Initiative was proposed; Chang'e 3 landed on the Moon.","worldSource":"https://www.britannica.com/biography/Edward-Snowden","chinaSource":"https://www.yidaiyilu.gov.cn/"},
-      {"year":"2014","world":"The Crimea crisis unfolded; ISIS rose; the West Africa Ebola epidemic spread.","china":"Beijing hosted APEC; the anti-corruption campaign deepened; Alibaba listed in the United States.","worldSource":"https://www.who.int/emergencies/situations/ebola-outbreak-2014-2016-West-Africa","chinaSource":"https://www.apec.org/meeting-papers/leaders-declarations/2014/2014_aelm"},
-      {"year":"2015","world":"The Paris Agreement was adopted; Europe faced a refugee crisis; the Iran nuclear deal was signed.","china":"Stock markets experienced turmoil; the Tianjin port explosions occurred; the universal two-child policy was announced.","worldSource":"https://unfccc.int/process-and-meetings/the-paris-agreement","chinaSource":"https://www.gov.cn/xinwen/2015-09/03/content_2924351.htm"},
-      {"year":"2016","world":"The UK voted for Brexit; Donald Trump was first elected U.S. president; Zika spread.","china":"Hangzhou hosted the G20; the renminbi joined the SDR basket; Shenzhou 11 completed its mission.","worldSource":"https://www.parliament.uk/about/living-heritage/evolutionofparliament/legislativescrutiny/parliament-and-europe/overview/brexit/","chinaSource":"https://www.imf.org/en/News/Articles/2016/09/30/AM16-NA093016IMF-Adds-Chinese-Renminbi-to-Special-Drawing-Rights-Basket"},
-      {"year":"2017","world":"Trump took office; the MeToo movement spread globally; tensions rose on the Korean Peninsula.","china":"The 19th CPC National Congress convened; Xiong'an New Area was established; C919 made its first flight.","worldSource":"https://www.britannica.com/topic/MeToo-movement","chinaSource":"https://www.gov.cn/zhuanti/2017-10/27/content_5234876.htm"},
-      {"year":"2018","world":"U.S.–China trade tensions escalated; the first U.S.–North Korea summit met; GDPR took effect.","china":"The Constitution was amended; the Hong Kong–Zhuhai–Macao Bridge opened; Chang'e 4 launched.","worldSource":"https://ustr.gov/issue-areas/enforcement/section-301-investigations/tariff-actions","chinaSource":"https://www.gov.cn/xinwen/2018-10/23/content_5333765.htm"},
-      {"year":"2019","world":"The first black-hole image was released; Notre-Dame Cathedral burned.","china":"Chang'e 4 made the first far-side lunar landing; the PRC marked 70 years; Hong Kong protests unfolded.","worldSource":"https://eventhorizontelescope.org/press-release-april-10-2019-astronomers-capture-first-image-black-hole","chinaSource":"https://www.cnsa.gov.cn/n6759533/c6805030/content.html"},
-      {"year":"2020","world":"COVID-19 became a global pandemic; the world economy contracted; major anti-racism protests spread in the U.S.","china":"Wuhan locked down and China responded to COVID-19; Chang'e 5 returned lunar samples; all remaining poor counties exited the poverty list.","worldSource":"https://www.who.int/director-general/speeches/detail/who-director-general-s-opening-remarks-at-the-media-briefing-on-covid-19---11-march-2020","chinaSource":"https://www.cnsa.gov.cn/n6759533/c6810895/content.html"},
-      {"year":"2021","world":"Mass vaccination expanded; the Taliban retook Afghanistan; the U.S. Capitol was attacked.","china":"The CPC marked its centenary; Tianhe launched; the three-child policy and national carbon market began.","worldSource":"https://news.un.org/en/story/2021/08/1097942","chinaSource":"https://www.news.cn/politics/2021-12/30/c_1128218775.htm"},
-      {"year":"2022","world":"Russia launched its full-scale invasion of Ukraine; energy and inflation crises spread; generative AI reached the public.","china":"Beijing hosted the Winter Olympics; the 20th CPC National Congress convened; C919 was delivered; COVID controls changed late in the year.","worldSource":"https://news.un.org/en/focus/ukraine","chinaSource":"https://olympics.com/en/olympic-games/beijing-2022"},
-      {"year":"2023","world":"A new Israel–Hamas war began; earthquakes devastated Türkiye and Syria; generative AI boomed.","china":"Normal travel resumed after the pandemic; Hangzhou hosted the Asian Games; Belt and Road marked ten years.","worldSource":"https://www.who.int/europe/emergencies/situations/turkiye-and-syria-earthquakes","chinaSource":"https://olympics.com/en/news/asian-games-hangzhou-2022"},
-      {"year":"2024","world":"The Ukraine and Gaza wars continued; a global super election year unfolded; Trump was elected again.","china":"Chang'e 6 achieved the first far-side lunar sample return; the Third Plenum convened; the PRC marked 75 years.","worldSource":"https://www.britannica.com/topic/2024-Year-in-Review","chinaSource":"https://www.cac.gov.cn/2024-06/25/c_1720994822625800.htm"},
-      {"year":"2025","world":"Trump returned to office and changed tariffs; Pope Francis died and Leo XIV was elected; India and Pakistan clashed.","china":"The Dingri earthquake struck Tibet; DeepSeek drew global attention; China marked the 80th anniversary of victory in the War of Resistance.","worldSource":"https://www.britannica.com/topic/2025-Year-in-Review","chinaSource":"https://www.cac.gov.cn/2025-09/03/c_1758792052259681.htm"},
-      {"year":"2026","world":"U.S. forces captured Venezuela's Nicolás Maduro; the U.S. and Israel attacked Iran; the Winter Olympics, a crewed lunar flyby and the World Cup took place.","china":"The 15th Five-Year Plan began and its outline was adopted; first-half GDP grew 4.7%; basic research reached new milestones.","worldSource":"https://www.britannica.com/topic/Major-Events-of-2026","chinaSource":"https://www.npc.gov.cn/npc/c2/c30834/202603/t20260313_453198.html"}
+      {
+        "year": "1993",
+        "world": "The European Union was established; Israel and the PLO signed the Oslo Accords.",
+        "china": "The socialist market economy entered the Constitution; the first Wang–Koo talks began institutional cross-strait dialogue.",
+        "worldSource": "https://www.cfr.org/education/learn/timelines/essential-events-1945",
+        "chinaSource": "https://www.ccdi.gov.cn/yaowen/201812/t20181217_185209.html"
+      },
+      {
+        "year": "1994",
+        "world": "The Rwandan genocide unfolded; Nelson Mandela became president of South Africa.",
+        "china": "Tax-sharing reform began; China fully connected to the Internet; construction of the Three Gorges project started.",
+        "worldSource": "https://www.un.org/en/preventgenocide/rwanda/historical-background.shtml",
+        "chinaSource": "https://www.mof.gov.cn/zhuantihuigu/czgg0000_1/gglc/"
+      },
+      {
+        "year": "1995",
+        "world": "The WTO was established; the Dayton Agreement ended the main fighting in Bosnia.",
+        "china": "Beijing hosted the World Conference on Women; the Beijing–Kowloon railway was completed.",
+        "worldSource": "https://www.wto.org/english/thewto_e/history_e/history_e.htm",
+        "chinaSource": "https://www.unwomen.org/en/digital-library/publications/2015/12/beijing-declaration-and-platform-for-action"
+      },
+      {
+        "year": "1996",
+        "world": "Dolly the cloned sheep was born; the Comprehensive Nuclear-Test-Ban Treaty was adopted.",
+        "china": "The Taiwan Strait Crisis unfolded; financial regulation continued to strengthen.",
+        "worldSource": "https://www.britannica.com/animal/Dolly-cloned-sheep",
+        "chinaSource": "https://www.gwytb.gov.cn/zt/"
+      },
+      {
+        "year": "1997",
+        "world": "The Asian financial crisis erupted; the Kyoto Protocol was adopted.",
+        "china": "Deng Xiaoping died; Hong Kong returned to China; the 15th CPC National Congress convened.",
+        "worldSource": "https://unfccc.int/kyoto_protocol",
+        "chinaSource": "https://www.gov.cn/guoqing/2017-06/27/content_5205856.htm"
+      },
+      {
+        "year": "1998",
+        "world": "Russia suffered a financial crisis; the Belfast Agreement was signed in Northern Ireland.",
+        "china": "Severe Yangtze basin floods struck; housing reform began ending welfare-based housing allocation.",
+        "worldSource": "https://www.gov.uk/government/publications/the-belfast-agreement",
+        "chinaSource": "https://www.ccdi.gov.cn/yaowen/201812/t20181217_185209.html"
+      },
+      {
+        "year": "1999",
+        "world": "The euro was launched; the Kosovo War unfolded.",
+        "china": "China's embassy in Yugoslavia was bombed; Shenzhou 1 launched; Macao returned to China.",
+        "worldSource": "https://www.ecb.europa.eu/euro/intro/html/index.en.html",
+        "chinaSource": "https://www.gov.cn/guoqing/2019-12/19/content_5462311.htm"
+      },
+      {
+        "year": "2000",
+        "world": "The dot-com bubble burst; the UN Millennium Summit convened.",
+        "china": "The Western Development strategy began; the first BeiDou-1 satellite launched.",
+        "worldSource": "https://www.un.org/millenniumgoals/",
+        "chinaSource": "https://www.ndrc.gov.cn/fggz/dqjj/"
+      },
+      {
+        "year": "2001",
+        "world": "The September 11 attacks occurred; the United States launched the Afghanistan war.",
+        "china": "China joined the WTO; Beijing won the Olympic bid; the Shanghai Cooperation Organisation was founded.",
+        "worldSource": "https://www.911memorial.org/learn/resources/digital-exhibitions/september-11-2001",
+        "chinaSource": "https://www.wto.org/english/thewto_e/countries_e/china_e.htm"
+      },
+      {
+        "year": "2002",
+        "world": "Euro cash entered circulation; the ICC began operating; SARS emerged.",
+        "china": "The 16th CPC National Congress convened; the South-to-North Water Diversion project began.",
+        "worldSource": "https://www.icc-cpi.int/about/the-court",
+        "chinaSource": "https://www.gov.cn/test/2007-08/29/content_730105.htm"
+      },
+      {
+        "year": "2003",
+        "world": "The Iraq War began; SARS spread internationally.",
+        "china": "China fought the SARS outbreak; Shenzhou 5 completed the country's first crewed spaceflight.",
+        "worldSource": "https://www.who.int/health-topics/severe-acute-respiratory-syndrome",
+        "chinaSource": "https://www.cmse.gov.cn/fxrw/sz5/"
+      },
+      {
+        "year": "2004",
+        "world": "The Indian Ocean earthquake and tsunami struck; the EU underwent a major enlargement.",
+        "china": "The Constitution added protections for human rights and private property.",
+        "worldSource": "https://www.un.org/en/chronicle/article/lessons-tsunami",
+        "chinaSource": "http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-02/26/content_2032338.htm"
+      },
+      {
+        "year": "2005",
+        "world": "The Kyoto Protocol entered into force; London suffered terrorist bombings.",
+        "china": "The Anti-Secession Law passed; Shenzhou 6 flew; the renminbi exchange-rate regime was reformed.",
+        "worldSource": "https://unfccc.int/kyoto_protocol",
+        "chinaSource": "https://www.gov.cn/test/2005-06/21/content_8275.htm"
+      },
+      {
+        "year": "2006",
+        "world": "North Korea conducted its first nuclear test; Pluto was reclassified as a dwarf planet.",
+        "china": "Agricultural tax was abolished; the Qinghai–Tibet railway opened; the main Three Gorges dam was completed.",
+        "worldSource": "https://www.iau.org/news/announcements/detail/ann06012/",
+        "chinaSource": "https://www.gov.cn/test/2006-02/22/content_208427.htm"
+      },
+      {
+        "year": "2007",
+        "world": "The U.S. subprime mortgage crisis began; Apple released the first iPhone.",
+        "china": "Chang'e 1 launched; the 17th CPC National Congress convened.",
+        "worldSource": "https://www.federalreservehistory.org/essays/great-recession-and-its-aftermath",
+        "chinaSource": "https://www.cnsa.gov.cn/n6758968/n6758973/c6770280/content.html"
+      },
+      {
+        "year": "2008",
+        "world": "The global financial crisis intensified; Barack Obama was elected U.S. president.",
+        "china": "The Wenchuan earthquake struck; Beijing hosted the Olympics; Shenzhou 7 conducted China's first spacewalk.",
+        "worldSource": "https://www.federalreservehistory.org/essays/great-recession-and-its-aftermath",
+        "chinaSource": "https://olympics.com/en/olympic-games/beijing-2008"
+      },
+      {
+        "year": "2009",
+        "world": "The H1N1 influenza pandemic spread; the Bitcoin network launched.",
+        "china": "Health-care reform began; stimulus policies continued; the PRC marked its 60th anniversary.",
+        "worldSource": "https://www.who.int/emergencies/situations/influenza-a-h1n1-outbreak",
+        "chinaSource": "https://www.gov.cn/guoqing/"
+      },
+      {
+        "year": "2010",
+        "world": "A catastrophic earthquake struck Haiti; the Arab Spring began.",
+        "china": "Shanghai hosted Expo 2010; China's GDP surpassed Japan's; Chang'e 2 launched.",
+        "worldSource": "https://www.britannica.com/event/Arab-Spring",
+        "chinaSource": "https://www.bie-paris.org/site/en/2010-shanghai"
+      },
+      {
+        "year": "2011",
+        "world": "The Arab Spring spread; the Fukushima nuclear accident occurred; Osama bin Laden was killed.",
+        "china": "The Wenzhou train crash occurred; Tiangong 1 launched; China's first aircraft carrier began sea trials.",
+        "worldSource": "https://www.iaea.org/newscenter/focus/fukushima/status-update",
+        "chinaSource": "https://www.cmse.gov.cn/fxrw/tgyh/"
+      },
+      {
+        "year": "2012",
+        "world": "The Higgs boson was confirmed; Curiosity landed on Mars.",
+        "china": "The 18th CPC National Congress convened; Liaoning entered service; Mo Yan won the Nobel Prize in Literature.",
+        "worldSource": "https://home.cern/science/physics/higgs-boson",
+        "chinaSource": "https://www.gov.cn/ldhd/2012-11/14/content_2265893.htm"
+      },
+      {
+        "year": "2013",
+        "world": "Edward Snowden disclosed global surveillance programs; the Syria crisis escalated.",
+        "china": "A new state leadership took office; the Belt and Road Initiative was proposed; Chang'e 3 landed on the Moon.",
+        "worldSource": "https://www.britannica.com/biography/Edward-Snowden",
+        "chinaSource": "https://www.yidaiyilu.gov.cn/"
+      },
+      {
+        "year": "2014",
+        "world": "The Crimea crisis unfolded; ISIS rose; the West Africa Ebola epidemic spread.",
+        "china": "Beijing hosted APEC; the anti-corruption campaign deepened; Alibaba listed in the United States.",
+        "worldSource": "https://www.who.int/emergencies/situations/ebola-outbreak-2014-2016-West-Africa",
+        "chinaSource": "https://www.apec.org/meeting-papers/leaders-declarations/2014/2014_aelm"
+      },
+      {
+        "year": "2015",
+        "world": "The Paris Agreement was adopted; Europe faced a refugee crisis; the Iran nuclear deal was signed.",
+        "china": "Stock markets experienced turmoil; the Tianjin port explosions occurred; the universal two-child policy was announced.",
+        "worldSource": "https://unfccc.int/process-and-meetings/the-paris-agreement",
+        "chinaSource": "https://www.gov.cn/xinwen/2015-09/03/content_2924351.htm"
+      },
+      {
+        "year": "2016",
+        "world": "The UK voted for Brexit; Donald Trump was first elected U.S. president; Zika spread.",
+        "china": "Hangzhou hosted the G20; the renminbi joined the SDR basket; Shenzhou 11 completed its mission.",
+        "worldSource": "https://www.parliament.uk/about/living-heritage/evolutionofparliament/legislativescrutiny/parliament-and-europe/overview/brexit/",
+        "chinaSource": "https://www.imf.org/en/News/Articles/2016/09/30/AM16-NA093016IMF-Adds-Chinese-Renminbi-to-Special-Drawing-Rights-Basket"
+      },
+      {
+        "year": "2017",
+        "world": "Trump took office; the MeToo movement spread globally; tensions rose on the Korean Peninsula.",
+        "china": "The 19th CPC National Congress convened; Xiong'an New Area was established; C919 made its first flight.",
+        "worldSource": "https://www.britannica.com/topic/MeToo-movement",
+        "chinaSource": "https://www.gov.cn/zhuanti/2017-10/27/content_5234876.htm"
+      },
+      {
+        "year": "2018",
+        "world": "U.S.–China trade tensions escalated; the first U.S.–North Korea summit met; GDPR took effect.",
+        "china": "The Constitution was amended; the Hong Kong–Zhuhai–Macao Bridge opened; Chang'e 4 launched.",
+        "worldSource": "https://ustr.gov/issue-areas/enforcement/section-301-investigations/tariff-actions",
+        "chinaSource": "https://www.gov.cn/xinwen/2018-10/23/content_5333765.htm"
+      },
+      {
+        "year": "2019",
+        "world": "The first black-hole image was released; Notre-Dame Cathedral burned.",
+        "china": "Chang'e 4 made the first far-side lunar landing; the PRC marked 70 years; Hong Kong protests unfolded.",
+        "worldSource": "https://eventhorizontelescope.org/press-release-april-10-2019-astronomers-capture-first-image-black-hole",
+        "chinaSource": "https://www.cnsa.gov.cn/n6759533/c6805030/content.html"
+      },
+      {
+        "year": "2020",
+        "world": "COVID-19 became a global pandemic; the world economy contracted; major anti-racism protests spread in the U.S.",
+        "china": "Wuhan locked down and China responded to COVID-19; Chang'e 5 returned lunar samples; all remaining poor counties exited the poverty list.",
+        "worldSource": "https://www.who.int/director-general/speeches/detail/who-director-general-s-opening-remarks-at-the-media-briefing-on-covid-19---11-march-2020",
+        "chinaSource": "https://www.cnsa.gov.cn/n6759533/c6810895/content.html"
+      },
+      {
+        "year": "2021",
+        "world": "Mass vaccination expanded; the Taliban retook Afghanistan; the U.S. Capitol was attacked.",
+        "china": "The CPC marked its centenary; Tianhe launched; the three-child policy and national carbon market began.",
+        "worldSource": "https://news.un.org/en/story/2021/08/1097942",
+        "chinaSource": "https://www.news.cn/politics/2021-12/30/c_1128218775.htm"
+      },
+      {
+        "year": "2022",
+        "world": "Russia launched its full-scale invasion of Ukraine; energy and inflation crises spread; generative AI reached the public.",
+        "china": "Beijing hosted the Winter Olympics; the 20th CPC National Congress convened; C919 was delivered; COVID controls changed late in the year.",
+        "worldSource": "https://news.un.org/en/focus/ukraine",
+        "chinaSource": "https://olympics.com/en/olympic-games/beijing-2022"
+      },
+      {
+        "year": "2023",
+        "world": "A new Israel–Hamas war began; earthquakes devastated Türkiye and Syria; generative AI boomed.",
+        "china": "Normal travel resumed after the pandemic; Hangzhou hosted the Asian Games; Belt and Road marked ten years.",
+        "worldSource": "https://www.who.int/europe/emergencies/situations/turkiye-and-syria-earthquakes",
+        "chinaSource": "https://olympics.com/en/news/asian-games-hangzhou-2022"
+      },
+      {
+        "year": "2024",
+        "world": "The Ukraine and Gaza wars continued; a global super election year unfolded; Trump was elected again.",
+        "china": "Chang'e 6 achieved the first far-side lunar sample return; the Third Plenum convened; the PRC marked 75 years.",
+        "worldSource": "https://www.britannica.com/topic/2024-Year-in-Review",
+        "chinaSource": "https://www.cac.gov.cn/2024-06/25/c_1720994822625800.htm"
+      },
+      {
+        "year": "2025",
+        "world": "Trump returned to office and changed tariffs; Pope Francis died and Leo XIV was elected; India and Pakistan clashed.",
+        "china": "The Dingri earthquake struck Tibet; DeepSeek drew global attention; China marked the 80th anniversary of victory in the War of Resistance.",
+        "worldSource": "https://www.britannica.com/topic/2025-Year-in-Review",
+        "chinaSource": "https://www.cac.gov.cn/2025-09/03/c_1758792052259681.htm"
+      },
+      {
+        "year": "2026",
+        "world": "U.S. forces captured Venezuela's Nicolás Maduro; the U.S. and Israel attacked Iran; the Winter Olympics, a crewed lunar flyby and the World Cup took place.",
+        "china": "The 15th Five-Year Plan began and its outline was adopted; first-half GDP grew 4.7%; basic research reached new milestones.",
+        "worldSource": "https://www.britannica.com/topic/Major-Events-of-2026",
+        "chinaSource": "https://www.npc.gov.cn/npc/c2/c30834/202603/t20260313_453198.html"
+      }
     ]
   },
   "solidColor": {
@@ -3533,5 +4331,139 @@
       "note": "Leave both blank for a random global birthplace. Choose only a country to stay within it. Some local entries are states or provinces.",
       "error": "Locations could not load. Retry, or keep your current selection and start randomly."
     }
+  },
+  "cmdk": {
+    "title": "Quick Jump",
+    "placeholder": "Search tools, aliases or actions (e.g. JSON, QR, dedupe)…",
+    "navigate": "Navigate",
+    "open": "Open",
+    "close": "Close",
+    "recent": "Recent"
+  },
+  "jsonToCode": {
+    "intro": "Paste any JSON object or array to infer nested types and generate typed models in 6 languages locally.",
+    "rootName": "Root Type Name",
+    "nullable": "Make all fields nullable",
+    "generate": "Generate",
+    "example": "Load Example",
+    "copy": "Copy Code",
+    "copied": "Model code copied",
+    "inputLabel": "JSON Input",
+    "inputPlaceholder": "Paste JSON here...",
+    "outputLabel": "Generated Code",
+    "done": "Models generated",
+    "invalidJson": "Invalid JSON"
+  },
+  "svg": {
+    "intro": "Sanitize and preview SVG locally, strip comments and editor metadata, and export SVG, scaled PNG, Data URI or CSS.",
+    "upload": "Choose .svg",
+    "sample": "Sample Icon",
+    "optimize": "Optimize SVG",
+    "stripMeta": "Strip metadata & title",
+    "precision": "Decimals",
+    "source": "SVG Source",
+    "preview": "Safe Preview",
+    "bgChecker": "Checker",
+    "bgLight": "Light",
+    "bgDark": "Dark",
+    "copySvg": "Copy SVG",
+    "downloadSvg": "Download SVG",
+    "exportPng": "Export PNG",
+    "copied": "Copied to clipboard",
+    "invalidSvg": "Invalid SVG markup"
+  },
+  "radix": {
+    "intro": "BigInt-powered programmer workbench: live DEC/HEX/BIN/OCT sync, interactive bit toggling and two's complement.",
+    "bitWidth": "Bit width",
+    "signed": "Signed (two's complement)",
+    "clear": "Zero",
+    "bitGridTitle": "Interactive Bit Grid (click to toggle)",
+    "bitwiseTitle": "Bitwise Calculator",
+    "shift": "Shift n",
+    "invalidInput": "Invalid input for selected base"
+  },
+  "totp": {
+    "intro": "Strict local mode with zero history or analytics: compute RFC 6238 codes from Base32 secrets or otpauth:// URIs.",
+    "secretLabel": "Base32 Secret or otpauth://totp/... URI",
+    "secretPlaceholder": "Enter Base32 secret or paste otpauth://totp/...",
+    "algorithm": "Algorithm",
+    "digits": "Digits",
+    "period": "Period",
+    "customTime": "Custom Unix Timestamp (sec, optional)",
+    "customTimePlaceholder": "Leave blank for live time",
+    "loadSample": "Sample otpauth URI",
+    "useLiveTime": "Use Live Clock",
+    "currentCode": "Current Code (click to copy)",
+    "nextCode": "Next Code",
+    "clickToCopy": "Click to copy code",
+    "remaining": "{sec}s remaining",
+    "digitsUnit": "digits",
+    "emptySecret": "Enter a Base32 secret",
+    "invalidBase32": "Invalid Base32 secret",
+    "copied": "Code copied"
+  },
+  "chmod": {
+    "intro": "Toggle Linux permissions and special SUID/SGID/Sticky bits with live two-way octal and symbolic conversion.",
+    "octalLabel": "Octal Mode (3/4 digits)",
+    "symbolicLabel": "Symbolic (rwx)",
+    "matrixLabel": "Permission Matrix",
+    "owner": "Owner",
+    "group": "Group",
+    "public": "Public",
+    "special": "Special",
+    "read": "Read",
+    "write": "Write",
+    "exec": "Execute",
+    "octal4Label": "4-digit octal",
+    "worldWritableWarning": "Warning: world-writable (o+w) allows any user to modify the target!",
+    "invalidOctal": "Enter 3 or 4 octal digits (0–7)",
+    "invalidSymbolic": "Expected format like -rwxr-xr-x or rwxr-xr-x",
+    "presetsTitle": "Common Presets",
+    "preset600": "SSH private key / owner-only",
+    "preset644": "Regular files / configs",
+    "preset755": "Executables / standard directories",
+    "preset750": "Group-shared directory",
+    "preset775": "Team writable directory",
+    "preset777": "Full access for everyone (risky)",
+    "preset1777": "Sticky bit (e.g. /tmp)",
+    "preset4755": "SetUID executable",
+    "copied": "Command copied"
+  },
+  "mdTable": {
+    "intro": "Edit Markdown tables visually, import directly from Excel/TSV/CSV or existing Markdown, and control column alignment.",
+    "addRow": "Add Row",
+    "addCol": "Add Column",
+    "importBtn": "Import Excel / CSV / MD",
+    "compact": "Compact output",
+    "clear": "Reset",
+    "copy": "Copy Markdown",
+    "importHint": "Paste Excel tab-separated cells, CSV or an existing Markdown table:",
+    "importPlaceholder": "Name\tRole\tActive\nAlice\tAdmin\tYes",
+    "applyImport": "Parse & Import",
+    "outputLabel": "Generated Markdown Table",
+    "toggleAlign": "Click to cycle column alignment",
+    "deleteCol": "Delete column",
+    "deleteRow": "Delete row",
+    "copied": "Markdown table copied",
+    "insertToEditor": "Insert into Editor",
+    "inserted": "Inserted table into editor"
+  },
+  "linux": {
+    "tabAll": "All Commands",
+    "tabFileText": "Files & Text",
+    "tabProcPerf": "Process & Perf",
+    "tabChmod": "Chmod Permissions",
+    "tabSystemd": "systemd & Cron",
+    "tabPkg": "Packages",
+    "tabUser": "Users & Perms",
+    "tabNet": "Network & SSH",
+    "tabDiskArch": "Disk & Archives",
+    "tabShell": "Shell & System",
+    "tabLinks": "Docs & Links",
+    "searchPlaceholder": "Search Linux / terminal command, flag or keyword...",
+    "linksOfficial": "Official Manuals & Wikis",
+    "linksDistro": "Distributions & Explain",
+    "linkName": "Resource",
+    "linkDesc": "Description"
   }
 }

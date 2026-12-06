@@ -164,6 +164,11 @@ var JwtTool = (function () {
     });
 
     renderHistory(document.getElementById("jwt-history"));
+    var handoff = window.__consumeToolPayload && window.__consumeToolPayload("jwt");
+    if (handoff) {
+      document.getElementById("jwt-input").value = String(handoff);
+      doDecode();
+    }
   }
 
   function tryAutoDecode() {
@@ -231,6 +236,11 @@ var JwtTool = (function () {
     // save history
     saveHistory({ jwt: jwt, issuer: payload.iss, subject: payload.sub, time: Date.now() });
     renderHistory(document.getElementById("jwt-history"));
+    var handoff = window.__consumeToolPayload && window.__consumeToolPayload("jwt");
+    if (handoff) {
+      document.getElementById("jwt-input").value = String(handoff);
+      doDecode();
+    }
   }
 
   function renderTokenAnalysis(header, payload) {
@@ -266,40 +276,107 @@ var JwtTool = (function () {
 
   function verifyAndRender(header, jwt, parts) {
     var container = document.getElementById("jwt-verify-content");
-    var secret = localStorage.getItem("jwt_verify_secret") || "";
+    var alg = (header.alg || "HS256").toUpperCase();
+    var isAsym = /^(RS|ES)(256|384|512)$/.test(alg);
+    var storageKey = isAsym ? "jwt_verify_pubkey" : "jwt_verify_secret";
+    var secret = localStorage.getItem(storageKey) || "";
 
-    var html = '<div class="jwt-verify-row"><input id="jwt-verify-secret" class="crypto-input" type="text" placeholder="' + t("jwt.verifySecretPlaceholder") + '" value="' + escapeHtml(secret) + '" style="max-width:300px;font-family:monospace;font-size:0.8rem"><button id="jwt-verify-btn" class="jt-btn">' + t("jwt.verifyBtn") + '</button></div>';
+    var html = isAsym
+      ? '<div class="jwt-verify-row jwt-verify-row-col"><textarea id="jwt-verify-secret" class="b64-textarea" rows="4" placeholder="' + t("jwt.verifyPubkeyPlaceholder") + '" style="font-family:monospace;font-size:0.78rem;min-height:84px">' + escapeHtml(secret) + '</textarea><button id="jwt-verify-btn" class="jt-btn jt-btn-primary">' + t("jwt.verifyBtn") + ' (' + escapeHtml(alg) + ')</button></div>'
+      : '<div class="jwt-verify-row"><input id="jwt-verify-secret" class="crypto-input" type="text" placeholder="' + t("jwt.verifySecretPlaceholder") + '" value="' + escapeHtml(secret) + '" style="max-width:300px;font-family:monospace;font-size:0.8rem"><button id="jwt-verify-btn" class="jt-btn">' + t("jwt.verifyBtn") + '</button></div>';
     html += '<div id="jwt-verify-result" class="jwt-verify-result"></div>';
     container.innerHTML = html;
 
     document.getElementById("jwt-verify-secret").addEventListener("input", function () {
-      localStorage.setItem("jwt_verify_secret", this.value);
+      localStorage.setItem(storageKey, this.value);
     });
     document.getElementById("jwt-verify-btn").addEventListener("click", function () {
       doVerify(jwt, parts, header);
     });
   }
 
+  function decodeBase64UrlBytes(str) {
+    var s = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function parseSpkiPem(pem) {
+    var cleaned = String(pem || "")
+      .replace(/-----BEGIN PUBLIC KEY-----/g, "")
+      .replace(/-----END PUBLIC KEY-----/g, "")
+      .replace(/\s+/g, "");
+    var bin = atob(cleaned);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function pickJwk(raw, kid) {
+    var parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.keys)) {
+      if (kid) {
+        var found = parsed.keys.find(function (k) { return k.kid === kid; });
+        if (found) return found;
+      }
+      return parsed.keys[0];
+    }
+    return parsed;
+  }
+
+  async function verifySignature(jwt, keyInput) {
+    var parts = String(jwt || "").trim().split(".");
+    if (parts.length !== 3) throw new Error("Invalid JWT format");
+    var header = JSON.parse(base64UrlDecode(parts[0]));
+    var alg = (header.alg || "HS256").toUpperCase();
+    var enc = new TextEncoder();
+    var data = enc.encode(parts[0] + "." + parts[1]);
+    var sigBytes = decodeBase64UrlBytes(parts[2]);
+
+    var hmacHashes = { HS256: "SHA-256", HS384: "SHA-384", HS512: "SHA-512" };
+    if (hmacHashes[alg]) {
+      var hKey = await crypto.subtle.importKey("raw", enc.encode(keyInput), { name: "HMAC", hash: hmacHashes[alg] }, false, ["verify"]);
+      return crypto.subtle.verify("HMAC", hKey, sigBytes, data);
+    }
+
+    var rsaHashes = { RS256: "SHA-256", RS384: "SHA-384", RS512: "SHA-512" };
+    if (rsaHashes[alg]) {
+      var trimmedRsa = String(keyInput || "").trim();
+      var rsaAlg = { name: "RSASSA-PKCS1-v1_5", hash: rsaHashes[alg] };
+      var rsaKey = trimmedRsa.startsWith("{")
+        ? await crypto.subtle.importKey("jwk", pickJwk(trimmedRsa, header.kid), rsaAlg, false, ["verify"])
+        : await crypto.subtle.importKey("spki", parseSpkiPem(trimmedRsa), rsaAlg, false, ["verify"]);
+      return crypto.subtle.verify("RSASSA-PKCS1-v1_5", rsaKey, sigBytes, data);
+    }
+
+    var ecMap = {
+      ES256: { curve: "P-256", hash: "SHA-256" },
+      ES384: { curve: "P-384", hash: "SHA-384" },
+      ES512: { curve: "P-521", hash: "SHA-512" }
+    };
+    if (ecMap[alg]) {
+      var trimmedEc = String(keyInput || "").trim();
+      var spec = ecMap[alg];
+      var ecImportAlg = { name: "ECDSA", namedCurve: spec.curve };
+      var ecKey = trimmedEc.startsWith("{")
+        ? await crypto.subtle.importKey("jwk", pickJwk(trimmedEc, header.kid), ecImportAlg, false, ["verify"])
+        : await crypto.subtle.importKey("spki", parseSpkiPem(trimmedEc), ecImportAlg, false, ["verify"]);
+      return crypto.subtle.verify({ name: "ECDSA", hash: spec.hash }, ecKey, sigBytes, data);
+    }
+
+    throw new Error(t("jwt.unsupportedAlgo") + " " + alg);
+  }
+
   async function doVerify(jwt, parts, header) {
     var secret = document.getElementById("jwt-verify-secret").value;
     var resultEl = document.getElementById("jwt-verify-result");
-    if (!secret) { resultEl.innerHTML = '<span class="jwt-verify-fail">' + t("jwt.enterSecret") + '</span>'; return; }
-
-    var alg = (header.alg || "HS256").toUpperCase();
-    var hashMap = { "HS256": "SHA-256", "HS384": "SHA-384", "HS512": "SHA-512" };
-    var hash = hashMap[alg];
-    if (!hash) { resultEl.innerHTML = '<span class="jwt-verify-fail">' + t("jwt.unsupportedAlgo") + ' ' + escapeHtml(alg) + '</span>'; return; }
+    if (!secret.trim()) { resultEl.innerHTML = '<span class="jwt-verify-fail">' + t("jwt.enterSecret") + '</span>'; return; }
 
     try {
-      var enc = new TextEncoder();
-      var keyData = enc.encode(secret);
-      var key = await crypto.subtle.importKey("raw", keyData, { name: "HMAC", hash: hash }, false, ["sign", "verify"]);
-      var data = enc.encode(parts[0] + "." + parts[1]);
-      // base64url decode the signature
-      var sigStr = parts[2].replace(/-/g, "+").replace(/_/g, "/");
-      while (sigStr.length % 4) sigStr += "=";
-      var sigBytes = Uint8Array.from(atob(sigStr), function (c) { return c.charCodeAt(0); });
-      var valid = await crypto.subtle.verify("HMAC", key, sigBytes, data);
+      var valid = await verifySignature(jwt, secret);
       resultEl.innerHTML = valid
         ? '<span class="jwt-verify-ok">✅ ' + t("jwt.signatureValid") + '</span>'
         : '<span class="jwt-verify-fail">❌ ' + t("jwt.signatureInvalid") + '</span>';
@@ -362,22 +439,22 @@ var JwtTool = (function () {
 
   function buildRefTable() {
     var claims = [
-      ["iss", "Issuer", "签发者", "Issuer", '"https://auth.example.com"', "The entity that issued the JWT"],
-      ["sub", "Subject", "主题", "Subject", '"user@example.com"', "The subject/principal of the JWT"],
-      ["aud", "Audience", "接收方", "Audience", '"api.example.com"', "Intended recipient(s); string or array"],
-      ["exp", "Expiration", "过期时间", "Expiration", "1710000000", "Timestamp after which JWT is invalid"],
-      ["nbf", "Not Before", "生效时间", "Not Before", "1710000000", "Timestamp before which JWT is invalid"],
-      ["iat", "Issued At", "签发时间", "Issued At", "1710000000", "Timestamp when the JWT was created"],
-      ["jti", "JWT ID", "JWT 唯一标识", "JWT ID", '"abc123"', "Unique identifier to prevent replay"],
-      ["typ", "Type", "类型", "Type", '"JWT"', "Media type of the token (in header)"],
-      ["alg", "Algorithm", "算法", "Algorithm", '"HS256"', "Signing algorithm: HS256/HS384/HS512/RS256/ES256"],
-      ["kid", "Key ID", "密钥标识", "Key ID", '"2025-01"', "Which key was used to sign (in header)"],
+      ["iss", "Issuer", "签发者", "签发 JWT 的主体标识", '"https://auth.example.com"', "The entity that issued the JWT"],
+      ["sub", "Subject", "主题", "JWT 所面向的用户或主体", '"user@example.com"', "The subject/principal of the JWT"],
+      ["aud", "Audience", "接收方", "允许接收该令牌的服务（字符串或数组）", '"api.example.com"', "Intended recipient(s); string or array"],
+      ["exp", "Expiration", "过期时间", "令牌失效的 Unix 秒级时间戳", "1710000000", "Timestamp after which JWT is invalid"],
+      ["nbf", "Not Before", "生效时间", "在此时间戳之前令牌不生效", "1710000000", "Timestamp before which JWT is invalid"],
+      ["iat", "Issued At", "签发时间", "令牌签发时的 Unix 秒级时间戳", "1710000000", "Timestamp when the JWT was created"],
+      ["jti", "JWT ID", "JWT 唯一标识", "防止令牌重放的唯一 ID", '"abc123"', "Unique identifier to prevent replay"],
+      ["typ", "Type", "类型", "Header 中的令牌媒体类型", '"JWT"', "Media type of the token (in header)"],
+      ["alg", "Algorithm", "算法", "签名算法：HS256 / RS256 / ES256 等", '"HS256"', "Signing algorithm: HS256/HS384/HS512/RS256/ES256"],
+      ["kid", "Key ID", "密钥标识", "Header 中用于匹配公钥/JWKS 的密钥 ID", '"2025-01"', "Which key was used to sign (in header)"]
     ];
 
     var h = "";
     claims.forEach(function (c) {
       var name = currentLang() === "en" ? c[1] : c[2];
-      var desc = currentLang() === "en" ? c[5] : c[4];
+      var desc = currentLang() === "en" ? c[5] : c[3];
       h += '<tr data-search="' + c.join(" ").toLowerCase() + '"><td><code>' + c[0] + '</code> · ' + name + '</td><td>' + desc + '</td><td><code>' + escapeHtml(c[4]) + '</code></td></tr>';
     });
     return h;
@@ -387,5 +464,5 @@ var JwtTool = (function () {
     return (window.__locale && window.__locale.menu && window.__locale.menu.home === "首页") ? "zh" : "en";
   }
 
-  return { init: init };
+  return { init: init, verifySignature: verifySignature, buildRefTable: buildRefTable };
 })();

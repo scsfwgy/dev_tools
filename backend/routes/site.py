@@ -184,9 +184,9 @@ def build_schema(lang, tool_id, canonical, meta):
 def _related_links(lang, tool_id, subpage=None):
     related_tools = {
         "diff": ("format", "json", "text"),
-        "json": ("format", "diff", "base64", "jwt"),
-        "fileinfo": ("base64", "crypto", "converter"),
-        "base64": ("encoder", "fileinfo", "crypto"),
+        "json": ("format", "diff", "encoder", "jwt"),
+        "fileinfo": ("encoder", "crypto", "converter"),
+        "encoder": ("fileinfo", "crypto", "json"),
     }
     links = []
     for related_id in related_tools.get(tool_id, ()):
@@ -350,10 +350,31 @@ def home_tab(lang, home_tab):
     return render_spa(lang, None)
 
 
+MERGED_TOOL_REDIRECTS = {
+    "terminal": ("linux", "filetext"),
+    "chmod": ("linux", "chmod"),
+    "radix": ("unitconvert", "radix"),
+    "base64": ("encoder", "base64"),
+    "svg": ("image", "svg"),
+    "text-hash": ("fileinfo", "text-hash"),
+    "password": ("uuid", "password"),
+    "solid-color": ("color", "solid-color"),
+    "json-schema": ("json", "code"),
+    "md-table": ("markdown", "table"),
+}
+
+
 @site_bp.route("/<lang>/tool/<tool_id>")
 def tool_lang(lang, tool_id):
+    if lang not in app_settings.SUPPORTED_LANGS:
+        abort(404)
+    merged = MERGED_TOOL_REDIRECTS.get(tool_id)
+    if merged:
+        target_id, action = merged
+        query = f"?action={action}" if action else ""
+        return redirect(f"/{lang}/tool/{target_id}{query}", code=308)
     config = TOOL_REGISTRY.get(tool_id)
-    if lang not in app_settings.SUPPORTED_LANGS or not config:
+    if not config:
         abort(404)
     return render_spa(lang, tool_id, indexable=config["indexable"])
 
