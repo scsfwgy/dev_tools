@@ -343,12 +343,20 @@ var AndroidTool = (function () {
 
   var composeActiveCat = "all";
 
+  var QUICK_TASKS = new Map([
+    ["android-device", { page: "adb", tab: "adb", command: "设备连接" }],
+    ["android-crash", { page: "adb", tab: "adb", command: "抓取崩溃日志" }],
+    ["android-permissions", { page: "permissions", tab: "perm", command: "查看包详情" }]
+  ]);
+
   var alphaMode = "transparency"; // "transparency" | "opacity"
 
   function init(parent) {
+    var action = new URLSearchParams(location.search).get("action");
     parent.innerHTML =
       '<div class="android-tool">' +
       '  <div class="platform-version-note"><strong>' + t("android.versionBaseline") + '</strong><span>' + t("android.versionNote") + '</span></div>' +
+      buildQuickLinks(action) +
       '  <div class="b64-tabs">' +
       '    <button class="b64-tab active" data-atab="api">' + t("android.apiLevels") + '</button>' +
       '    <button class="b64-tab" data-atab="docs">' + t("android.docs") + '</button>' +
@@ -382,19 +390,40 @@ var AndroidTool = (function () {
     });
 
     // click row to copy command (ADB tab)
-    parent.addEventListener("click", function (e) {
+    parent.querySelector(".android-tool").addEventListener("click", function (e) {
       if (e.target.closest("a")) return;
       var el = e.target.closest("[data-copy]");
       if (!el) return;
       navigator.clipboard.writeText(el.dataset.copy).then(function () {
         showCopyToast("✓ " + t("android.copied"));
-      });
+      }).catch(function () { showCopyToast(t("localTools.copyFailed")); });
     });
 
     bindEvents();
     renderAlphaBody(); // ponytail: alpha table built dynamically, must render on init
+    var task = QUICK_TASKS.get(action);
     var requestedTab = { permissions: "perm", compose: "compose", adb: "adb", intent: "intent" }[window.__toolSubpage];
-    if (requestedTab) switchATab(requestedTab);
+    if (task) {
+      parent.querySelector("#atab-" + task.tab).insertAdjacentHTML("afterbegin", buildQuickTask(action, task));
+      switchATab(task.tab);
+    } else if (requestedTab) switchATab(requestedTab);
+  }
+
+  function buildQuickLinks(action) {
+    return '<nav class="reference-shortcuts" aria-label="' + t("android.quickTasks") + '">' +
+      Array.from(QUICK_TASKS, function ([key, task]) {
+        var current = action === key;
+        return '<a class="jt-btn' + (current ? ' jt-btn-primary' : '') + '" href="/' + currentLang() + '/android/' + task.page + '?action=' + key + '"' +
+          (current ? ' aria-current="page"' : '') + '>' + t("welcome.searchActions." + key + ".title") + '</a>';
+      }).join("") + '</nav>';
+  }
+
+  function buildQuickTask(action, task) {
+    var command = ADB_COMMANDS.find(function (row) { return row[0] === task.command; })[2];
+    return '<section class="reference-task"><h2>' + t("welcome.searchActions." + action + ".title") + '</h2>' +
+      '<p>' + t("android.taskGuidance." + action) + '</p><div class="reference-command">' +
+      '<code>' + escapeHtml(command) + '</code><button type="button" class="jt-btn" data-copy="' + escapeHtml(command) + '">' +
+      t("localTools.copy") + '</button></div></section>';
   }
 
   function switchATab(name) {

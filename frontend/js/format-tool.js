@@ -107,9 +107,14 @@ var FormatTool = (function () {
       if (!raw.trim()) { output.value = ""; setMsg("", false); return; }
       setMsg(t("format.loading"), false);
       var dialect = sqlDialect.value;
-      var formatting = lang === "sql"
-        ? import(window.__toolAssetUrl("/js/vendor/developer-tools/sql.mjs")).then(function (sql) { return sql.formatSql(raw, dialect); })
-        : ensureLoaded().then(function () { return formatWith(lang, raw); });
+      var formatting;
+      if (lang === "sql") {
+        formatting = import(window.__toolAssetUrl("/js/vendor/developer-tools/sql.mjs")).then(function (sql) { return sql.formatSql(raw, dialect); });
+      } else if (lang === "json") {
+        formatting = import(window.__toolAssetUrl("/js/json-editor.mjs")).then(function (json) { return json.formatJsonText(raw, true); });
+      } else {
+        formatting = ensureLoaded().then(function () { return formatWith(lang, raw); });
+      }
       formatting.then(function (formatted) {
         output.value = formatted;
         setMsg("✓ " + t("format.done"), false);
@@ -163,10 +168,6 @@ var FormatTool = (function () {
 
   function formatWith(lang, raw) {
     var prettier = window.prettier;
-    if (lang === "json") {
-      // ponytail: Prettier collapses short objects onto one line; JSON tools convention is full expand → use native stringify
-      return Promise.resolve(JSON.stringify(JSON.parse(raw), null, 2));
-    }
     if (lang === "xml") {
       // ponytail: no Prettier XML plugin for browser — use self-contained indent pretty-printer
       return Promise.resolve(prettyXml(raw));

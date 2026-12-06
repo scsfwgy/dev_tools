@@ -64,6 +64,8 @@ var QrcodeTool = (function () {
       '  </div>' +
       '</div>';
 
+    var action = new URLSearchParams(window.location.search).get("action");
+    switchTab(action === "qr-parse" ? "parse" : "generate");
     bindEvents();
     renderHistory();
   }

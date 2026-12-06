@@ -142,7 +142,7 @@ TOOLS = {
             "description": "在线 JSON 格式化、压缩、校验和树形查看工具，支持定位语法错误和按 JSON Schema 校验数据。",
             "keywords": "JSON格式化,JSON校验,JSON压缩,JSON Viewer,JSON Formatter,在线JSON工具",
             "intro": "粘贴 JSON 后即可格式化、压缩、校验语法并查看树形结构，适合接口调试、日志查看和配置文件整理。",
-            "features": ["JSON 格式化与压缩", "语法错误提示", "JSON Schema Draft-07 / 2020-12 校验", "树形层级查看", "JSON / CSV / YAML / XML 文本互转"],
+            "features": ["JSON 格式化与压缩，保留原始数字和转义", "语法错误提示", "JSON Schema Draft-07 / 2020-12 校验", "树内搜字段与复制 JSONPath", "JSON / CSV / YAML / XML 文本互转"],
             "faq": [
                 ("JSON 格式化会上传数据吗？", "不会，Tools24 的 JSON 工具在浏览器本地运行。"),
                 ("支持 JSON 压缩吗？", "支持，可以把格式化 JSON 压缩成单行。"),
@@ -154,7 +154,7 @@ TOOLS = {
             "description": "Format, compact and inspect JSON in your browser. Locate syntax errors and validate data against a JSON Schema.",
             "keywords": "JSON format checker,JSON formatter,JSON validator,test JSON online,JSON viewer,JSON compact",
             "intro": "Paste or test JSON online to check syntax, locate errors, format or compact the document, and inspect nested data in a tree view.",
-            "features": ["Format and compact JSON", "Syntax validation", "JSON Schema Draft-07 / 2020-12 validation", "Tree view", "Convert between JSON / CSV / YAML / XML"],
+            "features": ["Format and compact JSON while preserving number and escape spellings", "Syntax validation", "JSON Schema Draft-07 / 2020-12 validation", "Search tree fields and copy JSONPath", "Convert between JSON / CSV / YAML / XML"],
             "faq": [
                 ("How can I test whether JSON is valid online?", "Paste the JSON and choose Format or Validate. The checker reports syntax errors with their line and column when available."),
                 ("Does the JSON checker show the error location?", "Yes. Invalid JSON is reported with a line, column and nearby source context to help you fix it."),

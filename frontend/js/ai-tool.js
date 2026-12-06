@@ -2,6 +2,7 @@
 var AiTool = (function () {
   var activeProduct = "claude";
   var activeCategories = { claude: "all", codex: "all" };
+  var activeTask = null;
 
   function t(key) { return (window.__t && window.__t(key)) || key; }
   function currentLang() { return document.documentElement.lang.toLowerCase().indexOf("en") === 0 ? "en" : "zh"; }
@@ -129,6 +130,11 @@ var AiTool = (function () {
     { key:"plugins", claudeZh:"claude plugin ... / /plugin", claudeEn:"claude plugin ... / /plugin", codexZh:"codex plugin ...", codexEn:"codex plugin ..." },
   ];
 
+  var QUICK_TASKS = new Map([
+    ["ai-resume", { claude: "claude -c", codex: "codex resume --last" }],
+    ["ai-config", { claude: "claude doctor", codex: "codex doctor" }]
+  ]);
+
   function buildLinks(product) {
     var html = '<div class="at-doc-refs"><span>' + t("ai.verified") + ': ' + escapeHtml(product.version) + ' · ' + product.verified + '</span>';
     product.links.forEach(function (link) {
@@ -169,7 +175,28 @@ var AiTool = (function () {
       var codexValue = text(row, "codex");
       return '<tr><td>' + t("ai.compare." + row.key) + '</td><td data-copy="' + escapeHtml(claudeValue) + '"><code>' + escapeHtml(claudeValue) + '</code></td><td data-copy="' + escapeHtml(codexValue) + '"><code>' + escapeHtml(codexValue) + '</code></td></tr>';
     }).join('');
-    return '<div class="at-doc-refs">' + t("ai.compareHint") + '</div><div class="at-table-wrap"><table class="at-table"><thead><tr><th>' + t("ai.scenario") + '</th><th>Claude Code</th><th>Codex</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    return (activeTask ? buildQuickTask(activeTask) : '') + '<div class="at-doc-refs">' + t("ai.compareHint") + '</div><div class="at-table-wrap"><table class="at-table"><thead><tr><th>' + t("ai.scenario") + '</th><th>Claude Code</th><th>Codex</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function buildQuickTask(action) {
+    var commands = QUICK_TASKS.get(action);
+    return '<section class="reference-task"><h2>' + t("welcome.searchActions." + action + ".title") + '</h2><div class="local-tool-fields">' +
+      Object.entries(commands).map(function ([productId, command]) {
+        var product = PRODUCTS[productId];
+        var entry = product.commands.find(function (item) { return item.command === command; });
+        return '<section><h3>' + t(product.labelKey) + '</h3>' + buildLinks(product) + '<p>' + escapeHtml(text(entry, "desc")) + '</p>' +
+          '<div class="reference-command"><code>' + escapeHtml(command) + '</code>' +
+          '<button type="button" class="jt-btn" data-copy="' + escapeHtml(command) + '">' + t("localTools.copy") + '</button></div></section>';
+      }).join("") + '</div></section>';
+  }
+
+  function buildQuickLinks() {
+    return '<nav class="reference-shortcuts" aria-label="' + t("ai.quickTasks") + '">' +
+      Array.from(QUICK_TASKS.keys(), function (key) {
+        var current = activeTask === key;
+        return '<a class="jt-btn' + (current ? ' jt-btn-primary' : '') + '" href="?action=' + key + '"' +
+          (current ? ' aria-current="page"' : '') + '>' + t("welcome.searchActions." + key + ".title") + '</a>';
+      }).join("") + '</nav>';
   }
 
   function renderBody() {
@@ -193,10 +220,13 @@ var AiTool = (function () {
   }
 
   function init(parent) {
-    parent.innerHTML = '<div class="b64-tool"><div class="b64-tabs">' +
-      '<button class="b64-tab active" data-ai-product="claude">' + t("ai.claudeCode") + '</button>' +
+    var action = new URLSearchParams(location.search).get("action");
+    activeTask = QUICK_TASKS.has(action) ? action : null;
+    activeProduct = activeTask ? "compare" : "claude";
+    parent.innerHTML = '<div class="b64-tool">' + buildQuickLinks() + '<div class="b64-tabs">' +
+      '<button class="b64-tab' + (activeTask ? '' : ' active') + '" data-ai-product="claude">' + t("ai.claudeCode") + '</button>' +
       '<button class="b64-tab" data-ai-product="codex">' + t("ai.codex") + '</button>' +
-      '<button class="b64-tab" data-ai-product="compare">' + t("ai.comparison") + '</button></div><div id="ai-body" class="android-section"></div></div>';
+      '<button class="b64-tab' + (activeTask ? ' active' : '') + '" data-ai-product="compare">' + t("ai.comparison") + '</button></div><div id="ai-body" class="android-section"></div></div>';
     parent.querySelectorAll(".b64-tab[data-ai-product]").forEach(function (button) {
       button.addEventListener("click", function () {
         activeProduct = this.dataset.aiProduct;
@@ -206,11 +236,12 @@ var AiTool = (function () {
         renderBody();
       });
     });
-    parent.addEventListener("click", function (event) {
+    parent.querySelector(".b64-tool").addEventListener("click", function (event) {
       if (event.target.closest("a")) return;
       var copyTarget = event.target.closest("[data-copy]");
       if (!copyTarget) return;
-      navigator.clipboard.writeText(copyTarget.dataset.copy).then(function () { showCopyToast("✓ " + t("ai.copied")); });
+      navigator.clipboard.writeText(copyTarget.dataset.copy).then(function () { showCopyToast("✓ " + t("ai.copied")); })
+        .catch(function () { showCopyToast(t("localTools.copyFailed")); });
     });
     renderBody();
   }

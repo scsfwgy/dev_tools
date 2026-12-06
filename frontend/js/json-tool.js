@@ -4,6 +4,11 @@ var JsonTool = (function () {
   var viewMode = "edit";
   var foldModel = {};
   var folded = {};
+  var formatRequest = 0;
+  var buildFieldIndex;
+  var fieldIndex;
+  var fieldMatches = [];
+  var activeField = -1;
   var convertRatio = 0.5;
   var compareRatio = 0.5;
   var convertTimer = null;
@@ -32,7 +37,7 @@ var JsonTool = (function () {
 
   function init(parent) {
     parent.innerHTML =
-      '<div class="json-tool json-tool-single">' +
+      '<div class="json-tool json-tool-single" data-clarity-mask="true">' +
       '  <div class="b64-tabs" role="tablist" aria-label="' + t("json.tabGroup") + '">' +
       '    <button id="jt-tab-format" class="b64-tab active" type="button" role="tab" aria-selected="true" aria-controls="jt-pane-format">' + t("json.format") + '</button>' +
       '    <button id="jt-tab-compare" class="b64-tab" type="button" role="tab" aria-selected="false" aria-controls="jt-pane-compare">' + t("json.compare") + '</button>' +
@@ -54,6 +59,13 @@ var JsonTool = (function () {
       '    <div id="jt-edit-shell" class="jt-editor-wrap json-editor-single">' +
       '      <pre id="jt-line-numbers" class="jt-line-numbers" aria-hidden="true">1</pre>' +
       '      <textarea id="jt-editor" class="jt-editor" spellcheck="false" placeholder="' + t("json.placeholder") + '" aria-label="' + t("json.placeholder") + '"></textarea>' +
+      '    </div>' +
+      '    <div id="jt-field-toolbar" class="json-toolbar jt-field-toolbar hidden">' +
+      '      <input id="jt-field-search" class="search-input" type="search" autocomplete="off" aria-label="' + t("json.fieldSearch") + '" placeholder="' + t("json.fieldSearch") + '">' +
+      '      <button id="jt-field-prev" class="jt-btn" type="button" aria-label="' + t("json.previousField") + '" disabled>↑</button>' +
+      '      <button id="jt-field-next" class="jt-btn" type="button" aria-label="' + t("json.nextField") + '" disabled>↓</button>' +
+      '      <button id="jt-copy-path" class="jt-btn" type="button" disabled>' + t("json.copyPath") + '</button>' +
+      '      <span id="jt-field-status" class="jt-msg" role="status"></span><code id="jt-field-path"></code>' +
       '    </div>' +
       '    <div id="jt-view" class="jt-view json-editor-single hidden" tabindex="0" role="region" aria-label="' + t("json.foldedView") + '">' +
       '      <div id="jt-view-gutter" class="jt-view-gutter" aria-hidden="true"></div>' +
@@ -126,6 +138,19 @@ var JsonTool = (function () {
     document.getElementById("jt-collapse-all").addEventListener("click", collapseAll);
     document.getElementById("jt-edit").addEventListener("click", function () { showEditor(true); });
     document.getElementById("jt-copy").addEventListener("click", copyJson);
+    document.getElementById("jt-field-search").addEventListener("input", searchFields);
+    document.getElementById("jt-field-search").addEventListener("keydown", function (event) {
+      if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) {
+        event.preventDefault();
+        selectField(activeField + (event.shiftKey ? -1 : 1));
+      }
+    });
+    document.getElementById("jt-field-prev").addEventListener("click", function () { selectField(activeField - 1); });
+    document.getElementById("jt-field-next").addEventListener("click", function () { selectField(activeField + 1); });
+    document.getElementById("jt-copy-path").addEventListener("click", function () {
+      var field = fieldMatches[activeField];
+      if (field) copyText(field.path, "json.pathCopied");
+    });
     document.getElementById("jt-clear").addEventListener("click", clearJson);
     document.getElementById("jt-example").addEventListener("change", loadExample);
     editor.addEventListener("keydown", function (event) {
@@ -209,43 +234,42 @@ var JsonTool = (function () {
 
   function currentJsonText() { return editor ? editor.value : ""; }
 
-  function parseEditor() {
-    var raw = currentJsonText();
-    if (!raw.trim()) {
-      setMsg("", false);
-      return null;
-    }
+  async function rewriteJson(pretty) {
+    var request = ++formatRequest;
+    var input = editor;
+    var raw = input.value;
+    if (!raw.trim()) { setMsg("", false); return; }
+    var json;
     try {
-      return JSON.parse(raw);
-    } catch (error) {
-      showJsonError(error, raw);
-      return undefined;
+      json = await import(window.__toolAssetUrl("/js/json-editor.mjs"));
+    } catch (_) {
+      if (request === formatRequest && input.isConnected) setMsg("✗ " + t("toolHeader.resourceLoadFailed"), true);
+      return;
     }
-  }
-
-  function formatJson() {
-    var value = parseEditor();
-    if (value === null || value === undefined) return;
-    var formatted = JSON.stringify(value, null, 2);
-    editor.value = formatted;
+    if (request !== formatRequest || !input.isConnected || input.value !== raw) return;
+    try {
+      input.value = json.formatJsonText(raw, pretty);
+    } catch (error) { showJsonError(error, raw); return; }
+    if (pretty) showViewer(input.value, json.indexJsonFields);
+    else showEditor(false);
     updateLineNumbers(editor, lineNumbers);
-    showViewer(formatted);
-    setMsg("✓ " + t("json.valid"), false);
+    setMsg("✓ " + t(pretty ? "json.valid" : "json.compacted"), false);
   }
 
-  function compactJson() {
-    var value = parseEditor();
-    if (value === null || value === undefined) return;
-    editor.value = JSON.stringify(value);
-    showEditor(false);
-    updateLineNumbers(editor, lineNumbers);
-    setMsg("✓ " + t("json.compacted"), false);
-  }
+  function formatJson() { return rewriteJson(true); }
+  function compactJson() { return rewriteJson(false); }
 
-  function showViewer(text) {
+  function showViewer(text, indexFields) {
     viewMode = "view";
     foldModel = computeFoldModel(text);
     folded = {};
+    buildFieldIndex = indexFields;
+    fieldIndex = null;
+    fieldMatches = [];
+    activeField = -1;
+    document.getElementById("jt-field-search").value = "";
+    updateFieldControls();
+    document.getElementById("jt-field-toolbar").classList.remove("hidden");
     document.getElementById("jt-edit-shell").classList.add("hidden");
     viewer.classList.remove("hidden");
     updateViewControls();
@@ -255,11 +279,56 @@ var JsonTool = (function () {
 
   function showEditor(focus) {
     viewMode = "edit";
+    document.getElementById("jt-field-toolbar").classList.add("hidden");
     viewer.classList.add("hidden");
     document.getElementById("jt-edit-shell").classList.remove("hidden");
     updateViewControls();
     updateLineNumbers(editor, lineNumbers);
     if (focus) editor.focus();
+  }
+
+  function searchFields() {
+    var query = document.getElementById("jt-field-search").value.trim().toLowerCase();
+    if (query && fieldIndex === null) {
+      try { fieldIndex = buildFieldIndex(currentJsonText()); }
+      catch (_) { fieldIndex = []; }
+    }
+    fieldMatches = query ? fieldIndex.filter(function (field) { return field.name.includes(query); }) : [];
+    selectField(0);
+  }
+
+  function selectField(index) {
+    var count = fieldMatches.length;
+    activeField = count ? (index + count) % count : -1;
+    var field = fieldMatches[activeField];
+    var unfolded = false;
+    if (field) {
+      Object.keys(folded).forEach(function (line) {
+        if (Number(line) < field.line && field.line <= foldModel[line].end) {
+          delete folded[line];
+          unfolded = true;
+        }
+      });
+    }
+    updateFieldControls();
+    if (unfolded) renderViewer();
+    else viewerCode.querySelector(".is-field-match")?.classList.remove("is-field-match");
+    if (!field) return;
+    var match = viewerCode.querySelector('.jt-code-line[data-line="' + field.line + '"]');
+    match?.classList.add("is-field-match");
+    match?.scrollIntoView({ block: "nearest" });
+  }
+
+  function updateFieldControls() {
+    var field = fieldMatches[activeField];
+    var count = fieldMatches.length;
+    document.getElementById("jt-field-prev").disabled = count < 2;
+    document.getElementById("jt-field-next").disabled = count < 2;
+    document.getElementById("jt-copy-path").disabled = !field;
+    document.getElementById("jt-field-path").textContent = field ? field.path : "";
+    document.getElementById("jt-field-status").textContent = field
+      ? t("json.fieldPosition").replace("{index}", activeField + 1).replace("{count}", count)
+      : (document.getElementById("jt-field-search").value.trim() ? t("json.noFields") : "");
   }
 
   function updateViewControls() {
@@ -271,6 +340,7 @@ var JsonTool = (function () {
 
   function renderViewer() {
     var lines = currentJsonText().split("\n");
+    var selected = fieldMatches[activeField];
     viewerGutter.innerHTML = "";
     viewerCode.innerHTML = "";
     for (var index = 0; index < lines.length; index++) {
@@ -296,7 +366,7 @@ var JsonTool = (function () {
       viewerGutter.appendChild(gutterRow);
 
       var codeRow = document.createElement("div");
-      codeRow.className = "jt-code-line" + (hidden ? " hidden" : "") + (folded[index] ? " is-collapsed" : "");
+      codeRow.className = "jt-code-line" + (hidden ? " hidden" : "") + (folded[index] ? " is-collapsed" : "") + (selected?.line === index ? " is-field-match" : "");
       codeRow.dataset.line = String(index);
       if (folded[index]) codeRow.dataset.preview = " … " + (foldModel[index].isArray ? "]" : "}");
       codeRow.innerHTML = highlightJsonLine(lines[index]);
@@ -400,10 +470,13 @@ var JsonTool = (function () {
 
   function copyJson() {
     var value = currentJsonText();
-    if (!value) return;
+    if (value) copyText(value, "json.copied");
+  }
+
+  function copyText(value, key) {
     navigator.clipboard.writeText(value).then(function () {
-      showCopyToast(t("json.copied"));
-      setMsg("✓ " + t("json.copied"), false);
+      showCopyToast(t(key));
+      setMsg("✓ " + t(key), false);
     }).catch(function () {
       setMsg("✗ " + t("json.copyFailed"), true);
     });
@@ -508,6 +581,7 @@ var JsonTool = (function () {
     var runId = ++compareRunId;
     var leftEl = document.getElementById("jc-left");
     var rightEl = document.getElementById("jc-right");
+    if (!leftEl || !rightEl) return;
     var left = leftEl.value;
     var right = rightEl.value;
     var leftValid = jsonValidity(left);
@@ -525,7 +599,7 @@ var JsonTool = (function () {
       setCompareMsg("✗ " + invalidLabel, true);
     }
     ensureDiffTool().then(function () {
-      if (runId !== compareRunId) return;
+      if (runId !== compareRunId || !leftEl.isConnected) return;
       var result = window.DiffTool.compareStatuses(left, right);
       if (!result) {
         renderCompareHl(compareLeftHl, left, null);
@@ -539,7 +613,7 @@ var JsonTool = (function () {
         setCompareMsg(result.added || result.removed ? t("json.compareDifferent") : "✓ " + t("json.compareSame"), false);
       }
     }).catch(function (error) {
-      if (runId === compareRunId) setCompareMsg("✗ " + (error.message || error), true);
+      if (runId === compareRunId && leftEl.isConnected) setCompareMsg("✗ " + (error.message || error), true);
     });
   }
 

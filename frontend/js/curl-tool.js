@@ -41,7 +41,7 @@ var CurlTool = (function () {
 
   function init(parent) {
     parent.innerHTML =
-      '<div class="b64-tool">' +
+      '<div class="b64-tool" data-clarity-mask="true">' +
       '  <div class="b64-tabs">' +
       '    <button id="curl-tab-builder" class="b64-tab active">' + t("curl.builder") + '</button>' +
       '    <button id="curl-tab-examples" class="b64-tab">' + t("curl.examples") + '</button>' +
@@ -74,8 +74,7 @@ var CurlTool = (function () {
       '      </div>' +
       '      <div class="curl-form-row">' +
       '        <button id="curl-build-btn" class="jt-btn jt-btn-primary">' + t("curl.build") + '</button>' +
-      '        <button id="curl-copy-btn" class="jt-btn">' + t("curl.copyCmd") + '</button>' +
-      '        <button id="curl-run-btn" class="jt-btn">' + t("curl.tryIt") + '</button>' +
+      '        <button id="curl-copy-btn" class="jt-btn">' + t("curl.copyToTerminal") + '</button>' +
       '      </div>' +
       '      <div class="curl-form-row" style="margin-top:12px">' +
       '        <textarea id="curl-output-cmd" class="b64-textarea" readonly placeholder="' + t("curl.curlPlaceholder") + '" style="font-family:SF Mono,monospace;min-height:80px;resize:vertical"></textarea>' +
@@ -95,8 +94,9 @@ var CurlTool = (function () {
       // ── convert ──
       '  <div id="curl-pane-convert" class="b64-pane hidden">' +
       '    <div class="curl-convert-wrap">' +
+      '      <p class="tool-intro">' + t("curl.convertIntro") + '</p>' +
       '      <div class="curl-form-row">' +
-      '        <textarea id="curl-convert-input" class="b64-textarea" placeholder="curl -X POST https://api.example.com -H ‘Content-Type: application/json’ -d ‘{“key”:“value”}’" style="height:80px;min-height:80px"></textarea>' +
+      '        <textarea id="curl-convert-input" class="b64-textarea" spellcheck="false" placeholder="' + t("curl.convertInput") + '" style="height:80px;min-height:80px"></textarea>' +
       '      </div>' +
       '      <div class="curl-form-row">' +
       '        <select id="curl-convert-lang" class="settings-select" style="width:auto">' +
@@ -107,7 +107,8 @@ var CurlTool = (function () {
       '          <option value="kotlin">Kotlin (OkHttp)</option>' +
       '        </select>' +
       '        <button id="curl-convert-btn" class="jt-btn jt-btn-primary">' + t("curl.convert") + '</button>' +
-      '        <button id="curl-convert-copy" class="jt-btn">' + t("curl.copyCmd") + '</button>' +
+      '        <button id="curl-convert-copy" class="jt-btn" disabled>' + t("curl.copyCode") + '</button>' +
+      '        <span id="curl-convert-status" class="jt-msg" role="status"></span>' +
       '      </div>' +
       '      <div class="curl-form-row" style="margin-top:12px">' +
       '        <textarea id="curl-convert-output" class="b64-textarea" readonly placeholder="' + t("curl.convertPlaceholder") + '" style="height:200px;min-height:200px;font-family:SF Mono,monospace"></textarea>' +
@@ -116,7 +117,7 @@ var CurlTool = (function () {
       '  </div>' +
       '</div>';
 
-    switchTab("builder");
+    switchTab(new URLSearchParams(location.search).get("action") === "curl-convert" ? "convert" : "builder");
     bindEvents();
     renderExamples();
   }
@@ -136,13 +137,11 @@ var CurlTool = (function () {
     document.getElementById("curl-tab-examples").addEventListener("click", function () { switchTab("examples"); });
     document.getElementById("curl-tab-convert").addEventListener("click", function () { switchTab("convert"); });
     document.getElementById("curl-build-btn").addEventListener("click", buildCurl);
-    document.getElementById("curl-copy-btn").addEventListener("click", copyCmd);
-    document.getElementById("curl-run-btn").addEventListener("click", tryCurl);
+    document.getElementById("curl-copy-btn").addEventListener("click", function () { copyOutput("curl-output-cmd"); });
     document.getElementById("curl-convert-btn").addEventListener("click", convertCurl);
-    document.getElementById("curl-convert-copy").addEventListener("click", function () {
-      var v = document.getElementById("curl-convert-output").value;
-      if (v) { navigator.clipboard.writeText(v); showCopyToast(); }
-    });
+    document.getElementById("curl-convert-copy").addEventListener("click", function () { copyOutput("curl-convert-output"); });
+    document.getElementById("curl-convert-input").addEventListener("input", clearConversion);
+    document.getElementById("curl-convert-lang").addEventListener("change", clearConversion);
     bindSearch("curl-search-examples", "#curl-examples-body tr", function (tr, q) {
       tr.style.display = q && !tr.textContent.toLowerCase().includes(q) ? "none" : "";
     });
@@ -178,13 +177,13 @@ var CurlTool = (function () {
     if (headers) {
       headers.split("\n").forEach(function (line) {
         line = line.trim();
-        if (line) parts.push("-H '" + line + "'");
+        if (line) parts.push("-H " + quoteShell(line));
       });
     }
 
-    var body = document.getElementById("curl-body").value.trim();
+    var body = document.getElementById("curl-body").value;
     if (body && method !== "GET" && method !== "HEAD") {
-      parts.push("-d '" + body.replace(/'/g, "'\\''") + "'");
+      parts.push("--data-raw " + quoteShell(body));
     }
 
     if (document.getElementById("curl-opt-verbose").checked) parts.push("-v");
@@ -192,20 +191,21 @@ var CurlTool = (function () {
     if (document.getElementById("curl-opt-location").checked) parts.push("-L");
     if (document.getElementById("curl-opt-insecure").checked) parts.push("-k");
 
-    parts.push("'" + url + "'");
+    parts.push(quoteShell(url));
     document.getElementById("curl-output-cmd").value = parts.join(" \\\n  ");
   }
 
-  function copyCmd() {
-    var v = document.getElementById("curl-output-cmd").value;
-    if (v) { navigator.clipboard.writeText(v.replace(/ \\\n  /g, " ")); showCopyToast(); }
+  function quoteShell(value) {
+    return "'" + value.replace(/'/g, "'\\''") + "'";
   }
 
-  function tryCurl() {
-    var cmd = document.getElementById("curl-output-cmd").value.replace(/ \\\n  /g, " ");
-    if (!cmd) return;
-    navigator.clipboard.writeText(cmd);
-    showCopyToast();
+  async function copyOutput(id) {
+    var value = document.getElementById(id).value;
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      showCopyToast(t("localTools.copied"));
+    } catch (_) { showCopyToast(t("localTools.copyFailed")); }
   }
 
   // ═══ Examples ═══
@@ -293,100 +293,43 @@ var CurlTool = (function () {
 
   // ═══ Curl → Code ═══
 
-  function parseCurl(cmd) {
-    var parsed = { method: "GET", url: "", headers: {}, body: "" };
-    var flat = cmd.replace(/\\\n/g, " ").replace(/\s+/g, " ").trim();
-
-    var urlMatch = flat.match(/'([^']+)'/g);
-    if (urlMatch) {
-      parsed.url = urlMatch[urlMatch.length - 1].replace(/'/g, "");
-      flat = flat.replace(/'[^']+'/g, "");
-    } else {
-      var parts = flat.split(" ");
-      parsed.url = parts[parts.length - 1];
-      flat = parts.slice(0, -1).join(" ");
-    }
-
-    var m = flat.match(/-X\s+(\w+)/i);
-    if (m) parsed.method = m[1].toUpperCase();
-
-    var hRe = /-H\s+'([^']+)'/g, hm;
-    while ((hm = hRe.exec(cmd.replace(/\\\n/g, " "))) !== null) {
-      var colon = hm[1].indexOf(": ");
-      if (colon > 0) parsed.headers[hm[1].substring(0, colon)] = hm[1].substring(colon + 2);
-    }
-
-    var bm = cmd.match(/-d\s+'([^']+)'/);
-    if (bm) parsed.body = bm[1];
-
-    return parsed;
+  function clearConversion() {
+    document.getElementById("curl-convert-output").value = "";
+    document.getElementById("curl-convert-copy").disabled = true;
+    setConvertStatus("");
   }
 
-  function convertCurl() {
-    var input = document.getElementById("curl-convert-input").value.trim();
-    var output = document.getElementById("curl-convert-output");
-    if (!input) { output.value = ""; return; }
+  function setConvertStatus(message, failed) {
+    var status = document.getElementById("curl-convert-status");
+    status.textContent = message;
+    status.className = "jt-msg" + (failed ? " jt-msg-error" : "");
+  }
 
+  async function convertCurl() {
+    var input = document.getElementById("curl-convert-input");
+    var lang = document.getElementById("curl-convert-lang");
+    var raw = input.value;
+    var target = lang.value;
+    clearConversion();
+    if (!raw.trim()) return;
+    var module;
     try {
-      var p = parseCurl(input);
-      var lang = document.getElementById("curl-convert-lang").value;
-      var result = "";
-      var headersArr = Object.keys(p.headers);
-
-      if (lang === "python") {
-        result = "import requests\n\nurl = " + quote(p.url) + "\n";
-        if (headersArr.length) {
-          result += "headers = {\n";
-          headersArr.forEach(function (k) { result += "    " + quote(k) + ": " + quote(p.headers[k]) + ",\n"; });
-          result += "}\n";
-        }
-        if (p.body) result += "data = " + quote(p.body) + "\n";
-        result += "\nresponse = requests." + p.method.toLowerCase() + "(url";
-        if (headersArr.length) result += ", headers=headers";
-        if (p.body) result += ", data=data";
-        result += ")\nprint(response.json())";
-      } else if (lang === "js") {
-        result = "const url = " + quote(p.url) + ";\n\nconst options = {\n  method: " + quote(p.method) + ",\n";
-        if (headersArr.length) {
-          result += "  headers: {\n";
-          headersArr.forEach(function (k) { result += "    " + quote(k) + ": " + quote(p.headers[k]) + ",\n"; });
-          result += "  },\n";
-        }
-        if (p.body) result += "  body: " + quote(p.body) + ",\n";
-        result += "};\n\nfetch(url, options)\n  .then(res => res.json())\n  .then(data => console.log(data));";
-      } else if (lang === "go") {
-        result = 'package main\n\nimport (\n\t"bytes"\n\t"io"\n\t"net/http"\n)\n\nfunc main() {\n';
-        if (p.body) result += '\tbody := bytes.NewBufferString(' + quote(p.body) + ')\n';
-        result += '\treq, _ := http.NewRequest(' + quote(p.method) + ', ' + quote(p.url) + ', ';
-        result += p.body ? 'body)' : 'nil)';
-        result += '\n';
-        headersArr.forEach(function (k) { result += '\treq.Header.Set(' + quote(k) + ', ' + quote(p.headers[k]) + ')\n'; });
-        result += '\tresp, _ := http.DefaultClient.Do(req)\n\tdefer resp.Body.Close()\n\t_, _ = io.ReadAll(resp.Body)\n}';
-      } else if (lang === "java") {
-        result = 'import okhttp3.*;\n\nOkHttpClient client = new OkHttpClient();\n\n';
-        if (p.body) result += 'RequestBody body = RequestBody.create(MediaType.parse("application/json"), ' + quote(p.body) + ');\n\n';
-        result += 'Request request = new Request.Builder()\n    .url(' + quote(p.url) + ')\n    .' + p.method.toLowerCase() + '(' + (p.body ? 'body' : '') + ')\n';
-        headersArr.forEach(function (k) { result += '    .addHeader(' + quote(k) + ', ' + quote(p.headers[k]) + ')\n'; });
-        result += '    .build();\n\nResponse response = client.newCall(request).execute();\nString body = response.body().string();';
-      } else if (lang === "kotlin") {
-        result = 'import okhttp3.*\n\nval client = OkHttpClient()\n\n';
-        if (p.body) result += 'val body = RequestBody.create(MediaType.parse("application/json"), ' + quote(p.body) + ')\n\n';
-        result += 'val request = Request.Builder()\n    .url(' + quote(p.url) + ')\n    .' + p.method.toLowerCase() + '(' + (p.body ? 'body' : '') + ')\n';
-        headersArr.forEach(function (k) { result += '    .addHeader(' + quote(k) + ', ' + quote(p.headers[k]) + ')\n'; });
-        result += '    .build()\n\nval response = client.newCall(request).execute()\nval body = response.body?.string()';
-      }
-
-      output.value = result;
-    } catch (e) {
-      output.value = "// Error: " + (e.message || e);
+      module = await import(window.__toolAssetUrl("/js/curl-command.mjs"));
+    } catch (_) {
+      if (input.isConnected && input.value === raw && lang.value === target) setConvertStatus(t("toolHeader.resourceLoadFailed"), true);
+      return;
     }
-  }
-
-  // ── helpers ──
-
-  function quote(s) {
-    s = s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-    return JSON.stringify(s);
+    if (!input.isConnected || input.value !== raw || lang.value !== target) return;
+    try {
+      var output = module.renderCurlCode(module.parseCurlCommand(raw), target);
+      document.getElementById("curl-convert-output").value = output;
+      document.getElementById("curl-convert-copy").disabled = false;
+      setConvertStatus(t("curl.convertDone"));
+    } catch (error) {
+      var key = "curl.errors." + error.message;
+      var message = t(key);
+      setConvertStatus(message === key ? t("curl.errors.syntax") : message, true);
+    }
   }
 
   function escapeHtml(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }

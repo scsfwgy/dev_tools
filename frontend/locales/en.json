@@ -102,6 +102,14 @@
     "searchLabel": "Search tools or actions",
     "searchPlaceholder": "Search tools or actions, e.g. dedupe, CSV to Excel…",
     "searchActions": {
+      "qr-generate": {"title": "QR Code Generator", "aliases": ["QR", "QR Code", "QR generator", "generate QR code", "二维码", "生成二维码", "二维码生成"]},
+      "qr-parse": {"title": "QR Code Decoder", "aliases": ["QR", "QR Code", "QR scanner", "QR decoder", "scan QR code", "decode QR code", "二维码", "解析二维码", "二维码解析", "扫码"]},
+      "curl-convert": {"title": "Convert cURL to code", "aliases": ["cURL to code", "cURL to Python", "cURL to fetch", "cURL to JS", "cURL to Go", "cURL to Java", "cURL to Kotlin"]},
+      "android-device": {"title": "Troubleshoot Android device detection", "aliases": ["Android device not detected", "ADB device not found", "ADB unauthorized", "ADB offline"]},
+      "android-crash": {"title": "Capture Android crash logs", "aliases": ["Android crash log", "capture crash logs", "adb logcat"]},
+      "android-permissions": {"title": "Troubleshoot Android permissions", "aliases": ["Android permissions", "Android permission denied", "check app permissions"]},
+      "ai-resume": {"title": "Resume an AI session", "aliases": ["resume session", "resume an AI session", "continue session", "resume Codex session", "resume Claude session"]},
+      "ai-config": {"title": "Check AI installation and configuration", "aliases": ["check AI config", "view configuration", "Codex configuration", "Claude Code configuration", "codex doctor", "claude doctor"]},
       "format-sql": {"title": "SQL Formatter", "aliases": ["SQL", "format SQL", "SQL formatting", "beautify SQL"]},
       "json-schema": {"title": "JSON Schema Validator", "aliases": ["validate JSON Schema", "JSON Schema validation", "validate JSON fields"]},
       "dedupe": { "title": "Remove duplicate lines", "aliases": ["dedupe", "deduplicate lines", "remove duplicates", "unique lines"] },
@@ -135,6 +143,11 @@
       "local": "Local",
       "hybrid": "Hybrid",
       "server": "Cloud"
+    },
+    "toolAliases": {
+      "android": ["安卓", "安卓开发", "Android development"],
+      "ios": ["苹果", "苹果开发", "Apple", "iPhone", "iPad"],
+      "qrcode": ["QR", "QR Code", "QR generator", "generate QR code", "QR scanner", "decode QR code", "二维码", "二维码生成", "生成二维码", "二维码解析", "解析二维码", "识别二维码", "扫码"]
     },
     "toolHints": {
       "text-hash": "Compute SHA-256, SHA-384 and SHA-512 text hashes and check HMAC signatures",
@@ -617,6 +630,13 @@
     "invalid": "Invalid expression"
   },
   "json": {
+    "fieldSearch": "Search field names",
+    "previousField": "Previous match",
+    "nextField": "Next match",
+    "copyPath": "Copy JSONPath",
+    "pathCopied": "JSONPath copied",
+    "fieldPosition": "Match {index} of {count}",
+    "noFields": "No matching fields",
     "format": "Format",
     "convert": "Convert",
     "formatBtn": "Format",
@@ -1357,6 +1377,8 @@
     }
   },
   "android": {
+    "quickTasks": "Common Android debugging tasks",
+    "taskGuidance": {"android-device": "Run the command below with your phone connected. If you see unauthorized, unlock it and approve USB debugging, then list devices again.", "android-crash": "Reproduce the crash, then read the crash buffer with the command below. Locate your app package and inspect its exception stack trace.", "android-permissions": "Replace com.example.app with your app's package name to inspect requested and granted permissions. Use the table below to look up a permission."},
     "versionBaseline": "targetSdk 35 · minSdk varies by feature", "versionNote": "Updated 2026-07-11 · Android 13+ notification/media permissions and Android 14+ behavior changes are called out where relevant.", "filterAll": "All APIs", "filterCurrent": "API 23+ supported", "filterLegacy": "Legacy / deprecated baseline", "legacyBaseline": "Legacy baseline", "permissionVersionNote": "Android 13+: notification and granular media permissions. Android 14+: selected photos access and foreground-service type restrictions. Request permissions only at the point of use.", "adbCommonOutput": "Common output:", "adbTroubleshooting": "unauthorized → confirm the RSA prompt; offline → reconnect or restart adb; no devices → check USB debugging, cable and drivers.", "composeMaterialNote": "Material 3 is the default for new Compose apps. Basic layout primitives such as Box and Row are framework components; Material widgets are marked M3.",
     "apiLevels": "API Levels",
     "alpha": "Alpha",
@@ -1411,6 +1433,12 @@
     "copied": "Copied"
   },
   "curl": {
+    "copyToTerminal": "Copy for terminal",
+    "copyCode": "Copy code",
+    "convertIntro": "Paste a single HTTP(S) cURL command in Bash format. In browsers, headers such as Cookie are controlled by the browser.",
+    "convertInput": "Paste a cURL command copied from your browser",
+    "convertDone": "Conversion complete",
+    "errors": {"syntax": "Could not parse this command. Check the quoting or copy it from your browser in Bash format.", "command": "Enter a curl command.", "url": "Provide one complete HTTP(S) URL per conversion.", "method": "The HTTP method is invalid.", "option": "This option cannot be converted. You can use the original command in a terminal.", "header": "Headers contain an invalid line, empty value or duplicate name.", "file": "Conversion uses the pasted text. Inline the content you want to send.", "bodyMethod": "The selected language or request options do not support this method and body combination.", "language": "Select a supported code language."},
     "builder": "Builder",
     "examples": "Examples",
     "convert": "To Code",
@@ -1419,7 +1447,6 @@
     "options": "Options",
     "build": "Build",
     "copyCmd": "Copy",
-    "tryIt": "Try It",
     "copiedToClipboard": "Command copied to clipboard",
     "searchExamples": "Search scenario, command or description...",
     "replaceDomain": "Replace domain:",
@@ -1771,6 +1798,7 @@
     "linksPractice": "Try It Online"
   },
   "ai": {
+    "quickTasks": "Common AI CLI tasks",
     "claudeCode": "Claude Code",
     "codex": "Codex",
     "comparison": "Comparison",

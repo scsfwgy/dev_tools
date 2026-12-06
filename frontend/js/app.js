@@ -55,6 +55,11 @@
     else favorites.splice(index, 1);
     localStorage.setItem(STORAGE_FAVORITES, JSON.stringify(favorites));
     renderMenu();
+    if (activeMenuId === "home") {
+      var count = document.querySelector(".home-tab-count");
+      if (count) count.textContent = favorites.length;
+      if (currentHomeTab === "favorites") renderHomePanel(document.getElementById("content"), { tab: "favorites" });
+    }
     showCopyToast(t(index === -1 ? "welcome.favoriteAdded" : "welcome.favoriteRemoved"));
   }
   function postGlobalClick(toolId) {
@@ -308,6 +313,7 @@
     }
     updateSeo();
     renderMenu();
+    renderContent();
     renderVisitCount();
   }
 
@@ -391,13 +397,13 @@
 
   function renderMenu() {
     const list = document.getElementById("menu-list");
-    const query = document.getElementById("menu-search").value.toLowerCase();
+    const query = normalizeHomeSearch(document.getElementById("menu-search").value);
     var items = menuItems.filter(function (item) { return !item.hidden; });
     var favorites = loadFavorites();
     list.innerHTML = items
       .map(item => {
         const label = t(item.i18n);
-        const hidden = query && !label.toLowerCase().includes(query) ? " hidden" : "";
+        const hidden = query && !matchesToolName(item, query) ? " hidden" : "";
         const active = item.id === activeMenuId ? " active" : "";
         var href = buildPathForMenu(item.id, currentLang);
         var favoriteButton = item.id === "home" ? "" : '<button class="menu-favorite' + (favorites.indexOf(item.id) !== -1 ? ' active' : '') + '" type="button" data-favorite-id="' + item.id + '" title="' + t(favorites.indexOf(item.id) !== -1 ? "welcome.removeFavorite" : "welcome.addFavorite") + '" aria-label="' + t(favorites.indexOf(item.id) !== -1 ? "welcome.removeFavorite" : "welcome.addFavorite") + '">' + icons.star + '</button>';
@@ -427,26 +433,25 @@
         toggleFavorite(this.dataset.favoriteId);
       });
     });
-
-    // render content if needed
-    renderContent();
   }
 
   function selectMenu(id, path = buildPathForMenu(id, currentLang)) {
     closeMobileMenu(false);
-    window.__toolSubpage = null;
-    if (id === "home") currentHomeTab = "categories";
-    var nextPath = new URL(path, location.href).pathname;
-    if (window.isStrictLocalToolRoute(nextPath) !== strictLocalDeviceSession || (strictLocalDeviceSession && id !== activeMenuId)) {
+    var next = new URL(path, location.href);
+    if (id !== "home" && activeMenuId === id && next.href === location.href) return;
+    if (window.isStrictLocalToolRoute(next.pathname) !== strictLocalDeviceSession || (strictLocalDeviceSession && id !== activeMenuId)) {
       // Cross the document boundary so the policy and analytics match the tool.
       window.location.assign(path);
       return;
     }
+    window.__toolSubpage = null;
+    if (id === "home") currentHomeTab = "categories";
     history.pushState(id === "home" ? { menuId: id, homeTab: currentHomeTab } : { menuId: id }, "", path);
     activeMenuId = id;
     postGlobalClick(id);
     updateSeo();
     renderMenu();
+    renderContent();
   }
 
   // 浏览器前进/后退
@@ -465,6 +470,7 @@
     }
     updateSeo();
     renderMenu();
+    renderContent();
     renderVisitCount();
   });
 
@@ -967,11 +973,28 @@
     "csv-to-xlsx": "converter",
     "markdown-to-pdf": "converter",
     "format-sql": "format",
-    "json-schema": "json"
+    "json-schema": "json",
+    "curl-convert": "curl",
+    "qr-generate": "qrcode",
+    "qr-parse": "qrcode",
+    "android-device": "android",
+    "android-crash": "android",
+    "android-permissions": "android",
+    "ai-resume": "ai",
+    "ai-config": "ai"
   };
+
+  var HOME_ACTION_SUBPAGES = { "android-device": "adb", "android-crash": "adb", "android-permissions": "permissions" };
 
   function normalizeHomeSearch(value) {
     return value.normalize("NFKC").toLowerCase().replace(/\s+/g, "").replace(/->/g, "→");
+  }
+
+  function matchesToolName(tool, query) {
+    var aliases = t("welcome.toolAliases." + tool.id);
+    var terms = [t(tool.i18n), tool.id];
+    if (Array.isArray(aliases)) terms.push(...aliases);
+    return terms.some(function (term) { return normalizeHomeSearch(term).includes(query); });
   }
 
   function searchHomeTools(tools, query) {
@@ -994,8 +1017,10 @@
     }
     var namedTools = [];
     var relatedTools = [];
+    var exactActionToolIds = new Set(exactActions.map(function (item) { return item.id; }));
     tools.forEach(function (tool) {
-      if ([t(tool.i18n), tool.id].some(function (name) { return normalizeHomeSearch(name).includes(query); })) {
+      if (exactActionToolIds.has(tool.id)) return;
+      if (matchesToolName(tool, query)) {
         namedTools.push(tool);
       } else if (!actionToolIds.has(tool.id) && normalizeHomeSearch(t("welcome.toolHints." + tool.id)).includes(query)) {
         relatedTools.push(tool);
@@ -1010,13 +1035,14 @@
     if (hint === hintKey) hint = t("welcome.toolHintFallback");
     var processingKey = "welcome.processing." + (item.processing || "local");
     var title = t(item.i18n);
-    var path = buildPathForMenu(item.id, currentLang);
+    var subpage = HOME_ACTION_SUBPAGES[item.action];
+    var path = subpage ? "/" + localeToPrefix(currentLang) + "/" + item.id + "/" + subpage : buildPathForMenu(item.id, currentLang);
     if (item.action) {
       hint = title;
       title = t("welcome.searchActions." + item.action + ".title");
       path += "?action=" + encodeURIComponent(item.action);
     }
-    return '<a class="home-tool-card" href="' + path + '" data-id="' + item.id + '">' +
+    return '<a class="home-tool-card" href="' + path + '" data-id="' + item.id + '"' + (subpage ? ' data-subpage="' + subpage + '"' : '') + '>' +
       '<span class="home-tool-icon">' + icons[item.icon] + '</span>' +
       '<span class="home-tool-copy"><strong>' + title + '</strong><small>' + hint + '</small></span>' +
       '<span class="home-tool-processing home-tool-processing-' + (item.processing || "local") + '">' + t(processingKey) + '</span>' +
@@ -1083,7 +1109,7 @@
   function bindHomeToolCards(container) {
     container.querySelectorAll(".home-tool-card").forEach(function (card) {
       card.addEventListener("click", function (event) {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if (this.dataset.subpage || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         selectMenu(this.dataset.id, this.getAttribute("href"));
       });
@@ -1301,6 +1327,10 @@
 
   document.getElementById("lang-select").addEventListener("change", async function () {
     var newLang = this.value;
+    if (window.__toolSubpage) {
+      window.location.assign("/" + localeToPrefix(newLang) + "/" + activeMenuId + "/" + window.__toolSubpage + location.search);
+      return;
+    }
     var newPath = activeMenuId === "home"
       ? buildPathForHomeTab(currentHomeTab, newLang)
       : buildPathForMenu(activeMenuId, newLang) + location.search;
@@ -1344,6 +1374,7 @@
 
   Promise.all([manifestReady, localeReady]).then(function () {
     renderMenu();
+    renderContent();
     updateSeo();
     renderVisitCount();
     if (strictLocalDeviceSession) {

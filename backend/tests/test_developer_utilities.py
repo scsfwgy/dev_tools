@@ -115,3 +115,93 @@ const assert = require('node:assert/strict');
   assert.equal((await check({ $schema: 'https://json-schema.org/draft-04/schema#' }, {})).status, 'unsupportedDraft');
 })().catch(error => { console.error(error); process.exitCode = 1; });
 """)
+
+
+def test_formatting_preserves_json_tokens_and_indexes_paths():
+    run_node(r"""
+const assert = require('node:assert/strict');
+(async () => {
+  const { formatJsonText, indexJsonFields } = await import('./frontend/js/json-editor.mjs');
+  const raw = String.raw`{"20":"b", "1":"a", "items":[{"a.b":9007199254740993}], "rate":1.2300e+400, "same":-0, "same":"\u0061  b"}`;
+  const pretty = formatJsonText(raw, true);
+  assert.match(pretty, /9007199254740993/);
+  assert.match(pretty, /1\.2300e\+400/);
+  assert.match(pretty, /"same": -0,\n\s*"same": "\\u0061  b"/);
+  assert(pretty.indexOf('"20"') < pretty.indexOf('"1"'));
+  assert.equal(formatJsonText(pretty, false), formatJsonText(raw, false));
+  assert.equal(formatJsonText(' null ', true), 'null');
+  assert.throws(() => formatJsonText('{"broken":1,}', false), SyntaxError);
+  const field = indexJsonFields(pretty).find(item => item.name === 'a.b');
+  assert.equal(field.path, '$.items[0]["a.b"]');
+  assert.match(pretty.split('\n')[field.line], /"a\.b"/);
+})().catch(error => { console.error(error); process.exitCode = 1; });
+""")
+
+
+def test_curl_conversion_keeps_method_headers_url_and_literal_body():
+    run_node(r"""
+const assert = require('node:assert/strict');
+(async () => {
+  const { parseCurlCommand, renderCurlCode } = await import('./frontend/js/curl-command.mjs');
+  const body = '{"name":"a  b","price":"$42","escaped":"a\\\\b"}\n';
+  const spec = parseCurlCommand("curl 'https://example.test/items?q=1' \\\n  -H 'Accept: application/json' \\\n  --data-raw '" + body + "' --compressed");
+  assert.deepEqual(spec, {
+    url: 'https://example.test/items?q=1', method: 'POST',
+    headers: [['Accept', 'application/json'], ['Content-Type', 'application/x-www-form-urlencoded']],
+    body, follow: false
+  });
+  for (const language of ['python', 'js', 'go', 'java', 'kotlin']) {
+    const code = renderCurlCode(spec, language);
+    assert.match(code, /https:\/\/example\.test\/items\?q=1/);
+    assert.match(code, /a {2}b/);
+    assert.match(code, /POST/);
+    assert.match(code, /Accept/);
+  }
+  assert.match(renderCurlCode(spec, 'kotlin'), /\\\$42/);
+  assert.match(renderCurlCode(spec, 'python'), /allow_redirects=False/);
+  assert.equal(parseCurlCommand("curl --data-raw $'one\\ntwo' https://example.test").body, 'one\ntwo');
+  assert.equal(parseCurlCommand("curl -d 'it'\\''s good' https://example.test").body, "it's good");
+  const query = parseCurlCommand("curl -G https://example.test/?q=1 -d 'id=2' -d 'id=3' -L");
+  assert.equal(query.url, 'https://example.test/?q=1&id=2&id=3');
+  assert.equal(query.method, 'GET');
+  assert.equal(query.body, null);
+  assert.equal(query.follow, true);
+  assert.equal(parseCurlCommand("curl --request='PATCH' --url=https://example.test --json='{}'").method, 'PATCH');
+  assert.throws(() => parseCurlCommand('curl https://example.test -d @input.json'), /file/);
+  assert.throws(() => parseCurlCommand('curl https://example.test && echo done'), /syntax/);
+  assert.throws(() => parseCurlCommand("curl https://example.test -H 'Client: one' -H 'client: two'"), /header/);
+  assert.throws(() => parseCurlCommand('curl https://example.test --unknown'), /option/);
+  assert.throws(() => renderCurlCode({ ...spec, method: 'GET' }, 'js'), /bodyMethod/);
+})().catch(error => { console.error(error); process.exitCode = 1; });
+""")
+
+
+def test_menu_search_and_favorites_leave_active_tool_content_in_place():
+    run_node(r"""
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync('frontend/js/app.js', 'utf8');
+const list = { querySelectorAll: () => [] };
+let toolRefreshes = 0;
+let homeRefreshes = 0;
+const context = {
+  activeMenuId: 'json', currentHomeTab: 'categories', menuItems: [],
+  loadFavorites: () => [], localStorage: { setItem() {} }, STORAGE_FAVORITES: 'favorites',
+  document: { getElementById: id => id === 'menu-list' ? list : { value: 'json' }, querySelector: () => null },
+  renderContent: () => toolRefreshes++, renderHomePanel: () => homeRefreshes++,
+  t: key => key, showCopyToast() {}
+};
+vm.createContext(context);
+vm.runInContext(source.slice(source.indexOf('  function normalizeHomeSearch('), source.indexOf('  function searchHomeTools(')), context);
+vm.runInContext(source.slice(source.indexOf('  function renderMenu()'), source.indexOf('  function selectMenu(')), context);
+vm.runInContext(source.slice(source.indexOf('  function toggleFavorite('), source.indexOf('  function postGlobalClick(')), context);
+context.renderMenu();
+context.toggleFavorite('json');
+assert.equal(toolRefreshes, 0);
+context.activeMenuId = 'home';
+context.currentHomeTab = 'favorites';
+context.toggleFavorite('json');
+assert.equal(toolRefreshes, 0);
+assert.equal(homeRefreshes, 1);
+""")

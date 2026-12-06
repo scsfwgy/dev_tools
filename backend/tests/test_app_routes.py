@@ -878,7 +878,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('frontend/js/app.js', 'utf8');
-const tools = ['text', 'converter', 'json', 'fileinfo', 'image', 'wishes', 'format'].map(id => ({
+const tools = ['text', 'converter', 'json', 'fileinfo', 'image', 'wishes', 'format', 'android', 'ai', 'curl', 'qrcode', 'ios'].map(id => ({
   id, i18n: 'menu.' + id, icon: 'file', hidden: id === 'wishes'
 }));
 for (const lang of ['zh-CN', 'en']) {
@@ -887,32 +887,51 @@ for (const lang of ['zh-CN', 'en']) {
   const context = {
     currentLang: lang, menuItems: tools, icons: { file: '' },
     buildPathForMenu: id => `/${prefix}/tool/${id}`,
+    localeToPrefix: () => prefix,
     t: key => key.split('.').reduce((data, part) => data?.[part], locale) ?? key
   };
   vm.createContext(context);
   vm.runInContext(source.slice(source.indexOf('  function allHomeTools()'), source.indexOf('  var HOME_LINK_COPY_ICON')), context);
   const search = (query, items = context.allHomeTools()) =>
     context.searchHomeTools(items, context.normalizeHomeSearch(query));
-  const cases = lang === 'zh-CN'
-    ? [['去重', 'dedupe'], ['删除空行', 'removeBlank'], ['生成 SQL IN', 'sqlIn'], ['ＣＳＶ 转 Excel', 'csv-to-xlsx'], ['MD 转 PDF', 'markdown-to-pdf'], ['格式化 SQL', 'format-sql'], ['JSON Schema 校验', 'json-schema']]
-    : [['dedupe', 'dedupe'], ['remove empty lines', 'removeBlank'], ['SQL IN list', 'sqlIn'], ['CSV -> XLSX', 'csv-to-xlsx'], ['Markdown to PDF', 'markdown-to-pdf'], ['format SQL', 'format-sql'], ['JSON Schema Validator', 'json-schema']];
-  for (const [query, action] of cases) {
+  const cases = [
+    ['去重', 'dedupe', 'dedupe'], ['删除空行', 'remove empty lines', 'removeBlank'],
+    ['生成 SQL IN', 'SQL IN list', 'sqlIn'], ['ＣＳＶ 转 Excel', 'CSV -> XLSX', 'csv-to-xlsx'],
+    ['MD 转 PDF', 'Markdown to PDF', 'markdown-to-pdf'], ['格式化 SQL', 'format SQL', 'format-sql'],
+    ['JSON Schema 校验', 'JSON Schema Validator', 'json-schema'], ['cURL 转 Python', 'cURL to code', 'curl-convert'],
+    ['真机未识别', 'ADB device not found', 'android-device'], ['抓崩溃日志', 'Android crash log', 'android-crash'],
+    ['权限异常', 'Android permission denied', 'android-permissions'], ['恢复会话', 'resume session', 'ai-resume'],
+    ['查看配置', 'check AI config', 'ai-config'], ['生成二维码', 'generate QR code', 'qr-generate'],
+    ['解析二维码', 'decode QR code', 'qr-parse']
+  ];
+  for (const [zh, en, action] of cases) {
+    const query = lang === 'zh-CN' ? zh : en;
     const result = search(query)[0];
     assert.equal(result.action, action, query);
-    assert.ok(context.homeToolCard(result).includes(`href="/${prefix}/tool/${result.id}?action=${action}"`));
+    const route = action === 'android-permissions' ? 'android/permissions' :
+      action.startsWith('android-') ? 'android/adb' : `tool/${result.id}`;
+    assert.ok(context.homeToolCard(result).includes(`href="/${prefix}/${route}?action=${action}"`));
   }
   assert.equal(search('json')[0].id, 'json');
   assert.equal(search('SHA-256')[0].id, 'fileinfo');
   assert.equal(search(lang === 'en' ? 'resize' : '压缩')[0].id, 'image');
+  for (const term of ['QR', 'qr', 'ＱＲ', 'QR Code', '二维码']) {
+    assert.deepEqual(Array.from(search(term), item => item.action), ['qr-generate', 'qr-parse'], term);
+  }
+  for (const [term, id] of [['安卓', 'android'], ['Android', 'android'], ['苹果', 'ios'], ['Apple', 'ios'], ['iPhone', 'ios']]) {
+    assert.equal(search(term)[0].id, id, term);
+    assert(context.matchesToolName(tools.find(tool => tool.id === id), context.normalizeHomeSearch(term)));
+  }
+  assert(context.matchesToolName(tools.find(tool => tool.id === 'qrcode'), context.normalizeHomeSearch('解析二维码')));
   assert.equal(search('wishes').length, 0);
   assert.equal(search('dedupe', tools.filter(tool => tool.id === 'image')).length, 0);
-  assert.equal(search(' ').length, 6);
+  assert.equal(search(' ').length, 11);
 }
 """
     completed = subprocess.run([node, "-e", program], cwd=root, capture_output=True, text=True)
     assert completed.returncode == 0, completed.stderr
 
-    for path in ("/zh/tool/text?action=dedupe", "/en/tool/converter?action=csv-to-xlsx"):
+    for path in ("/zh/tool/text?action=dedupe", "/en/tool/converter?action=csv-to-xlsx", "/zh/tool/qrcode?action=qr-parse"):
         response = client.get(path)
         assert response.status_code == 200
         canonical = path.split("?", 1)[0]

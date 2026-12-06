@@ -1744,6 +1744,9 @@ a:hover {
     content: attr(data-preview);
     user-select: none;
 }
+.jt-field-toolbar .search-input { flex: 1 1 12rem; min-width: 0; }
+.jt-field-toolbar code { overflow-wrap: anywhere; color: var(--text-secondary); }
+.jt-code-line.is-field-match { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 
 .jt-editor:focus { border-color: var(--accent); }
 
@@ -2189,6 +2192,16 @@ a:hover {
 .local-tool-facts dt { color: var(--text-secondary); }
 .local-tool-facts dd { margin: 0; overflow-wrap: anywhere; }
 #jt-pane-schema:not(.hidden) { display: grid; }
+
+.reference-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.reference-shortcuts .jt-btn { display: inline-flex; align-items: center; text-decoration: none; }
+.reference-task { display: grid; gap: 10px; padding: 14px; margin: 0 0 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); }
+.reference-task h2, .reference-task h3, .reference-task p { margin: 0; }
+.reference-task h2 { font-size: 1rem; }
+.reference-task h3 { font-size: .9rem; }
+.reference-task p { color: var(--text-secondary); }
+.reference-command { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; }
+.reference-command code { overflow-wrap: anywhere; }
 
 .b64-file-grid {
     flex: 1;

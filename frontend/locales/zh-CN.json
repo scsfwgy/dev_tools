@@ -102,6 +102,14 @@
     "searchLabel": "搜索工具或操作",
     "searchPlaceholder": "搜索工具或操作，如去重、CSV 转 Excel…",
     "searchActions": {
+      "qr-generate": {"title": "二维码生成", "aliases": ["生成二维码", "制作二维码", "QR", "QR Code", "二维码", "QR generator", "QR code generator", "generate QR code"]},
+      "qr-parse": {"title": "二维码解析", "aliases": ["解析二维码", "识别二维码", "扫码", "QR", "QR Code", "二维码", "QR scanner", "QR decoder", "scan QR code", "decode QR code"]},
+      "curl-convert": {"title": "cURL 转代码", "aliases": ["转换 cURL", "cURL 转 Python", "cURL 转 fetch", "cURL 转 JS", "cURL 转 Go", "cURL 转 Java", "cURL 转 Kotlin"]},
+      "android-device": {"title": "Android 真机未识别", "aliases": ["真机未识别", "真机连不上", "ADB 找不到设备", "ADB unauthorized", "ADB offline"]},
+      "android-crash": {"title": "抓取 Android 崩溃日志", "aliases": ["抓崩溃日志", "抓取崩溃日志", "崩溃日志", "Android crash log", "adb logcat"]},
+      "android-permissions": {"title": "排查 Android 权限异常", "aliases": ["权限异常", "Android 权限", "查权限", "Android permission denied"]},
+      "ai-resume": {"title": "恢复 AI 会话", "aliases": ["恢复会话", "继续会话", "Claude 恢复会话", "Codex 恢复会话", "resume session"]},
+      "ai-config": {"title": "检查 AI 安装与配置", "aliases": ["查看配置", "检查配置", "Codex 配置", "Claude Code 配置", "codex doctor", "claude doctor"]},
       "format-sql": {"title": "SQL 格式化", "aliases": ["SQL", "格式化 SQL", "SQL 美化", "SQL formatter", "format SQL"]},
       "json-schema": {"title": "JSON Schema 校验", "aliases": ["校验 JSON Schema", "JSON Schema 验证", "校验 JSON 字段", "JSON Schema validator"]},
       "dedupe": { "title": "多行去重", "aliases": ["去重", "文本去重", "删除重复行", "名单去重", "dedupe", "remove duplicates"] },
@@ -135,6 +143,11 @@
       "local": "本地",
       "hybrid": "混合",
       "server": "云端"
+    },
+    "toolAliases": {
+      "android": ["安卓", "安卓开发", "Android 开发"],
+      "ios": ["苹果", "苹果开发", "Apple", "iPhone", "iPad"],
+      "qrcode": ["QR", "QR Code", "二维码生成", "生成二维码", "二维码解析", "解析二维码", "识别二维码", "扫码", "QR generator", "QR scanner"]
     },
     "toolHints": {
       "text-hash": "计算文本 SHA-256、SHA-384、SHA-512，核对 HMAC 签名",
@@ -617,6 +630,13 @@
     "invalid": "表达式无效"
   },
   "json": {
+    "fieldSearch": "搜索字段名",
+    "previousField": "上一个匹配",
+    "nextField": "下一个匹配",
+    "copyPath": "复制 JSONPath",
+    "pathCopied": "JSONPath 已复制",
+    "fieldPosition": "第 {index} 个，共 {count} 个",
+    "noFields": "没有匹配字段",
     "format": "格式化",
     "convert": "转换",
     "formatBtn": "格式化",
@@ -1357,6 +1377,8 @@
     }
   },
   "android": {
+    "quickTasks": "常用 Android 调试任务",
+    "taskGuidance": {"android-device": "连接手机后运行下方命令。若显示 unauthorized，解锁手机并确认 USB 调试授权，再查看设备列表。", "android-crash": "先复现崩溃，再运行下方命令读取崩溃缓冲区。找到应用包名后，查看对应的异常堆栈。", "android-permissions": "将命令中的 com.example.app 替换为应用包名，查看已请求和已授予的权限。下方权限表可按权限名搜索。"},
     "versionBaseline": "targetSdk 35 · minSdk 因功能而异", "versionNote": "更新于 2026-07-11 · 页面会特别说明 Android 13+ 通知/媒体权限与 Android 14+ 行为变更。", "filterAll": "全部 API", "filterCurrent": "API 23+ 当前支持", "filterLegacy": "旧版 / 废弃基线", "legacyBaseline": "旧版基线", "permissionVersionNote": "Android 13+：通知权限与细分媒体权限；Android 14+：部分照片访问与前台服务类型限制。建议只在实际使用功能时申请权限。", "adbCommonOutput": "常见输出：", "adbTroubleshooting": "unauthorized → 在设备上确认 RSA 授权；offline → 重新连接或重启 adb；无设备 → 检查 USB 调试、数据线和驱动。", "composeMaterialNote": "新 Compose 项目默认使用 Material 3。Box、Row 等基础布局属于 Compose 框架组件；Material 控件会标记为 M3。",
     "apiLevels": "Android 版本",
     "alpha": "透明度",
@@ -1411,6 +1433,12 @@
     "copied": "已复制"
   },
   "curl": {
+    "copyToTerminal": "复制到终端",
+    "copyCode": "复制代码",
+    "convertIntro": "粘贴一条 Bash 格式的 HTTP(S) cURL 命令。若目标代码在浏览器运行，Cookie 等请求头由浏览器控制。",
+    "convertInput": "粘贴浏览器复制的 cURL 命令",
+    "convertDone": "转换完成",
+    "errors": {"syntax": "无法解析这条命令。请检查引号，或从浏览器复制 Bash 格式的 cURL。", "command": "请输入一条 curl 命令。", "url": "请输入一个完整的 HTTP(S) 地址，且每次转换一个请求。", "method": "HTTP 方法格式无效。", "option": "该参数不在转换范围内。可在终端直接运行原命令。", "header": "请求头格式无效，或包含空值或重复名称。", "file": "转换仅使用粘贴的命令文本。请把要发送的内容内联到命令中。", "bodyMethod": "选定的语言或请求选项不支持此方法与请求体组合。", "language": "请选择支持的代码语言。"},
     "builder": "构建命令",
     "examples": "常用示例",
     "convert": "转代码",
@@ -1419,7 +1447,6 @@
     "options": "选项",
     "build": "生成命令",
     "copyCmd": "复制",
-    "tryIt": "试运行",
     "copiedToClipboard": "命令已复制到剪贴板",
     "searchExamples": "搜索场景、命令或说明...",
     "replaceDomain": "替换域名：",
@@ -1771,6 +1798,7 @@
     "linksPractice": "在线练习"
   },
   "ai": {
+    "quickTasks": "常用 AI CLI 任务",
     "claudeCode": "Claude Code",
     "codex": "Codex",
     "comparison": "功能对照",
