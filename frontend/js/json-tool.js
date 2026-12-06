@@ -203,7 +203,7 @@ var JsonTool = (function () {
     initCodegenPane(parent);
     var action = new URLSearchParams(location.search).get("action");
     if (action === "json-schema") switchTab("schema");
-    else if (action === "json-to-code") switchTab("codegen");
+    else if (action === "json-to-code" || window.__toolSubpage === "to-code") switchTab("codegen");
     var handoff = window.__consumeToolPayload && window.__consumeToolPayload("json");
     if (handoff) {
       editor.value = String(handoff);

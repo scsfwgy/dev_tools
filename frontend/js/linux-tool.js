@@ -466,7 +466,7 @@ var LinuxTool = (function () {
     var action = new URLSearchParams(window.location.search).get("action");
     var hash = (window.location.hash || "").replace("#", "");
     var resolved = HASH_ALIAS[hash] || hash;
-    if (action === "chmod" || resolved === "chmod") switchTab("chmod");
+    if (action === "chmod" || resolved === "chmod" || window.__toolSubpage === "chmod") switchTab("chmod");
     else if (resolved && (resolved === "links" || CMD_GROUPS.some(function (g) { return g.id === resolved; }))) switchTab(resolved);
     else if (action && (action === "links" || CMD_GROUPS.some(function (g) { return g.id === action; }))) switchTab(action);
   }

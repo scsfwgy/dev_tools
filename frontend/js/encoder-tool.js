@@ -88,7 +88,7 @@ var EncoderTool = (function () {
     var action = new URLSearchParams(window.location.search).get("action");
     var hash = (window.location.hash || "").replace("#", "");
     var initialTab = action || hash;
-    if (initialTab === "base64-file") initialTab = "base64File";
+    if (window.__toolSubpage === "base64-file" || initialTab === "base64-file") initialTab = "base64File";
     if (initialTab && TABS.includes(initialTab)) switchTab(initialTab);
   }
 

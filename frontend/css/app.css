@@ -6062,11 +6062,90 @@ body.solid-color-active { overflow: hidden; }
 #uc-radix-workbench.hidden, #image-pane-raster.hidden, #image-pane-svg.hidden, #fi-pane-file.hidden, #fi-pane-text.hidden, #uuid-pane-id.hidden, #uuid-pane-password.hidden, #color-pane-convert.hidden, #color-pane-solid.hidden, #enc-text-pane.hidden {
   display: none;
 }
+.tool-guide-footer {
+  margin-top: 28px;
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tool-guide-footer h2 {
+  margin: 0 0 8px;
+  font-size: 0.94rem;
+  font-weight: 650;
+  color: var(--text);
+}
+.tool-guide-overview p {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.tool-guide-features {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tool-guide-features li {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 11px;
+}
+.tool-guide-faq details {
+  border-top: 1px solid var(--border);
+  padding: 8px 0;
+}
+.tool-guide-faq details:last-child { border-bottom: 1px solid var(--border); }
+.tool-guide-faq summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.45;
+  padding: 4px 0;
+}
+.tool-guide-faq p {
+  margin: 6px 0 4px;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.tool-guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tool-guide-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.82rem;
+  transition: border-color 0.15s, background 0.15s;
+}
+.tool-guide-link:hover {
+  border-color: var(--accent);
+  background: var(--bg-hover);
+}
 
 @media (max-width: 760px) {
   .j2c-panes, .svg-workspace, .radix-fields, .radix-bw-inputs, .totp-display, .chmod-inputs, .chmod-matrix, .ts-extra-grid, .qr-tpl-form {
     grid-template-columns: 1fr;
   }
-  .cmdk-item, .chmod-preset, .mdt-align-btn, .b64-tab { min-height: 44px; }
+  .cmdk-item, .chmod-preset, .mdt-align-btn, .b64-tab, .tool-guide-link, .tool-guide-faq summary { min-height: 44px; }
   .b64-tab { padding: 10px 14px; }
+  .tool-guide-footer { padding: 16px; }
 }

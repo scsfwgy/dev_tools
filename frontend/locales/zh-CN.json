@@ -89,7 +89,39 @@
       "uikit": "UIKit 类速查",
       "info-plist": "Info.plist 权限配置速查",
       "xcode": "Xcode 快捷键速查"
+    },
+    "linux": {
+      "chmod": "Chmod 权限计算器"
+    },
+    "image": {
+      "svg-optimizer": "SVG 预览与压缩优化"
+    },
+    "uuid": {
+      "password-generator": "安全随机密码生成器"
+    },
+    "fileinfo": {
+      "text-hash": "文本哈希与 HMAC 签名计算器"
+    },
+    "json": {
+      "to-code": "JSON 转代码模型生成器"
+    },
+    "markdown": {
+      "table-editor": "Markdown 表格编辑器"
+    },
+    "color": {
+      "wcag-contrast": "WCAG 2.1 对比度检测"
+    },
+    "unitconvert": {
+      "radix": "程序员 64 位进制与位运算"
+    },
+    "encoder": {
+      "base64-file": "文件与图片 Base64 编码解码"
     }
+  },
+  "toolGuide": {
+    "about": "工具说明",
+    "faq": "常见问题",
+    "related": "相关工具"
   },
   "settings": {
     "title": "设置",

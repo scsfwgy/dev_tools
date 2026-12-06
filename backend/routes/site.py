@@ -108,7 +108,7 @@ def render_spa(lang, tool_id, indexable=True, subpage=None):
         "<!--SEO_HREFLANG_DEFAULT-->": f"{app_settings.SITE_URL}/zh{paired_path}",
         "<!--SEO_OG_LOCALE-->": "zh_CN" if lang == "zh" else "en_US",
         "<!--SEO_OG_LOCALE_ALTERNATE-->": "en_US" if lang == "zh" else "zh_CN",
-        "<!--SEO_SCHEMA-->": html.escape(json.dumps(build_schema(lang, seo_tool_id, canonical, meta), ensure_ascii=False), quote=False),
+        "<!--SEO_SCHEMA-->": html.escape(json.dumps(build_schema(lang, seo_tool_id, canonical, meta, subpage=subpage), ensure_ascii=False), quote=False),
         "<!--SEO_CONTENT-->": build_seo_content(lang, seo_tool_id, meta, subpage=subpage) if indexable else "",
         "<!--SEO_ASSET_VERSION-->": asset_version(),
         "<!--ISOLATED_TOOLS-->": " ".join(tool for tool, config in TOOL_REGISTRY.items() if config.get("isolated")),
@@ -117,7 +117,7 @@ def render_spa(lang, tool_id, indexable=True, subpage=None):
         template = template.replace(marker, value)
     response = Response(template, mimetype="text/html")
     response.headers["Content-Language"] = "zh-CN" if lang == "zh" else "en"
-    if TOOL_REGISTRY.get(tool_id, {}).get("isolated") and not subpage:
+    if TOOL_REGISTRY.get(tool_id, {}).get("isolated"):
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
             "script-src 'self' 'unsafe-inline'; "
@@ -131,16 +131,54 @@ def render_spa(lang, tool_id, indexable=True, subpage=None):
     return response
 
 
-def build_schema(lang, tool_id, canonical, meta):
+TOOL_SCHEMA_CATEGORIES = {
+    "tax": "FinanceApplication",
+    "mortgage": "FinanceApplication",
+    "exchange": "FinanceApplication",
+    "focus": "GameApplication",
+    "ball-game": "GameApplication",
+    "predator-game": "GameApplication",
+    "cycle-game": "GameApplication",
+    "war-game": "GameApplication",
+    "fish-game": "GameApplication",
+    "life-sim": "GameApplication",
+    "pelican-bike": "GameApplication",
+    "super-mario": "GameApplication",
+    "literacy": "EducationalApplication",
+    "history-events": "EducationalApplication",
+    "math-curiosities": "EducationalApplication",
+    "translate": "UtilitiesApplication",
+    "area-search": "UtilitiesApplication",
+    "content": "UtilitiesApplication",
+    "mindmap": "UtilitiesApplication",
+    "image": "UtilitiesApplication",
+    "unitconvert": "UtilitiesApplication",
+    "color": "UtilitiesApplication",
+}
+
+
+def build_schema(lang, tool_id, canonical, meta, subpage=None):
+    modified = content_last_modified()
+    repo_url = "https://github.com/scsfwgy/dev_tools"
+    org = {
+        "@type": "Organization",
+        "@id": f"{app_settings.SITE_URL}/#organization",
+        "name": "Tools24",
+        "url": app_settings.SITE_URL,
+        "sameAs": [repo_url],
+    }
     application = {
         "@type": "WebApplication",
         "@id": f"{canonical}#application",
         "name": meta["name"],
         "url": canonical,
         "description": meta["description"],
-        "applicationCategory": "DeveloperApplication",
+        "applicationCategory": TOOL_SCHEMA_CATEGORIES.get(tool_id, "DeveloperApplication") if tool_id else "DeveloperApplication",
         "operatingSystem": "Any",
         "inLanguage": "zh-CN" if lang == "zh" else "en",
+        "dateModified": modified,
+        "publisher": {"@id": org["@id"]},
+        "codeRepository": repo_url,
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         "isAccessibleForFree": True,
         "browserRequirements": "Requires JavaScript and a modern web browser",
@@ -161,15 +199,20 @@ def build_schema(lang, tool_id, canonical, meta):
             ],
         }
         application["mainEntity"] = {"@id": faq["@id"]}
+        crumbs = [
+            {"@type": "ListItem", "position": 1, "name": HOME_META[lang]["name"], "item": f"{app_settings.SITE_URL}/{lang}/"},
+        ]
+        if subpage:
+            crumbs.append({"@type": "ListItem", "position": 2, "name": TOOLS[tool_id][lang]["name"], "item": f"{app_settings.SITE_URL}/{lang}/tool/{tool_id}"})
+            crumbs.append({"@type": "ListItem", "position": 3, "name": meta["name"], "item": canonical})
+        else:
+            crumbs.append({"@type": "ListItem", "position": 2, "name": meta["name"], "item": canonical})
         breadcrumb = {
             "@type": "BreadcrumbList",
             "@id": f"{canonical}#breadcrumb",
-            "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": HOME_META[lang]["name"], "item": f"{app_settings.SITE_URL}/{lang}/"},
-                {"@type": "ListItem", "position": 2, "name": meta["name"], "item": canonical},
-            ],
+            "itemListElement": crumbs,
         }
-        return {"@context": "https://schema.org", "@graph": [application, faq, breadcrumb]}
+        return {"@context": "https://schema.org", "@graph": [org, application, faq, breadcrumb]}
     website = {
         "@type": "WebSite",
         "@id": f"{canonical}#website",
@@ -177,30 +220,219 @@ def build_schema(lang, tool_id, canonical, meta):
         "url": canonical,
         "description": meta["description"],
         "inLanguage": "zh-CN" if lang == "zh" else "en",
+        "publisher": {"@id": org["@id"]},
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": f"{app_settings.SITE_URL}/{lang}/?q={{search_term_string}}",
+            "query-input": "required name=search_term_string",
+        },
     }
-    return {"@context": "https://schema.org", "@graph": [website, application]}
+    return {"@context": "https://schema.org", "@graph": [org, website, application]}
+
+
+RELATED_TOOLS = {
+    "device": ("subnet", "fileinfo", "color", "url"),
+    "json": ("format", "converter", "diff", "encoder", "jwt"),
+    "visualization": ("function", "json", "converter", "mindmap"),
+    "function": ("visualization", "math-curiosities", "unitconvert", "color"),
+    "format": ("json", "diff", "markdown", "converter"),
+    "timestamp": ("cron", "url", "jwt", "uuid"),
+    "cron": ("timestamp", "linux", "regex", "url"),
+    "unitconvert": ("color", "timestamp", "exchange", "function"),
+    "color": ("image", "unitconvert", "visualization", "qrcode"),
+    "regex": ("diff", "text", "format", "url"),
+    "url": ("http", "curl", "encoder", "timestamp"),
+    "http": ("curl", "url", "jwt", "linux"),
+    "subnet": ("http", "linux", "device", "certificate"),
+    "encoder": ("jwt", "crypto", "url", "fileinfo"),
+    "uuid": ("crypto", "totp", "jwt", "timestamp"),
+    "crypto": ("certificate", "jwt", "totp", "encoder", "fileinfo"),
+    "totp": ("jwt", "crypto", "uuid", "certificate"),
+    "certificate": ("crypto", "jwt", "subnet", "http"),
+    "android": ("flutter", "ios", "json", "color"),
+    "flutter": ("android", "ios", "json", "ai"),
+    "ios": ("android", "flutter", "json", "ai"),
+    "translate": ("text", "markdown", "content", "area-search"),
+    "git": ("linux", "docker", "kubernetes", "diff"),
+    "linux": ("docker", "kubernetes", "git", "subnet"),
+    "docker": ("kubernetes", "linux", "git", "curl"),
+    "kubernetes": ("docker", "linux", "http", "curl"),
+    "ai": ("linux", "git", "json", "markdown"),
+    "qrcode": ("url", "image", "encoder", "color"),
+    "curl": ("http", "url", "jwt", "content"),
+    "diff": ("format", "json", "text", "regex"),
+    "text": ("diff", "regex", "markdown", "encoder"),
+    "tax": ("mortgage", "exchange", "unitconvert"),
+    "mortgage": ("tax", "exchange", "unitconvert"),
+    "exchange": ("tax", "mortgage", "unitconvert"),
+    "focus": ("math-curiosities", "literacy", "history-events"),
+    "ball-game": ("predator-game", "cycle-game", "war-game", "fish-game"),
+    "predator-game": ("ball-game", "cycle-game", "war-game", "life-sim"),
+    "cycle-game": ("predator-game", "war-game", "ball-game", "fish-game"),
+    "war-game": ("cycle-game", "predator-game", "fish-game", "ball-game"),
+    "fish-game": ("ball-game", "predator-game", "war-game", "cycle-game"),
+    "life-sim": ("history-events", "area-search", "pelican-bike"),
+    "pelican-bike": ("super-mario", "fish-game", "focus"),
+    "super-mario": ("pelican-bike", "focus", "ball-game"),
+    "math-curiosities": ("function", "visualization", "unitconvert", "focus"),
+    "image": ("converter", "color", "qrcode", "fileinfo"),
+    "converter": ("json", "markdown", "image", "text"),
+    "fileinfo": ("encoder", "crypto", "image", "converter"),
+    "mindmap": ("markdown", "visualization", "text", "converter"),
+    "literacy": ("translate", "history-events", "focus"),
+    "markdown": ("converter", "format", "mindmap", "text"),
+    "content": ("curl", "linux", "url", "markdown"),
+    "jwt": ("totp", "crypto", "encoder", "certificate", "json"),
+    "history-events": ("area-search", "life-sim", "literacy"),
+    "area-search": ("history-events", "translate", "unitconvert"),
+}
+
+
+SSR_REFERENCE_SNIPPETS = {
+    "linux": {
+        "zh": ("高频 Linux / 终端命令速览", ["命令", "用途", "示例"], [
+            ("grep -rn 'err' .", "递归正则检索文本", "grep -rn 'error' /var/log/"),
+            ("find . -name '*.log'", "按名称与时间查找文件", "find . -name '*.log' -mtime -7"),
+            ("chmod 755 / 644", "修改文件与目录权限位", "chmod 755 script.sh && chmod 600 ~/.ssh/id_ed25519"),
+            ("systemctl status", "检查 systemd 服务运行状态", "systemctl status nginx --no-pager"),
+            ("journalctl -u -f", "实时追踪服务错误日志", "journalctl -u nginx -f --since '1 hour ago'"),
+            ("ss -tulpn", "查看监听端口与所属进程", "sudo ss -tulpn"),
+            ("df -hT & du -sh", "检查磁盘分区容量与目录占用", "df -hT && du -sh /* 2>/dev/null | sort -h"),
+            ("tar -czvf / -xzvf", "打包与解压 .tar.gz 归档", "tar -czvf backup.tar.gz ./dir"),
+            ("rsync -avz", "增量同步远程目录", "rsync -avz src/ user@host:/dst/"),
+        ]),
+        "en": ("Essential Linux & Terminal Commands", ["Command", "Purpose", "Example"], [
+            ("grep -rn 'err' .", "Recursive regex text search", "grep -rn 'error' /var/log/"),
+            ("find . -name '*.log'", "Find files by name and mtime", "find . -name '*.log' -mtime -7"),
+            ("chmod 755 / 644", "Change POSIX file mode bits", "chmod 755 script.sh && chmod 600 ~/.ssh/id_ed25519"),
+            ("systemctl status", "Inspect systemd unit health", "systemctl status nginx --no-pager"),
+            ("journalctl -u -f", "Follow systemd service logs", "journalctl -u nginx -f --since '1 hour ago'"),
+            ("ss -tulpn", "List listening TCP/UDP sockets", "sudo ss -tulpn"),
+            ("df -hT & du -sh", "Inspect disk usage and mounts", "df -hT && du -sh /* 2>/dev/null | sort -h"),
+            ("tar -czvf / -xzvf", "Create or extract tar.gz archives", "tar -czvf backup.tar.gz ./dir"),
+            ("rsync -avz", "Efficient delta file sync", "rsync -avz src/ user@host:/dst/"),
+        ]),
+    },
+    "http": {
+        "zh": ("常见 HTTP 状态码与缓存头速览", ["状态码 / Header", "含义", "常见场景"], [
+            ("200 OK / 204", "请求成功 / 无响应体成功", "REST GET/DELETE 接口标准返回"),
+            ("301 / 308", "永久重定向（308 严格保留请求方法）", "域名规范化、旧路由永久迁移"),
+            ("304 Not Modified", "协商缓存命中，沿用本地缓存", "ETag / If-None-Match 命中"),
+            ("400 / 422", "语法错误 / 参数校验失败", "JSON 字段类型或必填项校验未通过"),
+            ("401 / 403", "未认证凭据无效 / 已认证但无权限", "Bearer Token 过期 (401) 与角色权限不足 (403)"),
+            ("404 / 429", "资源不存在 / 触发限流", "检查路由或遵守 Retry-After 退避"),
+            ("502 / 504", "上游网关错误 / 网关超时", "Nginx 反代后端崩溃或响应超时"),
+            ("Cache-Control", "no-store 禁存；no-cache 需先重验证", "Content-Security-Policy 限制可执行脚本与外连域"),
+        ]),
+        "en": ("Common HTTP Status Codes & Headers", ["Code / Header", "Meaning", "Typical Usage"], [
+            ("200 OK / 204", "Success / Success without body", "Standard REST GET/DELETE responses"),
+            ("301 / 308", "Permanent redirect (308 preserves method)", "Canonical URL and legacy route migrations"),
+            ("304 Not Modified", "Conditional cache hit", "ETag / If-None-Match validation"),
+            ("400 / 422", "Malformed syntax / Validation error", "Invalid JSON payload or schema failure"),
+            ("401 / 403", "Unauthenticated / Forbidden", "Expired token (401) vs insufficient role permission (403)"),
+            ("404 / 429", "Not Found / Too Many Requests", "Missing route or rate limit with Retry-After"),
+            ("502 / 504", "Bad Gateway / Gateway Timeout", "Upstream crash or reverse proxy timeout"),
+            ("Cache-Control", "no-store disables caching; no-cache revalidates", "Use CSP headers to restrict script and connect origins"),
+        ]),
+    },
+    "git": {
+        "zh": ("高频 Git 工作流命令速览", ["命令", "作用", "示例"], [
+            ("git status -sb", "精简查看当前分支与改动状态", "git status -sb"),
+            ("git switch -c", "基于当前提交创建并切换分支", "git switch -c feat/seo-geo"),
+            ("git diff --staged", "查看已暂存区代码差异", "git diff --staged"),
+            ("git commit --amend", "修改最近一次提交或补充遗漏改动", "git commit --amend --no-edit"),
+            ("git rebase -i", "交互式整理/合并本地提交历史", "git rebase -i HEAD~3"),
+            ("git cherry-pick", "将特定提交复制到当前分支", "git cherry-pick <commit-hash>"),
+            ("git stash push -u", "暂存工作区与未跟踪文件", "git stash push -u -m 'wip'"),
+            ("git reflog", "找回误 reset 或丢失分支的提交引用", "git reflog -n 20"),
+        ]),
+        "en": ("Essential Git Workflow Commands", ["Command", "Purpose", "Example"], [
+            ("git status -sb", "Compact branch and working tree status", "git status -sb"),
+            ("git switch -c", "Create and switch to a new branch", "git switch -c feat/seo-geo"),
+            ("git diff --staged", "Inspect staged changes before commit", "git diff --staged"),
+            ("git commit --amend", "Amend the most recent commit", "git commit --amend --no-edit"),
+            ("git rebase -i", "Squash or reorder local commit history", "git rebase -i HEAD~3"),
+            ("git cherry-pick", "Apply a specific commit onto current branch", "git cherry-pick <commit-hash>"),
+            ("git stash push -u", "Stash tracked and untracked edits", "git stash push -u -m 'wip'"),
+            ("git reflog", "Recover commits after accidental reset", "git reflog -n 20"),
+        ]),
+    },
+    "docker": {
+        "zh": ("高频 Docker 与 Compose 命令速览", ["命令", "说明", "示例"], [
+            ("docker ps -a", "查看运行中与已退出的容器", "docker ps -a"),
+            ("docker build -t", "按 Dockerfile 构建本地镜像", "docker build -t app:1.0 ."),
+            ("docker logs -f", "实时追踪容器标准输出日志", "docker logs -f --tail 100 web"),
+            ("docker exec -it", "在运行中容器内启动交互 Shell", "docker exec -it web sh"),
+            ("docker compose up -d", "后台拉起多容器服务栈", "docker compose up -d --build"),
+            ("docker system df", "检查镜像、容器与卷占用并清理", "docker system df && docker image prune"),
+        ]),
+        "en": ("Essential Docker & Compose Commands", ["Command", "Purpose", "Example"], [
+            ("docker ps -a", "List running and stopped containers", "docker ps -a"),
+            ("docker build -t", "Build an image from Dockerfile", "docker build -t app:1.0 ."),
+            ("docker logs -f", "Follow container stdout/stderr logs", "docker logs -f --tail 100 web"),
+            ("docker exec -it", "Open interactive shell in container", "docker exec -it web sh"),
+            ("docker compose up -d", "Start Compose stack in background", "docker compose up -d --build"),
+            ("docker system df", "Inspect disk usage and prune images", "docker system df && docker image prune"),
+        ]),
+    },
+    "kubernetes": {
+        "zh": ("高频 kubectl 运维命令速览", ["命令", "说明", "示例"], [
+            ("kubectl get pods", "查看 Pod 状态与节点分布", "kubectl get pods -A -o wide"),
+            ("kubectl describe", "排查 Pod 调度与事件详情", "kubectl describe pod web-0"),
+            ("kubectl logs -f", "追踪容器实时日志或上次崩溃日志", "kubectl logs -f deploy/api -c app --previous"),
+            ("kubectl exec -it", "进入 Pod 容器交互调试", "kubectl exec -it web-0 -- sh"),
+            ("kubectl apply -f", "声明式应用或更新 YAML 资源", "kubectl apply -f k8s/deployment.yaml"),
+            ("kubectl rollout", "检查与回滚 Deployment 发布", "kubectl rollout status deploy/api"),
+        ]),
+        "en": ("Essential kubectl Commands", ["Command", "Purpose", "Example"], [
+            ("kubectl get pods", "List pods across namespaces", "kubectl get pods -A -o wide"),
+            ("kubectl describe", "Inspect pod events and scheduling errors", "kubectl describe pod web-0"),
+            ("kubectl logs -f", "Stream logs or previous crashed run", "kubectl logs -f deploy/api -c app --previous"),
+            ("kubectl exec -it", "Open interactive shell in a pod", "kubectl exec -it web-0 -- sh"),
+            ("kubectl apply -f", "Declaratively apply manifests", "kubectl apply -f k8s/deployment.yaml"),
+            ("kubectl rollout", "Monitor or undo a Deployment rollout", "kubectl rollout status deploy/api"),
+        ]),
+    },
+}
+
+
+def _related_link_entries(lang, tool_id, subpage=None):
+    entries = []
+    seen_paths = set()
+
+    def add(path, label, tid, sp=None):
+        if path in seen_paths:
+            return
+        seen_paths.add(path)
+        entries.append({"path": path, "label": label, "toolId": tid, "subpage": sp})
+
+    if subpage:
+        add(f"/{lang}/tool/{tool_id}", TOOLS[tool_id][lang]["name"], tool_id, None)
+    for sub_slug, sub_langs in TOOL_SUBPAGES.get(tool_id, {}).items():
+        if sub_slug == subpage:
+            continue
+        add(f"/{lang}/{tool_id}/{sub_slug}", sub_langs[lang]["name"], tool_id, sub_slug)
+    for related_id in RELATED_TOOLS.get(tool_id, ()):
+        if related_id in TOOLS:
+            add(f"/{lang}/tool/{related_id}", TOOLS[related_id][lang]["name"], related_id, None)
+    return entries
 
 
 def _related_links(lang, tool_id, subpage=None):
-    related_tools = {
-        "diff": ("format", "json", "text"),
-        "json": ("format", "diff", "encoder", "jwt"),
-        "fileinfo": ("encoder", "crypto", "converter"),
-        "encoder": ("fileinfo", "crypto", "json"),
-    }
-    links = []
-    for related_id in related_tools.get(tool_id, ()):
-        links.append((f"/{lang}/tool/{related_id}", TOOLS[related_id][lang]["name"]))
+    return [(item["path"], item["label"]) for item in _related_link_entries(lang, tool_id, subpage)]
 
-    if tool_id == "android":
-        if subpage:
-            links.append((f"/{lang}/tool/android", TOOLS["android"][lang]["name"]))
-        for related_subpage in ("permissions", "adb", "intent", "compose"):
-            if related_subpage == subpage:
-                continue
-            related_meta = TOOL_SUBPAGES["android"][related_subpage][lang]
-            links.append((f"/{lang}/android/{related_subpage}", related_meta["name"]))
-    return links
+
+def _render_ssr_snippet(lang, tool_id):
+    snippet = SSR_REFERENCE_SNIPPETS.get(tool_id, {}).get(lang)
+    if not snippet:
+        return ""
+    heading, cols, rows = snippet
+    ths = "".join(f"<th>{html.escape(c)}</th>" for c in cols)
+    trs = "".join(
+        "<tr>" + "".join(f"<td>{'<code>' + html.escape(cell) + '</code>' if i != 1 else html.escape(cell)}</td>" for i, cell in enumerate(row)) + "</tr>"
+        for row in rows
+    )
+    return f"<h2>{html.escape(heading)}</h2><table><thead><tr>{ths}</tr></thead><tbody>{trs}</tbody></table>"
 
 
 def build_seo_content(lang, tool_id, meta, subpage=None):
@@ -235,11 +467,13 @@ def build_seo_content(lang, tool_id, meta, subpage=None):
         for path, label in related_links
     ) or nav
     related_heading = "相关工具" if lang == "zh" else "Related tools"
+    snippet_html = "" if subpage else _render_ssr_snippet(lang, tool_id)
     return (
         '<section class="seo-content">'
         f"<h1>{html.escape(meta['name'])}</h1><p>{html.escape(meta['intro'])}</p>"
         f'<p class="privacy-badge privacy-badge-{processing}">{html.escape(processing_text)}</p>'
         f"<h2>{'功能特点' if lang == 'zh' else 'Features'}</h2><ul>{features}</ul>"
+        f"{snippet_html}"
         f"<h2>{'常见问题' if lang == 'zh' else 'FAQ'}</h2>{faq}"
         f"<h2>{related_heading}</h2><ul>{related_nav}</ul>"
         "</section>"
@@ -251,17 +485,50 @@ def health():
     return jsonify({"status": "ok"})
 
 
+def _guide_payload(lang, tool_id, meta):
+    return {
+        "name": meta["name"],
+        "intro": meta["intro"],
+        "features": meta.get("features", []),
+        "faq": [{"q": q, "a": a} for q, a in meta.get("faq", TOOLS[tool_id][lang]["faq"])],
+        "related": _related_link_entries(lang, tool_id),
+    }
+
+
 @site_bp.route("/api/tool-manifest")
 def tool_manifest():
     tools = []
     for tool_id, config in sorted(TOOL_REGISTRY.items(), key=lambda item: item[1]["order"]):
         seo = None
+        guide = None
+        subpage_guides = None
         if config["indexable"]:
             seo = {
                 "zh-CN": {"title": TOOLS[tool_id]["zh"]["title"], "description": TOOLS[tool_id]["zh"]["description"]},
                 "en": {"title": TOOLS[tool_id]["en"]["title"], "description": TOOLS[tool_id]["en"]["description"]},
             }
+            guide = {
+                "zh-CN": _guide_payload("zh", tool_id, TOOLS[tool_id]["zh"]),
+                "en": _guide_payload("en", tool_id, TOOLS[tool_id]["en"]),
+            }
+            if tool_id in TOOL_SUBPAGES:
+                subpage_guides = {}
+                for sub_slug, sub_langs in TOOL_SUBPAGES[tool_id].items():
+                    subpage_guides[sub_slug] = {
+                        "zh-CN": {
+                            **_guide_payload("zh", tool_id, {**TOOLS[tool_id]["zh"], **sub_langs["zh"]}),
+                            "related": _related_link_entries("zh", tool_id, sub_slug),
+                        },
+                        "en": {
+                            **_guide_payload("en", tool_id, {**TOOLS[tool_id]["en"], **sub_langs["en"]}),
+                            "related": _related_link_entries("en", tool_id, sub_slug),
+                        },
+                    }
         tool = {"id": tool_id, "i18n": f"menu.{tool_id}", "seo": seo, **config}
+        if guide:
+            tool["guide"] = guide
+        if subpage_guides:
+            tool["subpageGuides"] = subpage_guides
         if tool.get("script"):
             # 剥掉 TOOL_REGISTRY 中可能残留的旧 ?v=，统一由 asset_version 注入，避免出现双 ?v=
             base = tool["script"].split("?", 1)[0]
@@ -281,9 +548,78 @@ def tool_manifest():
 @site_bp.route("/robots.txt")
 def robots():
     return Response(
-        f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {app_settings.SITE_URL}/sitemap.xml\n",
+        (
+            "User-agent: *\nAllow: /\nDisallow: /api/\n"
+            f"Sitemap: {app_settings.SITE_URL}/sitemap.xml\n"
+            f"# LLMs / AI agents: {app_settings.SITE_URL}/llms.txt\n"
+        ),
         mimetype="text/plain",
     )
+
+
+def _build_llms_markdown(full=False):
+    pub_ids = public_tool_ids()
+    isolated_ids = [tid for tid in pub_ids if TOOL_REGISTRY[tid].get("isolated")]
+    lines = [
+        "# Tools24 / DevTools",
+        "",
+        f"> {HOME_META['en']['description']} Bilingual site (`/zh/` and `/en/`) hosted at {app_settings.SITE_URL}.",
+        "",
+        "## Key Facts",
+        f"- Canonical site: {app_settings.SITE_URL}",
+        "- Source code repository: https://github.com/scsfwgy/dev_tools (open source, inspectable client-side execution)",
+        f"- Public tools: {len(pub_ids)} indexable tools + dedicated feature landing pages, free with no sign-in required",
+        f"- Updated: {content_last_modified()}",
+        "",
+        "## Privacy & Execution Architecture",
+        "- **local**: Executes 100% in the browser (Web Crypto API, Canvas, BigInt, native JS). User inputs never leave the device.",
+        "- **isolated** (strict CSP `connect-src 'self'`, zero third-party analytics): " + ", ".join(f"`{tid}`" for tid in isolated_ids),
+        "- **hybrid**: Core calculation runs locally; optional lookup endpoints query server/third-party snapshots without logging sensitive inputs.",
+        "- **server**: Requires server transit (e.g., `/tool/translate`, `/tool/content`), clearly labeled in UI and SSR.",
+        "",
+        "## Tool Directory",
+        "",
+    ]
+    for tid in pub_ids:
+        cfg = TOOL_REGISTRY[tid]
+        en_meta = TOOLS[tid]["en"]
+        zh_meta = TOOLS[tid]["zh"]
+        mode = cfg["processing"] + (", isolated-csp" if cfg.get("isolated") else "")
+        en_url = f"{app_settings.SITE_URL}/en/tool/{tid}"
+        zh_url = f"{app_settings.SITE_URL}/zh/tool/{tid}"
+        lines.append(f"- [{en_meta['name']} / {zh_meta['name']}]({en_url}) ([中文]({zh_url})) [{mode}]: {en_meta['description']}")
+        if full:
+            lines.append(f"  - Features: {'; '.join(en_meta.get('features', []))}")
+            for q, a in en_meta.get("faq", []):
+                lines.append(f"  - Q: {q} A: {a}")
+    lines.extend(["", "## Specialized Subpages", ""])
+    for tid, subpages in TOOL_SUBPAGES.items():
+        for slug, langs in subpages.items():
+            en_sub = langs["en"]
+            zh_sub = langs["zh"]
+            lines.append(
+                f"- [{en_sub['name']} / {zh_sub['name']}]({app_settings.SITE_URL}/en/{tid}/{slug}) "
+                f"([中文]({app_settings.SITE_URL}/zh/{tid}/{slug})): {en_sub['description']}"
+            )
+    if not full:
+        lines.extend(["", f"For expanded feature lists and FAQ pairs, see {app_settings.SITE_URL}/llms-full.txt."])
+    lines.append("")
+    return "\n".join(lines)
+
+
+@site_bp.route("/llms.txt")
+def llms_txt():
+    return Response(_build_llms_markdown(full=False), mimetype="text/plain; charset=utf-8")
+
+
+@site_bp.route("/llms-full.txt")
+def llms_full_txt():
+    return Response(_build_llms_markdown(full=True), mimetype="text/plain; charset=utf-8")
+
+
+@site_bp.route("/og-card.png")
+def og_card_png():
+    return send_from_directory(str(app_settings.FRONTEND_DIR), "og-card.png")
 
 
 @site_bp.route("/sitemap.xml")

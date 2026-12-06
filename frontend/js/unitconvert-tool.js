@@ -480,7 +480,7 @@ var UnitConvertTool = (function () {
 
     bindRadixWorkbench(parent);
     var action = new URLSearchParams(window.location.search).get("action");
-    var initialCat = (action && categoryById(action)) ? action : activeCategoryId;
+    var initialCat = (action && categoryById(action)) ? action : (window.__toolSubpage === "radix" ? "radix" : activeCategoryId);
     switchCategory(initialCat);
     renderHistory();
   }

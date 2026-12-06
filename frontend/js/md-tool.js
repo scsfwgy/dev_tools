@@ -155,7 +155,7 @@ var MdTool = (function () {
     document.getElementById("md-tab-table").addEventListener("click", function () { switchMdTab("table"); });
     initTablePane(parent, switchMdTab);
 
-    if (new URLSearchParams(window.location.search).get("action") === "md-table") {
+    if (new URLSearchParams(window.location.search).get("action") === "md-table" || window.__toolSubpage === "table-editor") {
       switchMdTab("table");
     }
   }

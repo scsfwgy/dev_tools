@@ -88,26 +88,26 @@ TOOLS = {
     "http": {
         "zh": {
             "name": "HTTP 状态码与 Header 速查",
-            "title": "HTTP 状态码与 Header 速查 - 请求头响应头 | Tools24",
-            "description": "HTTP 状态码和 Header 在线速查，覆盖请求头、响应头、缓存、CORS、安全 Header，支持分类搜索和一键复制。",
-            "keywords": "HTTP状态码,HTTP Header,请求头,响应头,Cache-Control,CORS,安全响应头,HTTP速查",
-            "intro": "集中查询常用 HTTP 状态码及 Header 的含义和示例，包含请求、响应、缓存、CORS 与安全分类，点击即可复制。",
-            "features": ["1xx 至 5xx 常用状态码", "请求头与响应头", "缓存控制 Header", "CORS 与安全 Header", "分类搜索与一键复制"],
+            "title": "HTTP 状态码与 Header 速查 - RFC 9110 请求头/缓存/安全头 | Tools24",
+            "description": "依据 RFC 9110/9111 提供 HTTP 1xx–5xx 状态码和常用 Header 速查，覆盖 Cache-Control、CORS 与 CSP 安全头，支持分类搜索与一键复制。",
+            "keywords": "HTTP状态码,HTTP Header,RFC 9110,请求头,响应头,Cache-Control,CORS,CSP安全响应头,HTTP速查",
+            "intro": "依据 HTTP 语义规范（RFC 9110 / RFC 9111）速查 1xx–5xx 状态码、请求/响应头、Cache-Control、CORS 与安全响应头，点击即可复制。",
+            "features": ["RFC 9110 1xx 至 5xx 状态码定义与重试语义", "请求头与响应头实战示例", "RFC 9111 Cache-Control 缓存与 ETag 协商", "CORS 与 CSP 安全响应头速查", "分类搜索与一键复制"],
             "faq": [
-                ("401 和 403 有什么区别？", "401 表示缺少或无效的身份认证；403 表示服务器知道当前身份，但拒绝授予访问权限。"),
-                ("no-cache 是否表示完全不缓存？", "不是。no-cache 允许存储响应，但每次复用前必须向服务器重新验证；完全禁止存储应使用 no-store。"),
+                ("401 和 403 有什么区别？", "401 Unauthorized 表示缺少凭据或认证失败；403 Forbidden 表示服务端已知身份，但策略拒绝授予访问权限（重新登录通常无法解决）。"),
+                ("no-cache 是否表示完全不缓存？", "不是。no-cache 允许本地存储响应，但每次复用前必须经 ETag / Last-Modified 向源站重验证；彻底禁止存储应使用 no-store。"),
             ],
         },
         "en": {
             "name": "HTTP Status and Header Reference",
-            "title": "HTTP Status Codes and Headers Reference | Tools24",
-            "description": "Search HTTP status codes and headers including requests, responses, caching, CORS and security headers, with examples and one-click copy.",
-            "keywords": "HTTP status codes,HTTP headers,request headers,response headers,Cache-Control,CORS,security headers,HTTP reference",
-            "intro": "Look up common HTTP status codes and header meanings with examples across request, response, caching, CORS and security categories, then copy with one click.",
-            "features": ["Common 1xx through 5xx codes", "Request and response headers", "Caching headers", "CORS and security headers", "Category search and one-click copy"],
+            "title": "HTTP Status Codes and Headers Reference (RFC 9110) | Tools24",
+            "description": "Search RFC 9110/9111 HTTP 1xx–5xx status codes and headers covering requests, responses, Cache-Control, CORS and CSP security headers.",
+            "keywords": "HTTP status codes,HTTP headers,RFC 9110,request headers,response headers,Cache-Control,CORS,security headers,HTTP reference",
+            "intro": "Look up RFC 9110/9111 HTTP 1xx–5xx status codes, caching directives, CORS and security headers with ready-to-copy examples.",
+            "features": ["RFC 9110 1xx through 5xx codes & retry semantics", "Request and response header examples", "RFC 9111 Cache-Control and ETag revalidation", "CORS and CSP security headers", "Category search and one-click copy"],
             "faq": [
-                ("What is the difference between 401 and 403?", "401 means authentication is missing or invalid; 403 means the server knows the identity but refuses access."),
-                ("Does no-cache disable caching?", "No. no-cache permits storage but requires revalidation before reuse. Use no-store to prevent storage entirely."),
+                ("What is the difference between 401 and 403?", "401 Unauthorized means authentication is missing or invalid; 403 Forbidden means the server understands the identity but policy forbids access."),
+                ("Does no-cache disable caching?", "No. no-cache permits storage but requires revalidation with the origin before reuse. Use no-store to forbid storage completely."),
             ],
         },
     },
@@ -469,21 +469,27 @@ TOOLS = {
     "jwt": {
         "zh": {
             "name": "JWT 在线解析调试工具",
-            "title": "JWT 在线解析调试工具 - 解码 验证 生成 | Tools24",
-            "description": "在线解码、验证和生成 JWT，支持 HS256、HS384、HS512 和时间戳转换，全部在浏览器本地处理。",
-            "keywords": "JWT解析,JWT解码,JWT验证,JWT生成,JSON Web Token,HS256,JWT调试",
-            "intro": "粘贴 JWT 即可查看 Header、Payload 和签名信息，也可使用 HMAC 密钥验证或生成 Token。",
-            "features": ["JWT Header 与 Payload 解码", "Claims 与时间戳解析", "HS256/HS384/HS512 验证", "JWT 生成", "浏览器本地处理，不上传 Token"],
-            "faq": [("JWT 会上传服务器吗？", "不会，解析、验证和生成均使用浏览器原生能力在本地完成。"), ("解码是否代表签名可信？", "不代表。解码只读取内容，必须使用正确密钥完成签名验证后才能确认完整性。")],
+            "title": "JWT 在线解析调试工具 - RFC 7519 解码 RS256/ES256 验签 | Tools24",
+            "description": "基于 Web Crypto API 在浏览器本地解码、验证和生成 RFC 7519 JWT，支持 HS256/384/512、RS256/384/512、ES256/384/512、PEM/JWK/JWKS 公钥验签与时钟检查。",
+            "keywords": "JWT解析,JWT解码,JWT验证,JWT生成,RFC 7519,HS256,RS256,ES256,JWKS,JWT调试",
+            "intro": "粘贴 RFC 7519 JSON Web Token 即时解码 Header/Payload/Claims（含 exp/nbf/iat 本地时间），并通过 Web Crypto API 在本地完成 HMAC 或 RSA/ECDSA 公钥签名验证。",
+            "features": ["RFC 7519 Header / Payload / Claims 时间解析", "HS256 / HS384 / HS512 对称验签与生成", "RS256/384/512 与 ES256/384/512 非对称公钥（PEM / JWK / JWKS）验签", "基于浏览器 Web Crypto API 本地运行，Token 与密钥零上传"],
+            "faq": [
+                ("JWT 和密钥会上传服务器吗？", "不会。编码拆解与 HMAC / RSA / ECDSA 验签全部调用浏览器原生 Web Crypto API 在本地完成，Token 与密钥不离开设备。"),
+                ("解码能证明 Token 可信吗？", "不能。RFC 7519 JWT 的 Header 与 Payload 仅作 Base64URL 编码，任何人都可解码读取，必须使用正确密钥或公钥校验签名并核对 exp/iss/aud 才可信任。"),
+            ],
         },
         "en": {
             "name": "JWT Decoder and Debugger",
-            "title": "JWT Decoder and Debugger Online - Verify Generate | Tools24",
-            "description": "Decode, verify and generate JWTs online with HS256, HS384, HS512 and timestamp inspection, entirely in your browser.",
-            "keywords": "JWT decoder,JWT verifier,JWT generator,JSON Web Token,HS256,JWT debugger",
-            "intro": "Inspect JWT headers, payloads and signatures, then verify or generate tokens using an HMAC secret locally in your browser.",
-            "features": ["Decode JWT header and payload", "Inspect claims and timestamps", "HS256/HS384/HS512 verification", "JWT generation", "Local browser processing"],
-            "faq": [("Are JWTs uploaded?", "No. Decoding, verification and generation run locally with browser APIs."), ("Does decoding prove a token is valid?", "No. Decoding only reads its contents; verify the signature with the correct secret to confirm integrity.")],
+            "title": "JWT Decoder, Verifier & Generator (RFC 7519) | Tools24",
+            "description": "Decode, verify and generate RFC 7519 JWTs locally via Web Crypto API with HS256/384/512, RS256/384/512 and ES256/384/512 PEM/JWK/JWKS verification.",
+            "keywords": "JWT decoder,JWT verifier,JWT generator,RFC 7519,HS256,RS256,ES256,JWKS,JWT debugger",
+            "intro": "Inspect RFC 7519 JWT headers, claims (exp/nbf/iat timestamps) and signatures, or verify HS/RS/ES signatures with HMAC secrets or PEM/JWK/JWKS public keys locally.",
+            "features": ["RFC 7519 Header, Payload & Claim timestamp decoding", "HS256 / HS384 / HS512 symmetric verification & generation", "RS256/384/512 & ES256/384/512 public key (PEM / JWK / JWKS) verification", "Runs 100% locally via browser Web Crypto API"],
+            "faq": [
+                ("Are JWTs or secrets uploaded?", "No. Parsing and cryptographic verification use native browser Web Crypto APIs locally with zero server transit."),
+                ("Does decoding prove a token is valid?", "No. Under RFC 7519, headers and payloads are Base64URL-encoded rather than encrypted; always verify the signature and check exp/iss/aud claims."),
+            ],
         },
     },
     "converter": {
@@ -1359,26 +1365,26 @@ TOOLS = {
     "cron": {
         "zh": {
             "name": "Cron 表达式计算器",
-            "title": "Cron 表达式在线解析与下次运行时间计算器 | Tools24",
-            "description": "在线解析标准五段 Cron 表达式，支持列表、范围、步长、月份和星期英文缩写，并按指定时区计算未来运行时间。",
-            "keywords": "Cron表达式,Cron计算器,定时任务,Crontab,下次运行时间,Cron解析,时区",
-            "intro": "输入标准五段 Cron 表达式，立即校验分钟、小时、日期、月份和星期字段，并按所选时区列出未来运行时间。",
-            "features": ["标准五段 POSIX Cron", "列表、范围与步长语法", "月份和星期英文缩写", "多时区未来运行时间", "常用示例与本地历史"],
+            "title": "Cron 表达式在线解析与多时区运行时间计算器 (5段/6段) | Tools24",
+            "description": "在线解析 5 段 POSIX 与 6 段含秒 Cron 表达式，支持 ?/L/W/步长语法、可视化快捷构建、双语自然语言释义及多时区未来运行时间预测。",
+            "keywords": "Cron表达式,Cron计算器,定时任务,6段Cron,Quartz Cron,Crontab,下次运行时间,时区",
+            "intro": "输入 5 段标准 POSIX 或 6 段含秒 Cron 表达式（支持列表、范围、步长与 ? 通配符），即时查看自然语言释义及选定时区的下一次运行时间。",
+            "features": ["支持 5 段 POSIX 与 6 段含秒 Cron", "列表、范围、步长（/）与 ? 通配符校验", "自然语言中文/英文释义与可视化构建器", "多时区未来运行时间列表与本地历史"],
             "faq": [
-                ("支持秒字段或 Quartz Cron 吗？", "当前支持标准五段 POSIX Cron，不包含秒、年份以及 Quartz 的问号、L、W、# 等扩展语法。"),
-                ("日期和星期同时指定时如何匹配？", "遵循常见 POSIX 语义：当日期和星期都不是通配符时，满足其中任一字段即可运行。"),
+                ("支持 6 段含秒或 Quartz 语法吗？", "支持标准 5 段 POSIX Cron（分 时 日 月 周）和 6 段含秒 Cron（秒 分 时 日 月 周），并兼容常见的 ? 日/周互斥通配符。"),
+                ("日期和星期同时指定时如何匹配？", "遵循 POSIX 语义：当日期与星期均为非通配符时，满足其中任一字段即可触发（使用 ? 可明确忽略其中一个字段）。"),
             ],
         },
         "en": {
             "name": "Cron Expression Calculator",
-            "title": "Cron Expression Parser and Next Run Calculator | Tools24",
-            "description": "Validate five-field Cron expressions with lists, ranges, steps, month or weekday names and calculate upcoming run times in a selected timezone.",
-            "keywords": "Cron expression,Cron calculator,Crontab,next run time,Cron parser,timezone scheduler",
-            "intro": "Enter a standard five-field Cron expression to validate minute, hour, day, month and weekday fields, then list upcoming runs in a selected timezone.",
-            "features": ["Standard five-field POSIX Cron", "List, range and step syntax", "Month and weekday names", "Upcoming runs across timezones", "Examples and local history"],
+            "title": "Cron Expression Parser & Multi-Timezone Schedule Calculator | Tools24",
+            "description": "Validate 5-field POSIX and 6-field with-seconds Cron expressions, preview human-readable schedules, build expressions visually and calculate upcoming timezone runs.",
+            "keywords": "Cron expression,Cron calculator,Crontab,6-field Cron,next run time,Cron parser,timezone scheduler",
+            "intro": "Validate 5-field POSIX or 6-field with-seconds Cron schedules with lists, ranges, steps and ? wildcards, read natural-language descriptions and inspect upcoming runs by timezone.",
+            "features": ["5-field POSIX & 6-field with-seconds Cron", "Lists, ranges, steps (/) and ? wildcard support", "Bilingual schedule description & visual builder", "Upcoming runs across IANA timezones & local history"],
             "faq": [
-                ("Does this support seconds or Quartz Cron?", "This tool supports standard five-field POSIX Cron, without seconds, years or Quartz extensions such as ?, L, W and #."),
-                ("What happens when both day-of-month and weekday are set?", "It follows common POSIX semantics: when neither field is a wildcard, a match in either field triggers the schedule."),
+                ("Does this support 6-field with-seconds Cron?", "Yes. Both 5-field POSIX (min hour dom month dow) and 6-field with-seconds (sec min hour dom month dow) expressions are supported, including ? wildcards."),
+                ("What happens when both day-of-month and weekday are set?", "It follows standard POSIX semantics: if neither field is wildcarded (* or ?), matching either field triggers execution."),
             ],
         },
     },
@@ -1491,17 +1497,17 @@ TOOLS = {
 HOME_META = {
     "zh": {
         "name": "Tools24 在线开发者工具箱",
-        "title": "Tools24 在线开发者工具箱 - JSON JWT 图片文件转换与开发速查",
-        "description": "Tools24 提供 JSON 格式化、JWT 调试、图片与文件转换、编解码、加解密、二维码，以及 Android、Flutter、iOS 开发速查等免费在线工具。",
-        "keywords": "在线工具,开发者工具,JSON格式化,编码转换,Base64,加解密,二维码生成,Markdown编辑器,Android速查,时间戳转换,文本对比,MD5校验",
-        "intro": "Tools24 是面向开发者和日常办公的在线工具箱，提供三十多种编码、调试、文件处理、计算、效率和移动开发速查工具。",
+        "title": "Tools24 在线开发者工具箱 - 54 款本地优先编码调试与开发速查",
+        "description": "Tools24 提供 54 款免费在线开发工具，覆盖 JSON、JWT、TOTP、编解码、加解密、SVG/图片压缩、Linux/Chmod 与移动开发速查，默认浏览器本地处理。",
+        "keywords": "在线工具,开发者工具,JSON格式化,JWT调试,TOTP,编码转换,Base64,SVG优化,Linux速查,Chmod计算器,时间戳转换,MD5校验",
+        "intro": "Tools24（dev.tools24.uk）是面向开发者的开源、本地优先在线工具箱，提供 54 款无需登录的编码、安全、文件、数据与移动开发速查工具。",
     },
     "en": {
         "name": "Tools24 Online Developer Toolbox",
-        "title": "Tools24 Developer Toolbox - JSON JWT Image File Tools and References",
-        "description": "Free online tools for JSON, JWT, images, file conversion, codecs, encryption and QR codes, plus Android, Flutter and iOS developer references.",
-        "keywords": "online tools,developer tools,JSON formatter,codec,Base64,encryption,QR code,Markdown editor,Android reference,timestamp converter,text diff,MD5 checker",
-        "intro": "Tools24 provides over thirty browser-based tools for encoding, debugging, file processing, calculations, productivity and mobile development references.",
+        "title": "Tools24 Developer Toolbox - 54 Local-First Dev Tools & References",
+        "description": "Free open-source online toolbox with 54 local-first developer utilities for JSON, JWT, TOTP, codecs, crypto, SVG/images, Linux/Chmod and mobile references.",
+        "keywords": "online tools,developer tools,JSON formatter,JWT debugger,TOTP,Base64,SVG optimizer,Linux cheat sheet,chmod calculator,MD5 checker",
+        "intro": "Tools24 (dev.tools24.uk) is an open-source, local-first suite of 54 browser-based developer tools for encoding, security, files, data and engineering references with no sign-in.",
     },
 }
 
@@ -1648,6 +1654,258 @@ TOOL_SUBPAGES = {
         "xcode": {
             "zh": {"name": "Xcode 快捷键速查", "title": "Xcode 快捷键速查 | Tools24", "description": "Xcode 常用快捷键、场景和说明。"},
             "en": {"name": "Xcode Keyboard Shortcuts", "title": "Xcode Keyboard Shortcuts | Tools24", "description": "Common Xcode keyboard shortcuts with scenarios and explanations."},
+        },
+    },
+    "linux": {
+        "chmod": {
+            "zh": {
+                "name": "Chmod 权限计算器",
+                "title": "Chmod 权限计算器 - 八进制 755/644 与 rwx 符号双向换算 | Tools24",
+                "description": "在线交互式 Linux Chmod 权限计算器，支持所有者/组/其他人与 SetUID/SetGID/Sticky 特殊位勾选，实时互转八进制（如 755、644、4755）和 rwxr-xr-x 符号并提示 777 安全风险。",
+                "keywords": "chmod计算器,Linux权限计算器,755,644,1777,rwxr-xr-x,SetUID,Sticky Bit",
+                "intro": "勾选读/写/执行与特殊权限位，或直接输入八进制与 rwx 符号，即时计算 chmod 命令并预警全可写风险。",
+                "features": ["4×3 权限矩阵含 SetUID / SetGID / Sticky Bit", "三位/四位八进制与 rwxr-xr-x 符号实时互转", "600 / 644 / 755 / 1777 / 4755 常用安全预设", "一键复制 chmod 与 chmod -R 命令"],
+                "faq": [
+                    ("文件 644 和目录 755 有什么区别？", "644（rw-r--r--）适合普通配置与静态文件；755（rwxr-xr-x）允许其他人进入目录或执行脚本。"),
+                    ("为什么应避免对生产目录使用 chmod 777？", "777 允许系统上的任意用户改写与执行文件，建议仅在精确控制属主后使用 750/755。"),
+                ],
+            },
+            "en": {
+                "name": "Chmod Permission Calculator",
+                "title": "Chmod Calculator Online - Octal 755/644 & Symbolic rwx Converter | Tools24",
+                "description": "Interactive POSIX chmod permission calculator supporting owner/group/other bits plus SetUID, SetGID and Sticky special bits with bidirectional octal and rwx sync.",
+                "keywords": "chmod calculator,Linux permissions,755,644,1777,rwxr-xr-x,SetUID,Sticky Bit",
+                "intro": "Toggle read, write, execute and special bits—or enter octal or symbolic modes—to generate safe chmod commands locally.",
+                "features": ["Interactive 4×3 permission grid with SetUID/SetGID/Sticky", "Bidirectional 3/4-digit octal and rwx sync", "One-click 600, 644, 755, 1777 and 4755 presets", "Warns on world-writable permissions"],
+                "faq": [
+                    ("When should I use 644 vs 755?", "Use 644 (rw-r--r--) for non-executable files and configs; use 755 (rwxr-xr-x) for directories and executable scripts."),
+                    ("Why avoid chmod 777 in production?", "777 grants write access to every local account; prefer proper ownership with 750 or 755."),
+                ],
+            },
+        },
+    },
+    "image": {
+        "svg-optimizer": {
+            "zh": {
+                "name": "SVG 在线预览与压缩优化",
+                "title": "SVG 在线预览、安全清洗与压缩转 PNG/Data URI 工具 | Tools24",
+                "description": "在浏览器本地安全预览 SVG（棋盘格/浅色/深色背景），清洗 script 与事件属性，压缩冗余元数据与数值精度，导出 1x/2x/4x PNG、Data URI 与 CSS。",
+                "keywords": "SVG预览,SVG压缩,SVG优化,SVG转PNG,SVG转Data URI,SVG安全清洗",
+                "intro": "粘贴 SVG 代码或上传 .svg 文件，先剥离 script 与事件属性再安全预览，一键收敛坐标精度并导出 PNG 或 CSS Data URI。",
+                "features": ["剥离 script / foreignObject / on* 与危险链接的安全清洗", "棋盘格 / 浅色 / 深色三背景切换预览", "移除注释、metadata 与多小数位压缩对比字节数", "导出透明通道 1x/2x/4x PNG、Data URI 与 Base64"],
+                "faq": [
+                    ("SVG 清洗会移除哪些不安全内容？", "会剥离 script、foreignObject、iframe/object/embed 标签、on* 事件属性与 javascript: 链接。"),
+                    ("导出 PNG 是否保持透明背景？", "是的，Canvas 导出保留 Alpha 透明通道并支持 1x、2x、4x 倍率缩放。"),
+                ],
+            },
+            "en": {
+                "name": "SVG Preview & Optimizer",
+                "title": "SVG Preview, Sanitizer & Optimizer to PNG/Data URI | Tools24",
+                "description": "Sanitize untrusted SVG markup, strip metadata and float precision bloat, preview on checkerboard/light/dark backdrops, and export 1x–4x PNG, Data URI or CSS locally.",
+                "keywords": "SVG preview,SVG optimizer,SVG compressor,SVG to PNG,SVG data URI,sanitize SVG",
+                "intro": "Paste SVG markup or upload a .svg file to sanitize scripts/event handlers, minify coordinates and export scaled PNG, Data URI or CSS locally.",
+                "features": ["Sanitizes script, foreignObject, on* handlers & javascript: URLs", "Checkerboard, light & dark backdrop preview", "Strips comments/metadata with byte-savings indicator", "Exports transparent 1x/2x/4x PNG, Data URI & Base64"],
+                "faq": [
+                    ("What does the SVG sanitizer strip?", "It removes script, foreignObject, iframe/object/embed elements, inline on* handlers and javascript: href attributes before rendering."),
+                    ("Does PNG export preserve alpha transparency?", "Yes. Canvas rasterization keeps full alpha transparency at 1x, 2x or 4x scale."),
+                ],
+            },
+        },
+    },
+    "uuid": {
+        "password-generator": {
+            "zh": {
+                "name": "安全随机密码生成器",
+                "title": "安全随机密码生成器 - crypto.getRandomValues 无偏采样 | Tools24",
+                "description": "在严格 CSP 隔离的本地页面使用浏览器 crypto.getRandomValues 拒绝采样算法无偏生成 4–128 位强密码，结果不写入历史记录也不上传。",
+                "keywords": "密码生成器,随机密码,强密码,随机字符串,crypto.getRandomValues,无偏随机",
+                "intro": "自定义密码长度（4–128 位）与字符集（大小写字母、数字、符号），在严格隔离的无分析页面本地生成高熵随机密码。",
+                "features": ["严格 CSP connect-src 'self' 隔离页面与零统计脚本", "基于 Web Crypto API getRandomValues 拒绝采样消除模偏差", "确保所选每一类字符至少出现一次", "生成结果不存入 localStorage 历史记录"],
+                "faq": [
+                    ("为什么使用拒绝采样而不是直接取余？", "直接取余会对前几个字符产生概率偏差；拒绝采样可保证字符集内每个字符出现概率完全均等。"),
+                    ("生成的密码会被保存吗？", "不会。页面开启严格 CSP 隔离且不写任何本地历史或服务端日志。"),
+                ],
+            },
+            "en": {
+                "name": "Random Password Generator",
+                "title": "Random Password Generator - Unbiased Web Crypto CSPRNG | Tools24",
+                "description": "Generate 4–128 character strong passwords locally using unbiased crypto.getRandomValues rejection sampling inside a strict CSP-isolated page with zero saved history.",
+                "keywords": "password generator,random password,strong password,random string,crypto.getRandomValues",
+                "intro": "Configure length (4–128) and character classes on a strictly isolated zero-analytics page powered by browser CSPRNG.",
+                "features": ["Strict CSP connect-src 'self' isolation & zero analytics", "Rejection sampling on crypto.getRandomValues eliminates modulo bias", "Guarantees at least one character per chosen class", "Never saved to localStorage history"],
+                "faq": [
+                    ("Why use rejection sampling instead of simple modulo?", "Modulo introduces subtle distribution bias; rejection sampling makes every character equally likely."),
+                    ("Are generated passwords stored anywhere?", "No. Nothing is logged or persisted to browser storage."),
+                ],
+            },
+        },
+    },
+    "fileinfo": {
+        "text-hash": {
+            "zh": {
+                "name": "文本哈希与 HMAC 签名计算器",
+                "title": "文本 SHA-256 / SHA-512 与 HMAC 签名计算器 (Web Crypto) | Tools24",
+                "description": "在严格 CSP 隔离的浏览器本地环境严格按原始 UTF-8 字节计算文本 SHA-256、SHA-384、SHA-512 与 HMAC 签名，支持 Hex/Base64 输出与签名比对。",
+                "keywords": "文本哈希,SHA-256,SHA-384,SHA-512,HMAC计算器,Webhook签名验证",
+                "intro": "粘贴原始 UTF-8 文本或输入共享密钥，使用浏览器原生 Web Crypto API 计算 SHA-256/384/512 摘要与 HMAC 签名并实时比对预期值。",
+                "features": ["严格按原始 UTF-8 字节计算（不擅自裁空格/换行）", "支持 SHA-256、SHA-384、SHA-512 与 HMAC", "支持 sha256=... 格式预期值匹配核验", "严格 CSP 隔离页面，密钥与明文不离开本地"],
+                "faq": [
+                    ("计算时会自动 trim 换行或空格吗？", "不会。哪怕末尾多一个换行符都会彻底改变哈希值，本工具严格按输入原文的 UTF-8 字节计算。"),
+                    ("Webhook 签名（如 sha256=...）可以直接核对吗？", "可以，直接粘贴带 sha256=/sha512= 前缀的预期值即可自动解析算法并比对。"),
+                ],
+            },
+            "en": {
+                "name": "Text Hash & HMAC Calculator",
+                "title": "Text SHA-256 / SHA-512 & HMAC Calculator (Web Crypto) | Tools24",
+                "description": "Compute exact UTF-8 SHA-256, SHA-384, SHA-512 digests and HMAC signatures locally in a strict CSP-isolated page with Hex/Base64 output and verification.",
+                "keywords": "text hash,SHA-256,SHA-384,SHA-512,HMAC calculator,webhook signature verifier",
+                "intro": "Hash exact UTF-8 text or verify HMAC signatures using native Web Crypto APIs on a strictly isolated, zero-upload page.",
+                "features": ["Exact UTF-8 byte hashing without trimming whitespace", "SHA-256, SHA-384, SHA-512 and HMAC signing", "Supports sha256=... prefixed expected signature matching", "Strict CSP connect-src 'self' isolation"],
+                "faq": [
+                    ("Are trailing spaces or newlines trimmed?", "No. Hashing and HMAC run over the exact UTF-8 bytes entered."),
+                    ("Can I paste prefixed webhook signatures like sha256=...?", "Yes. The verifier parses sha256=/sha384=/sha512= prefixes and validates both algorithm and digest."),
+                ],
+            },
+        },
+    },
+    "json": {
+        "to-code": {
+            "zh": {
+                "name": "JSON 转代码模型生成器",
+                "title": "JSON 转 TypeScript / Go / Kotlin / Swift / Python 代码生成 | Tools24",
+                "description": "粘贴 JSON 自动推导嵌套接口、数组可空联合类型与字段名，一键生成 TypeScript、Kotlin、Swift、Dart、Go 与 Python 数据模型代码。",
+                "keywords": "JSON转代码,JSON转TypeScript,JSON转Go,JSON转Kotlin,JSON转Swift,JSON转Python",
+                "intro": "将 JSON 样本在浏览器本地推理为强类型数据结构代码，支持 TypeScript、Kotlin、Swift、Dart、Go 与 Python dataclasses。",
+                "features": ["支持 6 种主流开发语言模型生成", "自动合并同构对象数组的可选与可空字段", "可定制根类型名称并自动生成嵌套子结构", "全部在浏览器本地推导，无需上传业务 JSON"],
+                "faq": [
+                    ("数组里部分元素缺少字段会怎样处理？", "推理引擎会合并全部元素字段，自动为缺失或值为 null 的属性标注可选/可空类型。"),
+                    ("支持自定义根结构体或接口名吗？", "支持，输入任意 Root Name 即可同步更新顶层与派生子类型命名。"),
+                ],
+            },
+            "en": {
+                "name": "JSON to Code Model Generator",
+                "title": "JSON to TypeScript, Go, Kotlin, Swift & Python Generator | Tools24",
+                "description": "Infer nested types and nullable array fields from JSON locally to generate clean TypeScript, Kotlin, Swift, Dart, Go and Python data models.",
+                "keywords": "JSON to code,JSON to TypeScript,JSON to Go,JSON to Kotlin,JSON to Swift,JSON to Python",
+                "intro": "Turn raw JSON payloads into strongly typed models across 6 languages—TypeScript, Kotlin, Swift, Dart, Go and Python—in your browser.",
+                "features": ["Supports 6 target languages locally", "Merges object arrays to infer optional/nullable properties", "Extracts nested child interfaces and classes", "Runs locally with zero schema upload"],
+                "faq": [
+                    ("How are sparse or nullable fields in arrays handled?", "The type inference engine merges all elements and marks missing or null properties as optional/nullable."),
+                    ("Can I customize the generated root class or interface name?", "Yes. Enter any root type name and child models update cleanly."),
+                ],
+            },
+        },
+    },
+    "markdown": {
+        "table-editor": {
+            "zh": {
+                "name": "Markdown 表格可视化编辑器",
+                "title": "Markdown 表格在线可视化编辑器 - Excel/CSV 转 Markdown 表格 | Tools24",
+                "description": "在线像电子表格一样编辑 Markdown 表格，支持从 Excel 制表符、CSV 或已有 Markdown 表格直接导入，设置左/中/右对齐并一键插入编辑器。",
+                "keywords": "Markdown表格生成,Excel转Markdown,CSV转Markdown,Markdown表格对齐,表格编辑器",
+                "intro": "无需手敲竖线和短横线，直接从 Excel/CSV 粘贴或网格编辑表格并设定列对齐方式，生成规范 GFM Markdown 表格。",
+                "features": ["Excel TSV / CSV / 现有 Markdown 表格一键导入", "逐列设置左对齐 / 居中 / 右对齐", "动态增删行列与即时 GFM 源码生成", "一键插入左侧 Markdown 实时预览编辑器"],
+                "faq": [
+                    ("可以直接从 Excel 或飞书表格粘贴吗？", "可以，复制单元格后通过导入功能直接识别制表符分隔内容生成表格。"),
+                    ("生成后支持实时预览排版吗？", "点击「插入到编辑器」即可直接切回 Markdown 预览视图查看渲染效果。"),
+                ],
+            },
+            "en": {
+                "name": "Markdown Table Editor",
+                "title": "Markdown Table Editor Online - Excel/CSV to GFM Table | Tools24",
+                "description": "Edit GitHub-Flavored Markdown tables visually, import from Excel/TSV or CSV, configure column alignments and insert straight into the live Markdown preview.",
+                "keywords": "Markdown table generator,Excel to Markdown,CSV to Markdown,GFM table editor",
+                "intro": "Skip manual pipe formatting: paste from Excel/CSV, edit cells in a visual grid, set alignments and export GFM Markdown tables locally.",
+                "features": ["Import from Excel TSV, CSV or existing Markdown", "Per-column left, center & right alignment", "Add/remove rows and columns interactively", "One-click insert into Markdown live preview"],
+                "faq": [
+                    ("Can I paste directly from Excel or Google Sheets?", "Yes. Paste tab-separated cells or CSV via the import dialog to populate the visual grid."),
+                    ("Can I preview the table rendered in Markdown?", "Click Insert into Editor to switch directly to the live rendered Markdown preview."),
+                ],
+            },
+        },
+    },
+    "color": {
+        "wcag-contrast": {
+            "zh": {
+                "name": "WCAG 2.1 颜色对比度检测",
+                "title": "WCAG 2.1 颜色对比度在线检测 - AA 4.5:1 / AAA 7.0:1 | Tools24",
+                "description": "实时计算前景色与背景色的 WCAG 2.1 相对亮度与对比度，评估 AA/AAA 正文（4.5:1 / 7.0:1）与大字（3.0:1 / 4.5:1）达标状态，支持含透明度混色计算。",
+                "keywords": "WCAG对比度,颜色对比度检测,AA标准,AAA标准,无障碍配色,相对亮度",
+                "intro": "设定前景色与背景色（支持半透明 Alpha 与目标背景叠加），即时核对 WCAG 2.1 AA/AAA 可读性标准并生成 50–950 配套色阶。",
+                "features": ["严格遵循 WCAG 2.1 相对亮度对比度公式", "实时检测 AA/AAA 正文与大号文字四项指标", "支持前景含 Alpha 透明度叠加背景混色计算", "前景/背景一键互换与实时字号排版预览"],
+                "faq": [
+                    ("WCAG 2.1 AA 和 AAA 的及格比值是多少？", "AA 级要求正文 ≥ 4.5:1、大号文字（≥18pt 或 14pt 粗体）≥ 3.0:1；AAA 级分别要求 ≥ 7.0:1 与 ≥ 4.5:1。"),
+                    ("半透明文字颜色会计算底部背景混色吗？", "会的，工具会先将含 Alpha 的前景色与背景色进行标准 Alpha 混合，再计算真实感知对比度。"),
+                ],
+            },
+            "en": {
+                "name": "WCAG 2.1 Color Contrast Checker",
+                "title": "WCAG 2.1 Color Contrast Checker - AA 4.5:1 & AAA 7.0:1 | Tools24",
+                "description": "Calculate WCAG 2.1 relative luminance and contrast ratios between foreground (including alpha transparency) and background colors across AA and AAA thresholds.",
+                "keywords": "WCAG contrast checker,color contrast,AA standard,AAA standard,accessibility colors,relative luminance",
+                "intro": "Test foreground and background color contrast against WCAG 2.1 AA and AAA standards locally, including alpha-blended foreground colors.",
+                "features": ["Exact WCAG 2.1 relative luminance contrast formula", "Checks AA/AAA Normal (4.5:1 / 7.0:1) & Large text (3.0:1 / 4.5:1)", "Blends semi-transparent foregrounds over background before scoring", "One-click swap and live typography readability preview"],
+                "faq": [
+                    ("What contrast ratios pass WCAG 2.1 AA and AAA?", "AA requires >= 4.5:1 for normal text and >= 3.0:1 for large text; AAA requires >= 7.0:1 and >= 4.5:1."),
+                    ("How are semi-transparent foreground colors measured?", "Alpha channels are composited onto the chosen background first so the resulting ratio reflects rendered contrast."),
+                ],
+            },
+        },
+    },
+    "unitconvert": {
+        "radix": {
+            "zh": {
+                "name": "程序员 64 位进制与位运算计算器",
+                "title": "程序员进制转换与 64 位有符号位运算计算器 - BIN OCT DEC HEX | Tools24",
+                "description": "基于 JavaScript BigInt 精确支持 8/16/32/64 位有符号补码与无符号 BIN/OCT/DEC/HEX 实时联动、大小端字节序、点击翻转比特位与位运算。",
+                "keywords": "进制转换,程序员计算器,位运算,二进制,十六进制,补码,大小端,64位整数,BigInt",
+                "intro": "同时提供任意精度 BIN/OCT/DEC/HEX 换算表与 8–64 位有符号补码、可点击比特位网格、Big/Little-Endian 字节序及 AND/OR/XOR/移位计算。",
+                "features": ["基于 BigInt 精确支持 8 / 16 / 32 / 64 位无精度丢失", "有符号二进制补码与无符号模式即时切换", "可视化比特位逐位点击翻转与字节序视图", "AND / OR / XOR / NOT / 左移 / 算术右移 / 逻辑右移"],
+                "faq": [
+                    ("为什么 64 位整数计算不会像普通 JS 那样丢失精度？", "所有换算和掩码均基于浏览器原生 BigInt 实现，不受 JS Number 53 位安全整数精度限制。"),
+                    ("逻辑右移 >>> 和算术右移 >> 有什么区别？", "逻辑右移高位统一补 0；有符号算术右移会保持最高符号位扩展。"),
+                ],
+            },
+            "en": {
+                "name": "Programmer 64-Bit Radix & Bitwise Calculator",
+                "title": "Programmer Base Converter & 64-Bit Bitwise Calculator | Tools24",
+                "description": "Convert BIN, OCT, DEC and HEX with arbitrary-precision BigInt plus an 8/16/32/64-bit signed/unsigned bit grid, endianness viewer and bitwise calculator.",
+                "keywords": "radix converter,programmer calculator,bitwise calculator,binary,hexadecimal,two's complement,endianness,BigInt",
+                "intro": "Combine arbitrary-precision base conversion with an 8/16/32/64-bit two's complement workbench, clickable bit grid, endianness view and bitwise ops.",
+                "features": ["Exact 8 / 16 / 32 / 64-bit BigInt arithmetic without 53-bit loss", "Toggle signed two's complement vs unsigned mode", "Clickable bit grid with Big/Little-Endian layout", "AND, OR, XOR, NOT, SHL, logical SHR & arithmetic SAR"],
+                "faq": [
+                    ("Why does 64-bit math remain exact?", "All bit masks and arithmetic use BigInt rather than IEEE-754 floats, avoiding 53-bit rounding."),
+                    ("How do logical >>> and arithmetic >> shifts differ?", "Logical right shift fills top bits with zero, while signed arithmetic shift preserves the sign bit."),
+                ],
+            },
+        },
+    },
+    "encoder": {
+        "base64-file": {
+            "zh": {
+                "name": "文件与图片 Base64 编码解码",
+                "title": "文件/图片转 Base64 Data URL 与 Base64 还原下载 | Tools24",
+                "description": "在浏览器本地拖拽图片或任意文件转换为 Base64 Data URL 一键复制，或粘贴 Base64 / Data URI 还原 MIME 类型并导出下载原文件，无需上传服务器。",
+                "keywords": "文件转Base64,图片转Base64,Base64还原文件,Data URL,Base64下载",
+                "intro": "在浏览器本地使用 FileReader 与 Blob API 读取文件生成完整 Data URL Base64，或粘贴 Base64 字符串自动推断格式下载还原。",
+                "features": ["拖拽/选择本地图片、PDF、文档等任意文件转 Data URL", "显示文件名、MIME 类型与字节大小并一键复制", "粘贴裸 Base64 或 data:...;base64, 字符串还原下载", "纯本地 FileReader / Blob 处理，文件零上传"],
+                "faq": [
+                    ("生成的文件 Base64 会包含 data: MIME 前缀吗？", "会的，默认生成标准 Data URL 格式（含 MIME 类型），方便直接嵌入 HTML/CSS 或恢复原格式下载。"),
+                    ("大文件会上传到服务器转码吗？", "不会，全程通过浏览器 FileReader 与 Blob API 在本地内存完成。"),
+                ],
+            },
+            "en": {
+                "name": "File & Image Base64 Converter",
+                "title": "File & Image to Base64 Data URL + Decode to Download | Tools24",
+                "description": "Convert local files and images into Base64 Data URLs in your browser or decode Base64 strings back into downloadable files with MIME detection and zero uploads.",
+                "keywords": "file to Base64,image to Base64,Base64 to file download,Data URL converter",
+                "intro": "Drop any local file to generate a complete Data URL Base64 string, or paste Base64 content to restore and download the file locally.",
+                "features": ["Encode images, PDFs or any binary file to Base64 Data URLs", "Automatic MIME type inference when decoding back to download", "Zero uploads: powered locally by FileReader and Blob APIs"],
+                "faq": [
+                    ("Does encoding preserve the Data URL MIME prefix?", "Yes. Output includes the standard data:<mime>;base64, prefix for direct HTML/CSS embedding and accurate download restoration."),
+                    ("Are uploaded files sent to a server?", "No. Encoding and decoding happen entirely in browser memory."),
+                ],
+            },
         },
     },
 }

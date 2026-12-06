@@ -89,7 +89,39 @@
       "uikit": "UIKit Class Reference",
       "info-plist": "Info.plist Privacy Key Reference",
       "xcode": "Xcode Keyboard Shortcuts"
+    },
+    "linux": {
+      "chmod": "Chmod Permission Calculator"
+    },
+    "image": {
+      "svg-optimizer": "SVG Preview & Optimizer"
+    },
+    "uuid": {
+      "password-generator": "Random Password Generator"
+    },
+    "fileinfo": {
+      "text-hash": "Text Hash & HMAC Calculator"
+    },
+    "json": {
+      "to-code": "JSON to Code Model Generator"
+    },
+    "markdown": {
+      "table-editor": "Markdown Table Editor"
+    },
+    "color": {
+      "wcag-contrast": "WCAG 2.1 Color Contrast Checker"
+    },
+    "unitconvert": {
+      "radix": "Programmer 64-Bit Radix & Bitwise"
+    },
+    "encoder": {
+      "base64-file": "File & Image Base64 Converter"
     }
+  },
+  "toolGuide": {
+    "about": "About",
+    "faq": "FAQ",
+    "related": "Related Tools"
   },
   "settings": {
     "title": "Settings",

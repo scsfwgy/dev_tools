@@ -21,9 +21,14 @@
     <meta property="og:title" content="<!--SEO_TITLE-->">
     <meta property="og:description" content="<!--SEO_DESCRIPTION-->">
     <meta property="og:url" content="<!--SEO_CANONICAL-->">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content="https://dev.tools24.uk/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Tools24 / DevTools — Free Local-First Developer Tools">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<!--SEO_TITLE-->">
     <meta name="twitter:description" content="<!--SEO_DESCRIPTION-->">
+    <meta name="twitter:image" content="https://dev.tools24.uk/og-card.png">
     <script type="application/ld+json"><!--SEO_SCHEMA--></script>
     <link rel="stylesheet" href="/css/app.css?v=<!--SEO_ASSET_VERSION-->">
     <!-- Analytics load after the page is interactive to protect first-paint performance. -->
@@ -39,8 +44,9 @@
         (window.vaq = window.vaq || []).push(arguments);
       };
       function isStrictLocalToolRoute(pathname) {
-        var route = (pathname || window.location.pathname).match(/^\/(?:zh|en)\/tool\/([\w-]+)\/?$/);
-        return Boolean(route && '<!--ISOLATED_TOOLS-->'.split(' ').includes(route[1]));
+        var route = (pathname || window.location.pathname).match(/^\/(?:zh|en)\/(?:tool\/([\w-]+)|([\w-]+)\/[\w-]+)\/?$/);
+        var toolId = route && (route[1] || route[2]);
+        return Boolean(toolId && '<!--ISOLATED_TOOLS-->'.split(' ').includes(toolId));
       }
       function loadAnalytics() {
         if (isStrictLocalToolRoute()) return;

@@ -86,7 +86,7 @@ var FileInfoTool = (function () {
 
     var action = new URLSearchParams(window.location.search).get("action");
     var hash = (window.location.hash || "").replace("#", "");
-    if (action === "text-hash" || action === "text" || hash === "text-hash" || hash === "text") {
+    if (action === "text-hash" || action === "text" || hash === "text-hash" || hash === "text" || window.__toolSubpage === "text-hash") {
       switchFiMode("text");
     }
   }

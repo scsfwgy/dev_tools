@@ -269,7 +269,7 @@ var ImageTool = (function () {
 
     var action = new URLSearchParams(window.location.search).get("action");
     var hash = (window.location.hash || "").replace("#", "");
-    if (action === "svg" || hash === "svg") switchImageMode("svg");
+    if (action === "svg" || hash === "svg" || window.__toolSubpage === "svg-optimizer") switchImageMode("svg");
   }
 
   function switchImageMode(mode) {

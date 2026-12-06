@@ -766,7 +766,7 @@ var ColorTool = (function () {
     var hash = (window.location.hash || "").replace("#", "");
     if (action === "solid-color" || hash === "solid-color") {
       switchView("solid");
-    } else if (action === "wcag-contrast" || hash === "wcag-contrast") {
+    } else if (action === "wcag-contrast" || hash === "wcag-contrast" || window.__toolSubpage === "wcag-contrast") {
       var wcagPanel = document.getElementById("color-wcag-panel");
       if (wcagPanel && wcagPanel.scrollIntoView) wcagPanel.scrollIntoView({ behavior: "smooth", block: "start" });
     }

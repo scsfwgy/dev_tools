@@ -192,7 +192,7 @@ var UuidTool = (function () {
 
     var action = new URLSearchParams(window.location.search).get("action");
     var hash = (window.location.hash || "").replace("#", "");
-    if (action === "password" || hash === "password") switchMode("password");
+    if (action === "password" || hash === "password" || window.__toolSubpage === "password-generator") switchMode("password");
   }
 
   function switchMode(mode) {

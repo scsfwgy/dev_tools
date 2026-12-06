@@ -199,6 +199,8 @@
   }
 
   let seoMeta = {};
+  let toolGuides = {};
+  let toolSubpageGuides = {};
 
   function loadToolManifest() {
     return fetch("/api/tool-manifest?v=" + encodeURIComponent(APP_ASSET_VERSION))
@@ -215,12 +217,16 @@
         );
         toolScripts = {};
         seoMeta = { "zh-CN": { home: manifest.homeSeo["zh-CN"] }, en: { home: manifest.homeSeo.en } };
+        toolGuides = {};
+        toolSubpageGuides = {};
         manifest.tools.forEach(function (tool) {
           if (tool.script && tool.global) toolScripts[tool.id] = [tool.global, tool.script];
           if (tool.seo) {
             seoMeta["zh-CN"][tool.id] = tool.seo["zh-CN"];
             seoMeta.en[tool.id] = tool.seo.en;
           }
+          if (tool.guide) toolGuides[tool.id] = tool.guide;
+          if (tool.subpageGuides) toolSubpageGuides[tool.id] = tool.subpageGuides;
         });
       });
   }
@@ -523,7 +529,7 @@
   });
 
   function routeFromPath() {
-    var subpageMatch = location.pathname.match(/^\/(zh|en)\/(converter|flutter|android|ios)\/([\w-]+)$/);
+    var subpageMatch = location.pathname.match(/^\/(zh|en)\/(converter|flutter|android|ios|linux|image|uuid|json|color|fileinfo|markdown|unitconvert|encoder)\/([\w-]+)$/);
     if (subpageMatch) return { lang: prefixToLocale(subpageMatch[1]), menuId: subpageMatch[2], subpage: subpageMatch[3] };
     var m = location.pathname.match(/^\/(zh|en)\/tool\/([\w-]+)$/);
     if (m) return { lang: prefixToLocale(m[1]), menuId: m[2] };
@@ -585,6 +591,11 @@
     if (activeMenuId === "home") {
       var favoriteIds = loadFavorites();
       var homeState = { tab: currentHomeTab, category: "all", query: "" };
+      var initialQuery = new URLSearchParams(location.search).get("q") || "";
+      if (initialQuery.trim()) {
+        homeState.tab = "categories";
+        homeState.query = initialQuery;
+      }
       el.innerHTML = `
         <div class="home-page">
           <header class="home-hero">
@@ -617,6 +628,7 @@
         </div>`;
       renderHomePanel(el, homeState);
       var homeSearch = document.getElementById("home-search");
+      if (initialQuery) homeSearch.value = initialQuery;
       homeSearch.addEventListener("input", function () {
         homeState.query = this.value;
         if (homeState.query.trim()) {
@@ -1262,6 +1274,8 @@
     bindHomeToolCards(panel);
   }
 
+  var GUIDE_SKIP_TOOLS = new Set(["pelican-bike", "super-mario", "life-sim", "ball-game", "predator-game", "cycle-game", "war-game", "fish-game", "focus"]);
+
   function renderToolPageHeader(container, toolId) {
     if (activeMenuId !== toolId || container.querySelector(".tool-page-header")) return;
     var tool = menuItems.find(function (item) { return item.id === toolId; });
@@ -1275,6 +1289,41 @@
       if (subpageLabel !== subpageKey) label = subpageLabel;
     }
     container.insertAdjacentHTML("afterbegin", '<header class="tool-page-header"><h1>' + label + '</h1><div class="privacy-badge privacy-badge-runtime privacy-badge-' + tool.processing + '"><span aria-hidden="true">' + iconsByMode[tool.processing] + '</span>' + processingLabel + '</div></header>');
+    renderToolGuideFooter(container, toolId, tool);
+  }
+
+  function renderToolGuideFooter(container, toolId, tool) {
+    if (!tool || !tool.indexable || GUIDE_SKIP_TOOLS.has(toolId) || container.querySelector(".tool-guide-footer")) return;
+    var langKey = currentLang === "en" ? "en" : "zh-CN";
+    var guide = (window.__toolSubpage && toolSubpageGuides[toolId] && toolSubpageGuides[toolId][window.__toolSubpage] && toolSubpageGuides[toolId][window.__toolSubpage][langKey])
+      || (toolGuides[toolId] && toolGuides[toolId][langKey]);
+    if (!guide) return;
+    var esc = function (s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+    var featuresHtml = (guide.features || []).length
+      ? '<ul class="tool-guide-features">' + guide.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>"
+      : "";
+    var faqHtml = (guide.faq || []).length
+      ? '<div class="tool-guide-faq"><h2>' + esc(t("toolGuide.faq")) + "</h2>" + guide.faq.map(function (item) {
+          return "<details><summary>" + esc(item.q) + "</summary><p>" + esc(item.a) + "</p></details>";
+        }).join("") + "</div>"
+      : "";
+    var relatedHtml = (guide.related || []).length
+      ? '<div class="tool-guide-related"><h2>' + esc(t("toolGuide.related")) + '</h2><div class="tool-guide-links">' + guide.related.map(function (rel) {
+          return '<a class="tool-guide-link" href="' + esc(rel.path) + '" data-guide-tool="' + esc(rel.toolId) + '"' + (rel.subpage ? ' data-guide-subpage="' + esc(rel.subpage) + '"' : "") + ">" + esc(rel.label) + "</a>";
+        }).join("") + "</div></div>"
+      : "";
+    var html = '<aside class="tool-guide-footer" aria-label="' + esc(guide.name) + '">' +
+      '<div class="tool-guide-overview"><h2>' + esc(t("toolGuide.about")) + " · " + esc(guide.name) + "</h2><p>" + esc(guide.intro) + "</p>" + featuresHtml + "</div>" +
+      faqHtml + relatedHtml + "</aside>";
+    container.insertAdjacentHTML("beforeend", html);
+    container.querySelectorAll(".tool-guide-link").forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if (this.dataset.guideSubpage) return;
+        event.preventDefault();
+        selectMenu(this.dataset.guideTool, this.getAttribute("href"));
+      });
+    });
   }
 
   // ── 菜单折叠 ──

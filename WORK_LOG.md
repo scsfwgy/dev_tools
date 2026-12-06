@@ -1,5 +1,17 @@
 # 工作日志
 
+## 2026-12-06 SEO 与 GEO 全面优化
+
+1. **GEO 基础设施与 AI 可读性**：
+   - 新增动态 [llms.txt](file:///Users/mateolim/codeProjects/DevTools/backend/routes/site.py) 与 `/llms-full.txt`（从 `TOOL_REGISTRY` / `TOOLS` / `TOOL_SUBPAGES` 实时生成，覆盖 54 个工具、严格隔离策略与 FAQ），并在 `robots.txt` 中标注 `/llms.txt` 入口。
+   - 为 `linux`、`http`、`git`、`docker`、`kubernetes` 增设轻量 SSR 速查摘要表，使非 JS 爬虫与 AI 抓取器可直接提取核心指令/状态码；并丰富核心工具元信息中的 RFC / W3C 规范引用。
+2. **结构化数据与社交分享图**：
+   - 升级 `build_schema`：按工具类别精确输出 `DeveloperApplication`、`FinanceApplication`、`GameApplication`、`EducationalApplication`、`UtilitiesApplication`，补全 `Organization`（`Tools24`）、`codeRepository`、`dateModified` 与首页 `SearchAction`（同步在 `app.js` 支持 `/?q=` 预检索）。
+   - 生成 `1200×630` 品牌社交卡片 `/og-card.png`，补全 `og:image` 与 `twitter:card`（`summary_large_image`）。
+3. **长尾子落地页与 SSR/CSR DOM 一致性**：
+   - 在 `TOOL_SUBPAGES` 新增 9 个高搜索意图子页面（`linux/chmod`、`image/svg-optimizer`、`uuid/password-generator`、`fileinfo/text-hash`、`json/to-code`、`markdown/table-editor`、`color/wcag-contrast`、`unitconvert/radix`、`encoder/base64-file`），9 个工具脚本均支持按 `window.__toolSubpage` 自动切换目标页签；隔离路由规则同步覆盖隔离工具子页面。
+   - 在 `app.js` 中为全部可索引非游戏工具渲染与 SSR 同源的底部 `.tool-guide-footer`（简介、特性标签、折叠 FAQ 与 54 个工具的分组内链）。
+
 ## 2026-12-06 全面工具收敛整合（7 组高重叠工具合并，61 → 54）
 
 1. **7 组工具合并与统一**：
