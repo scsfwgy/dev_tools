@@ -150,7 +150,11 @@ def visits_increment():
         return jsonify({"count": _current_visit_count(), "skipped": True})
     data = request.get_json(silent=True)
     data = data if isinstance(data, dict) else {}
-    traffic_diagnostics.record(request, 'visit', data)
+    retry = traffic_diagnostics.record(request, 'visit', data)
+    if retry:
+        return jsonify(ok=False, error={'code': 'traffic_banned', 'message': 'Visit counting temporarily suspended'}), 429, {
+            'Retry-After': str(retry), 'Cache-Control': 'no-store',
+        }
     if cache_store.is_enabled():
         count = cache_store.cache_incr(app_settings._VISIT_KEY)
         if count is not None:
@@ -278,3 +282,20 @@ def admin_stats():
     if not expected or not hmac.compare_digest(supplied.encode(), f"Bearer {expected}".encode()):
         return jsonify({"ok": False, "error": {"code": "unauthorized", "message": "Unauthorized"}}), 401, {"Cache-Control": "no-store"}
     return tool_stats(for_admin_api=True)
+
+
+@stats_bp.post('/admin/traffic-ban')
+def admin_traffic_ban():
+    headers = {'Cache-Control': 'no-store'}
+    token = traffic_diagnostics.ban_token()
+    if not token or not hmac.compare_digest(request.headers.get('Authorization', '').encode(), f'Bearer {token}'.encode()):
+        return jsonify(ok=False, error={'code': 'unauthorized', 'message': 'Unauthorized'}), 401, headers
+    request.max_content_length = 4096
+    data = request.get_json(silent=True)
+    try:
+        expires = traffic_diagnostics.manual_ban(data.get('target') if isinstance(data, dict) else None)
+    except ValueError:
+        return jsonify(ok=False, error={'code': 'invalid_target', 'message': 'Invalid or expired ban target'}), 400, headers
+    except RuntimeError:
+        return jsonify(ok=False, error={'code': 'storage_unavailable', 'message': 'Ban storage unavailable'}), 503, headers
+    return jsonify(ok=True, data={'blockedUntil': expires}), 200, headers

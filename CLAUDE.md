@@ -137,6 +137,7 @@ git diff --check
 - `WISH_ADMIN_TOKEN`
 - `STATS_READ_TOKEN`：HomeTools 的只读统计与记录导出 `/api/admin/stats`，使用 Bearer 请求头验证，不接受 URL Token
 - `TELEMETRY_DIAGNOSTIC_SECRET`：可选的访问诊断密钥，未设置时复用 `STATS_READ_TOKEN`。用于页面凭据和每日匿名来源 HMAC；至少配置其中一个才采集诊断。诊断保留近 7 个 UTC 自然日，每日最多最近 2000 条事件。
+- `TELEMETRY_BAN_TOKEN`：独立于统计读取的手动封禁 Bearer 密钥，对应 HomeTools `DEVTOOLS_TRAFFIC_BAN_TOKEN`。Redis 保存有效 30 分钟的匿名网络封禁，访问计数接口返回 429，网页及工具继续可用。
 - `DEV_TOOLS_DEEPSEEK_API_KEY`
 - `SITE_URL`（SEO 主域名覆盖值，默认 `https://dev.tools24.uk`）
 - `SEO_LAST_MODIFIED`
