@@ -11,10 +11,16 @@ var ConverterTool = (function () {
   var scripts = {};
   var selectedFile = null;
   var sourceType = "";
+  var preferredConversion = null;
   var outputBlob = null;
   var outputExtension = "";
   var pdfReady = false;
   var conversionId = 0;
+
+  var CONVERSION_PRESETS = new Map([
+    ["csv-to-xlsx", ["csv", "xlsx"]],
+    ["markdown-to-pdf", ["md", "pdf"]]
+  ]);
 
   var ROUTES = {
     txt: ["html", "md", "pdf"],
@@ -34,6 +40,9 @@ var ConverterTool = (function () {
   function init(parent) {
     selectedFile = null;
     outputBlob = null;
+    var action = new URLSearchParams(location.search).get("action");
+    preferredConversion = CONVERSION_PRESETS.get(action) || null;
+    var dropTitle = preferredConversion ? t("welcome.searchActions." + action + ".title") : t("converter.dropTitle");
     parent.innerHTML =
       '<div class="converter-tool">' +
       '  <div class="converter-head"><p class="tool-intro">' + t("converter.subtitle") + '</p>' +
@@ -43,7 +52,7 @@ var ConverterTool = (function () {
       '  </div>' +
       '  <div id="converter-dropzone" class="converter-dropzone">' +
       '    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 15h8M12 11v8"/></svg>' +
-      '    <strong>' + t("converter.dropTitle") + '</strong><span>' + t("converter.supported") + '</span>' +
+      '    <strong>' + dropTitle + '</strong><span>' + t("converter.supported") + '</span>' +
       '    <label class="jt-btn jt-btn-primary">' + t("converter.chooseFile") + '<input id="converter-file" type="file" accept=".txt,.html,.htm,.md,.markdown,.csv,.xlsx,.docx,.json,.yaml,.yml,.xml" hidden></label>' +
       '    <span id="converter-drop-message" class="image-error"></span>' +
       '  </div>' +
@@ -119,6 +128,7 @@ var ConverterTool = (function () {
     byId("converter-name").textContent = file.name;
     byId("converter-info").textContent = type.toUpperCase() + " · " + formatBytes(file.size);
     byId("converter-target").innerHTML = ROUTES[type].map(function (target) { return '<option value="' + target + '">' + target.toUpperCase() + '</option>'; }).join("");
+    if (preferredConversion && preferredConversion[0] === type) byId("converter-target").value = preferredConversion[1];
     byId("converter-dropzone").classList.add("hidden");
     byId("converter-workspace").classList.remove("hidden");
     byId("converter-preview").srcdoc = emptyPreview();

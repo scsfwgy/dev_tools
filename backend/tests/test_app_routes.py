@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from unittest.mock import Mock
 
+import pytest
 import requests
 
 from app import TOOLS, TOOL_REGISTRY, content_last_modified, public_tool_ids
@@ -220,7 +221,8 @@ def test_device_environment_tool_is_local_lazy_loaded_and_comprehensive(client):
     assert "@media (max-width: 640px)" in app_css
     assert 'isDeviceRoutePath(pathname) || isOfflineGameRoutePath(pathname)' in app_script
     assert 'strictLocalDeviceSession && id !== activeMenuId' in app_script
-    assert "window.location.assign(buildPathForMenu(id, currentLang))" in app_script
+    assert "function selectMenu(id, path = buildPathForMenu(id, currentLang))" in app_script
+    assert "window.location.assign(path)" in app_script
     assert '(routed.menuId === "device" || routed.menuId === "pelican-bike" || routed.menuId === "super-mario" || routed.menuId === "life-sim") !== strictLocalDeviceSession' in app_script
     assert 'toolId === "device" || toolId === "pelican-bike" || toolId === "super-mario" || toolId === "life-sim" || strictLocalDeviceSession' in app_script
 
@@ -865,6 +867,58 @@ def test_favorites_are_localized_and_wired(client):
     assert "function bindHomeLinkCards(" in app_script
 
 
+def test_home_search_finds_localized_actions_and_normal_tools(client):
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is required for browser script checks")
+
+    root = Path(__file__).resolve().parents[2]
+    program = r"""
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync('frontend/js/app.js', 'utf8');
+const tools = ['text', 'converter', 'json', 'fileinfo', 'image', 'wishes'].map(id => ({
+  id, i18n: 'menu.' + id, icon: 'file', hidden: id === 'wishes'
+}));
+for (const lang of ['zh-CN', 'en']) {
+  const locale = JSON.parse(fs.readFileSync(`frontend/locales/${lang}.json`, 'utf8'));
+  const prefix = lang === 'en' ? 'en' : 'zh';
+  const context = {
+    currentLang: lang, menuItems: tools, icons: { file: '' },
+    buildPathForMenu: id => `/${prefix}/tool/${id}`,
+    t: key => key.split('.').reduce((data, part) => data?.[part], locale) ?? key
+  };
+  vm.createContext(context);
+  vm.runInContext(source.slice(source.indexOf('  function allHomeTools()'), source.indexOf('  var HOME_LINK_COPY_ICON')), context);
+  const search = (query, items = context.allHomeTools()) =>
+    context.searchHomeTools(items, context.normalizeHomeSearch(query));
+  const cases = lang === 'zh-CN'
+    ? [['去重', 'dedupe'], ['删除空行', 'removeBlank'], ['生成 SQL IN', 'sqlIn'], ['ＣＳＶ 转 Excel', 'csv-to-xlsx'], ['MD 转 PDF', 'markdown-to-pdf']]
+    : [['dedupe', 'dedupe'], ['remove empty lines', 'removeBlank'], ['SQL IN list', 'sqlIn'], ['CSV -> XLSX', 'csv-to-xlsx'], ['Markdown to PDF', 'markdown-to-pdf']];
+  for (const [query, action] of cases) {
+    const result = search(query)[0];
+    assert.equal(result.action, action, query);
+    assert.ok(context.homeToolCard(result).includes(`href="/${prefix}/tool/${result.id}?action=${action}"`));
+  }
+  assert.equal(search('json')[0].id, 'json');
+  assert.equal(search('SHA-256')[0].id, 'fileinfo');
+  assert.equal(search(lang === 'en' ? 'resize' : '压缩')[0].id, 'image');
+  assert.equal(search('wishes').length, 0);
+  assert.equal(search('dedupe', tools.filter(tool => tool.id === 'image')).length, 0);
+  assert.equal(search(' ').length, 5);
+}
+"""
+    completed = subprocess.run([node, "-e", program], cwd=root, capture_output=True, text=True)
+    assert completed.returncode == 0, completed.stderr
+
+    for path in ("/zh/tool/text?action=dedupe", "/en/tool/converter?action=csv-to-xlsx"):
+        response = client.get(path)
+        assert response.status_code == 200
+        canonical = path.split("?", 1)[0]
+        assert f'<link rel="canonical" href="https://dev.tools24.uk{canonical}">' in response.get_data(as_text=True)
+
+
 def test_home_discovery_and_mobile_navigation_are_wired(client):
     frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
     zh_locale = json.loads((frontend_dir / "locales" / "zh-CN.json").read_text())
@@ -1065,7 +1119,7 @@ def test_json_error_location_examples_and_jwt_security_analysis(client):
     assert 'yaml: ["json", "csv", "xml"]' in json_script
     assert 'csv: ["json", "yaml", "xml"]' in json_script
     assert 'xml: ["json", "yaml", "csv"]' in json_script
-    assert 'CONVERTER_URL = "/js/converter-tool.js"' in json_script
+    assert f'CONVERTER_URL = "{TOOL_REGISTRY["converter"]["script"]}"' in json_script
     assert "function ensureConverter()" in json_script
     assert "function convertStructuredText(" in json_script
     assert 'convertText(from, "json", raw)' in json_script

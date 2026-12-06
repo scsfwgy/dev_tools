@@ -95,7 +95,15 @@
   "welcome": {
     "desc": "50+ free developer tools, no sign-in, with local browser processing by default",
     "openSource": "Open source",
-    "searchPlaceholder": "Search tools, such as JSON, timestamps, Base64…",
+    "searchLabel": "Search tools or actions",
+    "searchPlaceholder": "Search tools or actions, e.g. dedupe, CSV to Excel…",
+    "searchActions": {
+      "dedupe": { "title": "Remove duplicate lines", "aliases": ["dedupe", "deduplicate lines", "remove duplicates", "unique lines"] },
+      "removeBlank": { "title": "Remove blank lines", "aliases": ["delete blank lines", "remove empty lines"] },
+      "sqlIn": { "title": "Convert lines to SQL IN", "aliases": ["SQL IN", "SQL IN list", "generate SQL IN"] },
+      "csv-to-xlsx": { "title": "CSV to Excel", "aliases": ["CSV to XLSX", "CSV→Excel", "CSV→XLSX", "convert CSV to Excel", "convert CSV to XLSX"] },
+      "markdown-to-pdf": { "title": "Markdown to PDF", "aliases": ["MD to PDF", "Markdown→PDF", "convert Markdown to PDF"] }
+    },
     "localFirst": "✓ Local by default",
     "free": "Free to use",
     "noLogin": "No sign-in",
@@ -169,7 +177,7 @@
       "literacy": "Bilingual flash cards for numbers, letters, animals, fruits, plants, and vehicles with images and pronunciation",
       "image": "Compress, resize and convert images locally",
       "converter": "Convert JSON with CSV, YAML and XML, plus document formats",
-      "fileinfo": "Inspect file details, hashes and media metadata",
+      "fileinfo": "Inspect file and media details and verify MD5, SHA-1 and SHA-256",
       "markdown": "Edit, preview and export Markdown in real time",
       "content": "Turn short text into a remotely accessible link",
       "jwt": "Decode, verify and generate JWTs locally",

@@ -2,7 +2,10 @@
 var TextTool = (function () {
   var HISTORY_KEY = "text_tool_history";
   var MAX_HISTORY = 12;
-  var activeTab = "cleanup";
+  var ACTIONS = {
+    cleanup: ["trimLines", "removeBlank", "dedupe", "sortAsc", "sortDesc", "upper", "lower", "reverse", "collapseSpaces"],
+    convert: ["jsonArray", "comma", "csv", "sqlIn", "quoted", "addNumbers", "removeNumbers"]
+  };
   var splitRatio = 0.5;
 
   function t(key) { return (window.__t && window.__t(key)) || key; }
@@ -87,25 +90,15 @@ var TextTool = (function () {
       .replace("{bytes}", new TextEncoder().encode(value).length);
   }
 
-  function toolbarButtons() {
-    var actions = activeTab === "cleanup"
-      ? ["trimLines", "removeBlank", "dedupe", "sortAsc", "sortDesc", "upper", "lower", "reverse", "collapseSpaces"]
-      : ["jsonArray", "comma", "csv", "sqlIn", "quoted", "addNumbers", "removeNumbers"];
-    return actions.map(function (action) {
-      return '<button class="jt-btn" data-text-action="' + action + '">' + t("text.actions." + action) + '</button>';
-    }).join("");
-  }
-
-  function renderToolbar() {
-    document.getElementById("text-actions").innerHTML = toolbarButtons();
-  }
-
   function switchTab(tab) {
-    activeTab = tab;
+    var preferredAction = new URLSearchParams(location.search).get("action");
     document.querySelectorAll(".b64-tab[data-text-tab]").forEach(function (button) {
       button.className = "b64-tab" + (button.dataset.textTab === tab ? " active" : "");
     });
-    renderToolbar();
+    document.getElementById("text-actions").innerHTML = ACTIONS[tab].map(function (action) {
+      var primary = action === preferredAction ? " jt-btn-primary" : "";
+      return '<button class="jt-btn' + primary + '" data-text-action="' + action + '">' + t("text.actions." + action) + '</button>';
+    }).join("");
   }
 
   function init(parent) {
@@ -147,7 +140,8 @@ var TextTool = (function () {
     document.getElementById("text-swap").addEventListener("click", function () { var value = input.value; input.value = output.value; output.value = value; updateStats(); });
     document.getElementById("text-copy").addEventListener("click", function () { if (output.value) navigator.clipboard.writeText(output.value).then(function () { showCopyToast(t("text.copied")); }); });
     document.getElementById("text-clear").addEventListener("click", function () { input.value = ""; output.value = ""; updateStats(); });
-    renderToolbar();
+    var preferredAction = new URLSearchParams(location.search).get("action");
+    switchTab(ACTIONS.convert.includes(preferredAction) ? "convert" : "cleanup");
     renderHistory();
     updateStats();
   }

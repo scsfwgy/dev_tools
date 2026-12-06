@@ -13,7 +13,7 @@ var JsonTool = (function () {
   var compareRightHl = null;
 
   // ponytail: conversion and diff engines are shared with the dedicated tools.
-  var CONVERTER_URL = "/js/converter-tool.js";
+  var CONVERTER_URL = "/js/converter-tool.js?v=20261206";
   var DIFF_URL = "/js/diff-tool.js";
   var FORMATS = ["json", "yaml", "csv", "xml"];
   var CONVERT_TARGETS = {

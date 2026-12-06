@@ -429,23 +429,17 @@
     renderContent();
   }
 
-  function selectMenu(id, pushState) {
+  function selectMenu(id, path = buildPathForMenu(id, currentLang)) {
     closeMobileMenu(false);
     window.__toolSubpage = null;
     if (id === "home") currentHomeTab = "categories";
     if (((id === "device" || id === "pelican-bike" || id === "super-mario" || id === "life-sim") && !isStrictLocalRoute()) || (strictLocalDeviceSession && id !== activeMenuId)) {
       // Full navigation in both directions keeps the strict CSP and analytics-free
       // device document isolated from the regular SPA document.
-      window.location.assign(buildPathForMenu(id, currentLang));
+      window.location.assign(path);
       return;
     }
-    if (pushState !== false) {
-      history.pushState(
-        id === "home" ? { menuId: id, homeTab: currentHomeTab } : { menuId: id },
-        "",
-        buildPathForMenu(id, currentLang)
-      );
-    }
+    history.pushState(id === "home" ? { menuId: id, homeTab: currentHomeTab } : { menuId: id }, "", path);
     activeMenuId = id;
     postGlobalClick(id);
     updateSeo();
@@ -535,7 +529,7 @@
           </header>
           <label class="home-search" for="home-search">
             <span class="home-search-icon" aria-hidden="true">${icons.search || '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'}</span>
-            <input id="home-search" type="search" data-i18n-placeholder="welcome.searchPlaceholder" placeholder="搜索工具，例如 JSON、时间戳、Base64…" autocomplete="off">
+            <input id="home-search" type="search" data-i18n-placeholder="welcome.searchPlaceholder" data-i18n-aria-label="welcome.searchLabel" autocomplete="off">
             <kbd>/</kbd>
           </label>
           <div class="home-trust-row">
@@ -569,9 +563,9 @@
         renderHomePanel(el, homeState);
       });
       homeSearch.addEventListener("keydown", function (event) {
-        if (event.key === "Enter") {
+        if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) {
           var firstResult = el.querySelector("#home-tab-panel .home-tool-card");
-          if (firstResult) selectMenu(firstResult.dataset.id);
+          if (firstResult) firstResult.click();
         }
       });
       el.querySelectorAll(".home-tab").forEach(function (tabButton) {
@@ -959,14 +953,63 @@
     return menuItems.filter(function (item) { return item.id !== "home" && !item.hidden; });
   }
 
+  var HOME_SEARCH_ACTIONS = {
+    dedupe: "text",
+    removeBlank: "text",
+    sqlIn: "text",
+    "csv-to-xlsx": "converter",
+    "markdown-to-pdf": "converter"
+  };
+
+  function normalizeHomeSearch(value) {
+    return value.normalize("NFKC").toLowerCase().replace(/\s+/g, "").replace(/->/g, "→");
+  }
+
+  function searchHomeTools(tools, query) {
+    if (!query) return tools;
+    var exactActions = [];
+    var matchingActions = [];
+    var actionToolIds = new Set();
+    if (query.length > 1) {
+      Object.entries(HOME_SEARCH_ACTIONS).forEach(function ([action, toolId]) {
+        var tool = tools.find(function (item) { return item.id === toolId; });
+        if (!tool) return;
+        var terms = [t("welcome.searchActions." + action + ".title")]
+          .concat(t("welcome.searchActions." + action + ".aliases"))
+          .map(normalizeHomeSearch);
+        if (!terms.some(function (term) { return term.includes(query); })) return;
+        var results = terms.includes(query) ? exactActions : matchingActions;
+        results.push({ ...tool, action: action });
+        actionToolIds.add(toolId);
+      });
+    }
+    var namedTools = [];
+    var relatedTools = [];
+    tools.forEach(function (tool) {
+      if ([t(tool.i18n), tool.id].some(function (name) { return normalizeHomeSearch(name).includes(query); })) {
+        namedTools.push(tool);
+      } else if (!actionToolIds.has(tool.id) && normalizeHomeSearch(t("welcome.toolHints." + tool.id)).includes(query)) {
+        relatedTools.push(tool);
+      }
+    });
+    return exactActions.concat(namedTools, matchingActions, relatedTools);
+  }
+
   function homeToolCard(item) {
     var hintKey = "welcome.toolHints." + item.id;
     var hint = t(hintKey);
     if (hint === hintKey) hint = t("welcome.toolHintFallback");
     var processingKey = "welcome.processing." + (item.processing || "local");
-    return '<a class="home-tool-card" href="' + buildPathForMenu(item.id, currentLang) + '" data-id="' + item.id + '">' +
+    var title = t(item.i18n);
+    var path = buildPathForMenu(item.id, currentLang);
+    if (item.action) {
+      hint = title;
+      title = t("welcome.searchActions." + item.action + ".title");
+      path += "?action=" + encodeURIComponent(item.action);
+    }
+    return '<a class="home-tool-card" href="' + path + '" data-id="' + item.id + '">' +
       '<span class="home-tool-icon">' + icons[item.icon] + '</span>' +
-      '<span class="home-tool-copy"><strong>' + t(item.i18n) + '</strong><small>' + hint + '</small></span>' +
+      '<span class="home-tool-copy"><strong>' + title + '</strong><small>' + hint + '</small></span>' +
       '<span class="home-tool-processing home-tool-processing-' + (item.processing || "local") + '">' + t(processingKey) + '</span>' +
       '</a>';
   }
@@ -1031,8 +1074,9 @@
   function bindHomeToolCards(container) {
     container.querySelectorAll(".home-tool-card").forEach(function (card) {
       card.addEventListener("click", function (event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        selectMenu(this.dataset.id);
+        selectMenu(this.dataset.id, this.getAttribute("href"));
       });
     });
   }
@@ -1069,17 +1113,16 @@
       return;
     }
 
-    var normalized = state.query.trim().toLowerCase();
+    var normalized = normalizeHomeSearch(state.query);
     var category = HOME_CATEGORIES.find(function (item) { return item.id === state.category; }) || HOME_CATEGORIES[0];
     var tools = allHomeTools().filter(function (item) {
-      var categoryMatch = category.id === "all" || category.tools.indexOf(item.id) !== -1;
-      var queryMatch = !normalized || t(item.i18n).toLowerCase().includes(normalized) || item.id.toLowerCase().includes(normalized);
-      return categoryMatch && queryMatch;
+      return category.id === "all" || category.tools.indexOf(item.id) !== -1;
     });
     if (category.id !== "all") {
       var categoryOrder = new Map(category.tools.map(function (toolId, index) { return [toolId, index]; }));
       tools.sort(function (a, b) { return categoryOrder.get(a.id) - categoryOrder.get(b.id); });
     }
+    tools = searchHomeTools(tools, normalized);
     var categoryButtons = HOME_CATEGORIES.map(function (item) {
       var active = item.id === category.id ? " active" : "";
       return '<button class="home-category' + active + '" type="button" data-home-category="' + item.id + '" aria-pressed="' + String(item.id === category.id) + '">' + t("welcome.category." + item.id) + '</button>';
@@ -1251,7 +1294,7 @@
     var newLang = this.value;
     var newPath = activeMenuId === "home"
       ? buildPathForHomeTab(currentHomeTab, newLang)
-      : buildPathForMenu(activeMenuId, newLang);
+      : buildPathForMenu(activeMenuId, newLang) + location.search;
     await applyLanguageAndRender(newLang, {
       path: newPath,
       state: activeMenuId === "home"

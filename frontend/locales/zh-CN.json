@@ -95,7 +95,15 @@
   "welcome": {
     "desc": "50+ 个免费开发工具，无需登录，优先在浏览器本地处理",
     "openSource": "代码开源",
-    "searchPlaceholder": "搜索工具，例如 JSON、时间戳、Base64…",
+    "searchLabel": "搜索工具或操作",
+    "searchPlaceholder": "搜索工具或操作，如去重、CSV 转 Excel…",
+    "searchActions": {
+      "dedupe": { "title": "多行去重", "aliases": ["去重", "文本去重", "删除重复行", "名单去重", "dedupe", "remove duplicates"] },
+      "removeBlank": { "title": "删除空行", "aliases": ["去空行", "移除空行", "清理空行", "remove blank lines"] },
+      "sqlIn": { "title": "多行转 SQL IN", "aliases": ["SQL IN", "SQL IN 列表", "生成 SQL IN"] },
+      "csv-to-xlsx": { "title": "CSV 转 Excel", "aliases": ["CSV 转 XLSX", "CSV 转表格", "CSV→Excel", "CSV→XLSX", "CSV to Excel", "CSV to XLSX"] },
+      "markdown-to-pdf": { "title": "Markdown 转 PDF", "aliases": ["MD 转 PDF", "Markdown→PDF", "Markdown to PDF", "MD to PDF"] }
+    },
     "localFirst": "✓ 默认本地处理",
     "free": "免费使用",
     "noLogin": "无需登录",
@@ -169,7 +177,7 @@
       "literacy": "儿童识字卡片，支持数字、字母、动物、水果、植物和交通工具的中英文图文发音学习",
       "image": "本地压缩、缩放并转换图片格式",
       "converter": "JSON 与 CSV、YAML、XML 互转，也支持文档格式",
-      "fileinfo": "查看文件信息、哈希与媒体元数据",
+      "fileinfo": "查看文件信息和媒体元数据，校验 MD5、SHA-1 和 SHA-256",
       "markdown": "实时编辑预览并导出 Markdown",
       "content": "将短文本生成可远程访问的链接",
       "jwt": "本地解析、验证并生成 JWT",
